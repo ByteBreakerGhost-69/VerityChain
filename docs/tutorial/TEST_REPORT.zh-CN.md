@@ -13,7 +13,7 @@
 | 前端类型、翻译和构建 | `npm --prefix web run build` | 通过，所有句子均有三种语言 |
 | 智能合约 | `npm --prefix contracts test` | 通过，12 / 12 |
 | 本地 Hardhat 上的服务器与合约 | `npm --prefix server run test:chain` | 通过，12 / 12 |
-| 浏览器完整流程 | `npm --prefix e2e test` | 通过，27 / 27 |
+| 浏览器完整流程 | `npm --prefix e2e test` | 通过，28 / 28 |
 | 部署到公共网络 Base Sepolia | 未运行 | **受阻**：尚无测试用 ETH |
 
 ## 发现的错误

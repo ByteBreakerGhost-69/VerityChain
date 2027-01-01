@@ -1,48 +1,57 @@
-<img src="docs/gambar/logo.png" alt="" width="56" align="left">
-
-# VerityChain
+<img src="docs/gambar/spanduk-en.png" alt="VerityChain: Prove only what matters" width="100%">
 
 [Bahasa Indonesia](README.md) · **English** · [简体中文](README.zh-CN.md)
 
-**Digital credentials anyone can check, without revealing data nobody asked for.**
-
 <table>
 <tr>
-<td width="330" valign="top">
-<a href="https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@8ee9a94/docs/tutorial/veritychain-tutorial-ringan.mp4"><img src="docs/gambar/cuplikan-en.webp" alt="Tutorial video preview. Click to play" width="320"></a>
+<td width="300" valign="middle">
+<a href="https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@8ee9a94/docs/tutorial/veritychain-tutorial-ringan.mp4"><img src="docs/gambar/cuplikan-en.webp" alt="Tutorial video preview. Click to play" width="290"></a>
 </td>
-<td valign="top">
+<td valign="middle">
 
-**[Watch the tutorial](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@8ee9a94/docs/tutorial/veritychain-tutorial-ringan.mp4)**
+**[Watch the tutorial](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@8ee9a94/docs/tutorial/veritychain-tutorial-ringan.mp4)**<br>
+From GitHub to finished tests, step by step, with subtitles.
 
-From GitHub to finished tests, step by step, with English subtitles. No voice-over yet.
+Organizations issue signed certificates. Owners choose which parts to show. Verifiers see right away whether a certificate is genuine and still valid.
 
-Also in [Indonesian](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@8ee9a94/docs/tutorial/veritychain-tutorial-ringan.mp4) and [Chinese](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@8ee9a94/docs/tutorial/veritychain-tutorial-ringan.mp4) · [Chapters](docs/tutorial/VIDEO_CHAPTERS.md)
+**[Try it on your computer](#run-it-on-your-computer)** · [Chapters](docs/tutorial/VIDEO_CHAPTERS.md) · [Test report](docs/tutorial/TEST_REPORT.en.md)
 
 </td>
 </tr>
 </table>
 
-Organizations issue signed certificates. Owners choose which parts to show. Verifiers see right away whether a certificate is genuine and still valid.
-
-[Features](#features) · [How it works](#how-it-works) · [Run it](#run-it-on-your-computer) · [Tests](#tests) · [Status](#project-status)
-
 ## Features
-
-| For | What they can do |
-|---|---|
-| **Issuers** | Design templates, then issue, suspend, and revoke credentials. Manage members, keys, and the audit trail |
-| **Holders** | Keep credentials in a wallet, share part of them with a code or QR, and withdraw access at any time |
-| **Verifiers** | Check a code without an account. The result explains what is proven and what isn't |
-| **Operators** | Review and freeze issuers without seeing any credential's contents |
-
-The app speaks Indonesian, English, and Chinese, in two styles (**Smooth** and **Pixel**) with light and dark themes.
 
 <table>
 <tr>
-<td align="center"><a href="docs/gambar/beranda-en.png"><img src="docs/gambar/beranda-en.png" width="230" alt="Home page"></a><br><sub>Home</sub></td>
-<td align="center"><a href="docs/gambar/ringkasan-en.png"><img src="docs/gambar/ringkasan-en.png" width="230" alt="Issuer overview"></a><br><sub>Issuer overview</sub></td>
-<td align="center"><a href="docs/gambar/riwayat-en.png"><img src="docs/gambar/riwayat-en.png" width="66" alt="Credential history on a phone"></a><br><sub>On a phone</sub></td>
+<td width="52"><img src="docs/gambar/ikon-penerbit.png" width="36" alt=""></td>
+<td width="110"><b>Issuers</b></td>
+<td>Design templates, then issue, suspend, and revoke credentials. Manage members, keys, and the audit trail.</td>
+</tr>
+<tr>
+<td width="52"><img src="docs/gambar/ikon-pemegang.png" width="36" alt=""></td>
+<td width="110"><b>Holders</b></td>
+<td>Keep credentials in a wallet, share part of them with a code or QR, and withdraw access at any time.</td>
+</tr>
+<tr>
+<td width="52"><img src="docs/gambar/ikon-pemeriksa.png" width="36" alt=""></td>
+<td width="110"><b>Verifiers</b></td>
+<td>Check a code without an account. The result explains what is proven and what isn't.</td>
+</tr>
+<tr>
+<td width="52"><img src="docs/gambar/ikon-pengelola.png" width="36" alt=""></td>
+<td width="110"><b>Operators</b></td>
+<td>Review and freeze issuers without seeing any credential's contents.</td>
+</tr>
+</table>
+
+The language follows your location: **Indonesian** in Indonesia, **Chinese** in China, and **English** everywhere else. A button switches it by hand. There are two styles, **Smooth** and **Pixel**, with light and dark themes.
+
+<table>
+<tr>
+<td align="center" valign="bottom"><a href="docs/gambar/beranda-en.png"><img src="docs/gambar/beranda-en.png" width="250" alt="Home"></a><br><sub>Home</sub></td>
+<td align="center" valign="bottom"><a href="docs/gambar/ringkasan-en.png"><img src="docs/gambar/ringkasan-en.png" width="250" alt="Issuer overview"></a><br><sub>Issuer overview</sub></td>
+<td align="center" valign="bottom"><a href="docs/gambar/riwayat-en.png"><img src="docs/gambar/riwayat-en.png" width="72" alt="On a phone"></a><br><sub>On a phone</sub></td>
 </tr>
 </table>
 
@@ -117,7 +126,7 @@ npm --prefix web run build
 | Backend | `npm --prefix server test` | 30 of 30 |
 | Smart contract | `npm --prefix contracts test` | 12 of 12 |
 | Server and contract on local Hardhat | `npm --prefix server run test:chain` | 12 of 12 |
-| Full flow in a browser, three languages | `npm --prefix e2e test` | 27 of 27 |
+| Full flow in a browser, three languages | `npm --prefix e2e test` | 28 of 28 |
 
 See the [test report](docs/tutorial/TEST_REPORT.en.md) for details, mistakes found, and what hasn't been tested.
 

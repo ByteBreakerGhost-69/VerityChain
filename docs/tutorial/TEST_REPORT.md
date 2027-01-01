@@ -13,7 +13,7 @@ Dijalankan 1 Januari 2027 di Ubuntu 26.04.1 (WSL 2), Node.js 24.24.0, npm 11.21.
 | Tipe, terjemahan, dan build frontend | `npm --prefix web run build` | LOLOS, semua kalimat ada dalam tiga bahasa |
 | Smart contract | `npm --prefix contracts test` | LOLOS, 12 dari 12 |
 | Server dan kontrak di Hardhat lokal | `npm --prefix server run test:chain` | LOLOS, 12 dari 12 |
-| Seluruh alur lewat browser | `npm --prefix e2e test` | LOLOS, 27 dari 27 |
+| Seluruh alur lewat browser | `npm --prefix e2e test` | LOLOS, 28 dari 28 |
 | Deployment publik Base Sepolia | tidak dijalankan | **BLOCKED**: ETH uji belum tersedia |
 
 ## Yang diuji lewat browser

@@ -1,48 +1,57 @@
-<img src="docs/gambar/logo.png" alt="" width="56" align="left">
-
-# VerityChain
+<img src="docs/gambar/spanduk-zh.png" alt="VerityChain：只证明需要证明的" width="100%">
 
 [Bahasa Indonesia](README.md) · [English](README.en.md) · **简体中文**
 
-**人人都能验证的数字凭证，不透露对方没有要求的数据。**
-
 <table>
 <tr>
-<td width="330" valign="top">
-<a href="https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@8ee9a94/docs/tutorial/veritychain-tutorial-ringan.mp4"><img src="docs/gambar/cuplikan-zh.webp" alt="教程视频预览，点击播放" width="320"></a>
+<td width="300" valign="middle">
+<a href="https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@8ee9a94/docs/tutorial/veritychain-tutorial-ringan.mp4"><img src="docs/gambar/cuplikan-zh.webp" alt="教程视频预览，点击播放" width="290"></a>
 </td>
-<td valign="top">
+<td valign="middle">
 
-**[观看教程视频](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@8ee9a94/docs/tutorial/veritychain-tutorial-ringan.mp4)**
+**[观看教程视频](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@8ee9a94/docs/tutorial/veritychain-tutorial-ringan.mp4)**<br>
+从 GitHub 到完成全部测试，一步一步演示，配有字幕。
 
-从 GitHub 到完成全部测试，一步一步演示，配有中文字幕。暂无配音。
+机构颁发经过签名的证书，持有者决定公开哪些内容，验证方可立即得知证书是否真实有效。
 
-另有[印尼语版](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@8ee9a94/docs/tutorial/veritychain-tutorial-ringan.mp4)和[英语版](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@8ee9a94/docs/tutorial/veritychain-tutorial-ringan.mp4) · [章节](docs/tutorial/VIDEO_CHAPTERS.md)
+**[在电脑上试用](#在电脑上运行)** · [章节](docs/tutorial/VIDEO_CHAPTERS.md) · [测试报告](docs/tutorial/TEST_REPORT.zh-CN.md)
 
 </td>
 </tr>
 </table>
 
-机构颁发经过签名的证书，持有者决定公开哪些内容，验证方可立即得知证书是否真实有效。
-
-[功能](#功能) · [工作原理](#工作原理) · [运行](#在电脑上运行) · [测试](#测试) · [项目状态](#项目状态)
-
 ## 功能
-
-| 用户 | 可以做什么 |
-|---|---|
-| **颁发方** | 设计模板，颁发、暂停和吊销凭证，管理成员、密钥和审计记录 |
-| **持有者** | 在钱包中保存凭证，通过代码或二维码分享部分内容，并可随时撤回访问权 |
-| **验证方** | 无需账户即可验证代码。结果会说明哪些已证明、哪些未证明 |
-| **平台管理员** | 审核和冻结颁发方，但看不到任何凭证内容 |
-
-应用支持印尼语、英语和中文，提供**标准**和**像素**两种风格，以及浅色和深色主题。
 
 <table>
 <tr>
-<td align="center"><a href="docs/gambar/beranda-zh.png"><img src="docs/gambar/beranda-zh.png" width="230" alt="首页"></a><br><sub>首页</sub></td>
-<td align="center"><a href="docs/gambar/ringkasan-zh.png"><img src="docs/gambar/ringkasan-zh.png" width="230" alt="颁发方概览"></a><br><sub>颁发方概览</sub></td>
-<td align="center"><a href="docs/gambar/riwayat-zh.png"><img src="docs/gambar/riwayat-zh.png" width="66" alt="手机上的凭证历史"></a><br><sub>手机端</sub></td>
+<td width="52"><img src="docs/gambar/ikon-penerbit.png" width="36" alt=""></td>
+<td width="110"><b>颁发方</b></td>
+<td>设计模板，颁发、暂停和吊销凭证，管理成员、密钥和审计记录。</td>
+</tr>
+<tr>
+<td width="52"><img src="docs/gambar/ikon-pemegang.png" width="36" alt=""></td>
+<td width="110"><b>持有者</b></td>
+<td>在钱包中保存凭证，通过代码或二维码分享部分内容，并可随时撤回访问权。</td>
+</tr>
+<tr>
+<td width="52"><img src="docs/gambar/ikon-pemeriksa.png" width="36" alt=""></td>
+<td width="110"><b>验证方</b></td>
+<td>无需账户即可验证代码。结果会说明哪些已证明、哪些未证明。</td>
+</tr>
+<tr>
+<td width="52"><img src="docs/gambar/ikon-pengelola.png" width="36" alt=""></td>
+<td width="110"><b>平台管理员</b></td>
+<td>审核和冻结颁发方，但看不到任何凭证内容。</td>
+</tr>
+</table>
+
+语言根据所在地区自动选择：印尼显示**印尼语**，中国显示**中文**，其他地区显示**英语**，也可以用按钮手动切换。提供**标准**和**像素**两种风格，以及浅色和深色主题。
+
+<table>
+<tr>
+<td align="center" valign="bottom"><a href="docs/gambar/beranda-zh.png"><img src="docs/gambar/beranda-zh.png" width="250" alt="首页"></a><br><sub>首页</sub></td>
+<td align="center" valign="bottom"><a href="docs/gambar/ringkasan-zh.png"><img src="docs/gambar/ringkasan-zh.png" width="250" alt="颁发方概览"></a><br><sub>颁发方概览</sub></td>
+<td align="center" valign="bottom"><a href="docs/gambar/riwayat-zh.png"><img src="docs/gambar/riwayat-zh.png" width="72" alt="手机端"></a><br><sub>手机端</sub></td>
 </tr>
 </table>
 
@@ -117,7 +126,7 @@ npm --prefix web run build
 | 后端 | `npm --prefix server test` | 30 / 30 |
 | 智能合约 | `npm --prefix contracts test` | 12 / 12 |
 | 本地 Hardhat 上的服务器与合约 | `npm --prefix server run test:chain` | 12 / 12 |
-| 浏览器完整流程，三种语言 | `npm --prefix e2e test` | 27 / 27 |
+| 浏览器完整流程，三种语言 | `npm --prefix e2e test` | 28 / 28 |
 
 详情、发现的错误以及尚未测试的内容见[测试报告](docs/tutorial/TEST_REPORT.zh-CN.md)。
 

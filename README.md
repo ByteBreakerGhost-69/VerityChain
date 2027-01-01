@@ -1,49 +1,58 @@
-<img src="docs/gambar/logo.png" alt="" width="56" align="left">
-
-# VerityChain
+<img src="docs/gambar/spanduk-id.png" alt="VerityChain: Buktikan yang perlu saja" width="100%">
 
 **Bahasa Indonesia** · [English](README.en.md) · [简体中文](README.zh-CN.md)
 
-**Kredensial digital yang bisa diperiksa siapa pun, tanpa membuka data yang tidak diminta.**
-
 <table>
 <tr>
-<td width="330" valign="top">
-<a href="https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@8ee9a94/docs/tutorial/veritychain-tutorial-ringan.mp4"><img src="docs/gambar/cuplikan.webp" alt="Cuplikan video tutorial. Klik untuk memutar" width="320"></a>
+<td width="300" valign="middle">
+<a href="https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@8ee9a94/docs/tutorial/veritychain-tutorial-ringan.mp4"><img src="docs/gambar/cuplikan.webp" alt="Cuplikan video tutorial. Klik untuk memutar" width="290"></a>
 </td>
-<td valign="top">
+<td valign="middle">
 
-**[Tonton video tutorial](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@8ee9a94/docs/tutorial/veritychain-tutorial-ringan.mp4)**
+**[Tonton video tutorial](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@8ee9a94/docs/tutorial/veritychain-tutorial-ringan.mp4)**<br>
+Dari GitHub sampai semua pengujian selesai, langkah demi langkah, dengan subtitle.
 
-Dari GitHub sampai semua pengujian selesai, langkah demi langkah. Berbahasa Indonesia dengan subtitle.
+Lembaga menerbitkan sertifikat yang ditandatangani. Pemiliknya memilih bagian mana yang diperlihatkan. Pemeriksa langsung tahu apakah sertifikat itu asli dan masih berlaku.
 
-[Daftar bab](docs/tutorial/VIDEO_CHAPTERS.md) · [Naskah](docs/tutorial/VIDEO_NARRATION.md)
+**[Coba di komputermu](#menjalankan-di-laptop)** · [Daftar bab](docs/tutorial/VIDEO_CHAPTERS.md) · [Laporan uji](docs/tutorial/TEST_REPORT.md)
 
 </td>
 </tr>
 </table>
 
-Lembaga menerbitkan sertifikat yang ditandatangani. Pemiliknya memilih bagian mana yang diperlihatkan. Pemeriksa langsung tahu apakah sertifikat itu asli dan masih berlaku.
-
-[Fitur](#fitur) · [Cara kerja](#cara-kerja) · [Menjalankan](#menjalankan-di-laptop) · [Pengujian](#pengujian) · [Status](#status-project) · [Dokumentasi](#dokumentasi)
-
 ## Fitur
-
-| Untuk | Yang bisa dilakukan |
-|---|---|
-| **Penerbit** | Menyusun templat, menerbitkan, menangguhkan, dan mencabut kredensial. Mengelola anggota, kunci, dan jejak audit |
-| **Pemegang** | Menyimpan kredensial di dompet, membagikan sebagian isinya lewat kode atau QR, dan menarik akses kapan saja |
-| **Pemeriksa** | Memeriksa kode tanpa akun. Hasilnya menjelaskan apa yang terbukti dan apa yang tidak |
-| **Pengelola** | Meninjau dan membekukan penerbit tanpa bisa melihat isi kredensial |
-
-Aplikasinya tersedia dalam bahasa Indonesia, Inggris, dan Mandarin, dengan dua gaya (**Biasa** dan **Pixel**) serta tema terang dan gelap.
 
 <table>
 <tr>
-<td align="center"><a href="docs/gambar/beranda.png"><img src="docs/gambar/beranda.png" width="200" alt="Beranda"></a><br><sub>Beranda</sub></td>
-<td align="center"><a href="docs/gambar/terbit.png"><img src="docs/gambar/terbit.png" width="200" alt="Kredensial selesai diterbitkan"></a><br><sub>Menerbitkan</sub></td>
-<td align="center"><a href="docs/gambar/verifikasi.png"><img src="docs/gambar/verifikasi.png" width="200" alt="Hasil pemeriksaan: cocok dan masih berlaku"></a><br><sub>Memeriksa</sub></td>
-<td align="center"><a href="docs/gambar/hp.png"><img src="docs/gambar/hp.png" width="177" alt="Dompet, berbagi bukti, dan riwayat di ukuran HP"></a><br><sub>Di HP</sub></td>
+<td width="52"><img src="docs/gambar/ikon-penerbit.png" width="36" alt=""></td>
+<td width="110"><b>Penerbit</b></td>
+<td>Menyusun templat, lalu menerbitkan, menangguhkan, dan mencabut kredensial. Mengelola anggota, kunci, dan jejak audit.</td>
+</tr>
+<tr>
+<td width="52"><img src="docs/gambar/ikon-pemegang.png" width="36" alt=""></td>
+<td width="110"><b>Pemegang</b></td>
+<td>Menyimpan kredensial di dompet, membagikan sebagian isinya lewat kode atau QR, dan menarik akses kapan saja.</td>
+</tr>
+<tr>
+<td width="52"><img src="docs/gambar/ikon-pemeriksa.png" width="36" alt=""></td>
+<td width="110"><b>Pemeriksa</b></td>
+<td>Memeriksa kode tanpa akun. Hasilnya menjelaskan apa yang terbukti dan apa yang tidak.</td>
+</tr>
+<tr>
+<td width="52"><img src="docs/gambar/ikon-pengelola.png" width="36" alt=""></td>
+<td width="110"><b>Pengelola</b></td>
+<td>Meninjau dan membekukan penerbit tanpa bisa melihat isi kredensial.</td>
+</tr>
+</table>
+
+Bahasanya mengikuti lokasi: **Indonesia** di Indonesia, **Mandarin** di Tiongkok, dan **Inggris** di tempat lain. Bahasa juga bisa diganti lewat tombol. Ada dua gaya, **Biasa** dan **Pixel**, dengan tema terang dan gelap.
+
+<table>
+<tr>
+<td align="center" valign="bottom"><a href="docs/gambar/beranda.png"><img src="docs/gambar/beranda.png" width="190" alt="Beranda"></a><br><sub>Beranda</sub></td>
+<td align="center" valign="bottom"><a href="docs/gambar/terbit.png"><img src="docs/gambar/terbit.png" width="190" alt="Menerbitkan"></a><br><sub>Menerbitkan</sub></td>
+<td align="center" valign="bottom"><a href="docs/gambar/verifikasi.png"><img src="docs/gambar/verifikasi.png" width="190" alt="Memeriksa"></a><br><sub>Memeriksa</sub></td>
+<td align="center" valign="bottom"><a href="docs/gambar/hp.png"><img src="docs/gambar/hp.png" width="168" alt="Di HP"></a><br><sub>Di HP</sub></td>
 </tr>
 </table>
 
@@ -118,7 +127,7 @@ npm --prefix web run build
 | Backend | `npm --prefix server test` | 30 dari 30 |
 | Smart contract | `npm --prefix contracts test` | 12 dari 12 |
 | Server dan kontrak di Hardhat lokal | `npm --prefix server run test:chain` | 12 dari 12 |
-| Seluruh alur lewat browser, tiga bahasa | `npm --prefix e2e test` | 27 dari 27 |
+| Seluruh alur lewat browser, tiga bahasa | `npm --prefix e2e test` | 28 dari 28 |
 
 Rincian, kesalahan yang ditemukan, dan yang belum diuji ada di [laporan pengujian](docs/tutorial/TEST_REPORT.md).
 
@@ -131,13 +140,16 @@ Rincian, kesalahan yang ditemukan, dan yang belum diuji ada di [laporan pengujia
 | Templat ijazah dan transkrip nilai | Belum dibuat |
 | Audit keamanan independen dan tinjauan hukum | Belum dilakukan, wajib sebelum dipakai umum |
 
-## Produksi
+<details>
+<summary><b>Memasang untuk produksi</b></summary>
 
 1. Buat kunci: `npm --prefix server run admin -- keys:generate`, simpan di pengelola rahasia, dan cadangkan terpisah dari database.
 2. Salin `server/.env.example` ke `server/.env` lalu isi. Server menolak menyala jika ada yang kurang.
 3. Letakkan di belakang proxy HTTPS, lalu isi `TRUST_PROXY=1`.
 4. `docker compose up -d --build`
 5. Jadwalkan pencadangan dan `npm run admin -- audit:verify`.
+
+</details>
 
 ## Dokumentasi
 

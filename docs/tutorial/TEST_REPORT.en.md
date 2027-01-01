@@ -13,7 +13,7 @@ Run on 1 January 2027 on Ubuntu 26.04.1 (WSL 2) with Node.js 24.24.0.
 | Frontend types, translations, and build | `npm --prefix web run build` | PASSED, every sentence in three languages |
 | Smart contract | `npm --prefix contracts test` | PASSED, 12 of 12 |
 | Server and contract on local Hardhat | `npm --prefix server run test:chain` | PASSED, 12 of 12 |
-| Full flow in a browser | `npm --prefix e2e test` | PASSED, 27 of 27 |
+| Full flow in a browser | `npm --prefix e2e test` | PASSED, 28 of 28 |
 | Public deployment on Base Sepolia | not run | **BLOCKED**: no test ETH yet |
 
 ## Mistakes found
