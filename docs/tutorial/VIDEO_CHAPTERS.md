@@ -1,6 +1,6 @@
 # Bab video
 
-Waktu diambil dari rekaman [veritychain-tutorial-ringan.mp4](veritychain-tutorial-ringan.mp4), total 16:35.
+Waktu diambil dari rekaman [veritychain-tutorial-ringan.mp4](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@8ee9a94/docs/tutorial/veritychain-tutorial-ringan.mp4), total 16:35.
 
 ```
 00:00 Pembuka

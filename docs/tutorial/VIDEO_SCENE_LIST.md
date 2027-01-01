@@ -1,6 +1,6 @@
 # Daftar adegan
 
-Di [video](veritychain-tutorial-ringan.mp4), perintah dan halamannya berjalan seperti tabel ini, dengan waktu di [VIDEO_CHAPTERS.md](VIDEO_CHAPTERS.md). Langkah rinci di bawah ditulis untuk kamu yang ingin mengikutinya dengan tangan.
+Di [video](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@8ee9a94/docs/tutorial/veritychain-tutorial-ringan.mp4), perintah dan halamannya berjalan seperti tabel ini, dengan waktu di [VIDEO_CHAPTERS.md](VIDEO_CHAPTERS.md). Langkah rinci di bawah ditulis untuk kamu yang ingin mengikutinya dengan tangan.
 
 Tiga terminal Ubuntu dipakai: **T1** backend, **T2** frontend, **T3** perintah lain. Dua jendela Edge: **biasa** untuk Admin Lembaga, **InPrivate** untuk Pengelola lalu Nara. Semua perintah dijalankan dari `~/belajar/VerityChain` kecuali disebut lain.
 
@@ -11,7 +11,7 @@ Tiga terminal Ubuntu dipakai: **T1** backend, **T2** frontend, **T3** perintah l
 | 3 | 00:54 | GitHub: daftar folder, menu branch, halaman Commits | Klik menu `main`, lalu **Commits**, buka satu commit | `S03-struktur`, `S03-commit` |
 | 4 | 01:50 | GitHub: tombol **Code** | Pilih **HTTPS**, salin alamatnya | `S04-alamat-clone` |
 | 5 | 01:59 | Windows Terminal | `wsl` lalu `PS1='\w$ '` lalu `cat /etc/os-release` | `S05-ubuntu` |
-| 6 | 02:29 | T3 | `mkdir -p ~/belajar && cd ~/belajar`, `git clone ...`, `cd VerityChain`, `pwd`, `ls`, `git status`, `git branch -a`, `git log --oneline -5` | `S06-clone`, `S06-git-status` |
+| 6 | 02:29 | T3 | `mkdir -p ~/belajar && cd ~/belajar`, `git clone --filter=blob:none ...`, `cd VerityChain`, `pwd`, `ls`, `git status`, `git branch -a`, `git log --oneline -5` | `S06-clone`, `S06-git-status` |
 | 7 | 03:30 | T3 | `node --version`, `npm --version`, `cat server/package.json` | `S07-versi` |
 | 8 | 04:06 | T3 | `npm --prefix server ci`, `npm --prefix web ci`, `npm --prefix contracts ci`, `npm --prefix e2e ci` | `S08-dependency` |
 | 9 | 05:19 | T1 | `npm --prefix server run dev`. Di T3: `curl http://localhost:8787/readyz` | `S09-backend` |

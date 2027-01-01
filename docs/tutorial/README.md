@@ -6,7 +6,7 @@
 
 | Berkas | Isi |
 |---|---|
-| [veritychain-tutorial-ringan.mp4](veritychain-tutorial-ringan.mp4) | Video ringan, 17 MB, yang diputar lewat jsDelivr |
+| [veritychain-tutorial-ringan.mp4](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@8ee9a94/docs/tutorial/veritychain-tutorial-ringan.mp4) | Video ringan, 17 MB, disimpan di luar branch utama supaya clone tetap ringan |
 | [veritychain-tutorial.srt](veritychain-tutorial.srt) | Subtitle terpisah |
 | [VIDEO_CHAPTERS.md](VIDEO_CHAPTERS.md) | Bab, waktunya, dan bagian yang dipercepat |
 | [VIDEO_NARRATION.md](VIDEO_NARRATION.md) | Naskah yang diucapkan |

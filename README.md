@@ -71,11 +71,13 @@ Nama dan nilai tidak pernah masuk ke blockchain. Yang dicatat hanya ukuran log d
 Butuh [Node.js](https://nodejs.org) 24 atau lebih baru dan Git. Database dibuat otomatis untuk pengembangan.
 
 ```bash
-git clone https://github.com/ByteBreakerGhost-69/VerityChain.git
+git clone --filter=blob:none https://github.com/ByteBreakerGhost-69/VerityChain.git
 cd VerityChain
 npm --prefix server ci
 npm --prefix web ci
 ```
+
+`--filter=blob:none` membuat unduhan ringan: berkas dari versi lama baru diambil saat dibutuhkan.
 
 Jalankan di dua terminal:
 
