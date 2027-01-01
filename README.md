@@ -5,12 +5,13 @@
 <table>
 <tr>
 <td width="300" valign="middle">
-<a href="https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@8ee9a94/docs/tutorial/veritychain-tutorial-ringan.mp4"><img src="docs/gambar/cuplikan.webp" alt="Cuplikan video tutorial. Klik untuk memutar" width="290"></a>
+<a href="https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@e8c156bc5ea5/veritychain-tutorial-id.mp4"><img src="docs/gambar/cuplikan.webp" alt="Cuplikan video tutorial. Klik untuk memutar" width="290"></a>
 </td>
 <td valign="middle">
 
-**[Tonton video tutorial](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@8ee9a94/docs/tutorial/veritychain-tutorial-ringan.mp4)**<br>
-Dari GitHub sampai semua pengujian selesai, langkah demi langkah, dengan subtitle.
+**[Tonton video tutorial](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@e8c156bc5ea5/veritychain-tutorial-id.mp4)**<br>
+Dari GitHub sampai semua pengujian selesai, langkah demi langkah, 17 menit dengan subtitle. Belum bersuara.<br>
+Video yang sama: [English](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@2cee20949634/veritychain-tutorial-en.mp4) · [简体中文](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@fd2c6a4d06a6/veritychain-tutorial-zh.mp4)
 
 Lembaga menerbitkan sertifikat yang ditandatangani. Pemiliknya memilih bagian mana yang diperlihatkan. Pemeriksa langsung tahu apakah sertifikat itu asli dan masih berlaku.
 

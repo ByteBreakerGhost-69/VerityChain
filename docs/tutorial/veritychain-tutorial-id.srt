@@ -1,0 +1,575 @@
+1
+00:00:00,355 --> 00:00:08,152
+Halo. Di video ini kita mengambil project VerityChain dari GitHub, menjalankannya di komputer
+
+2
+00:00:08,152 --> 00:00:13,015
+sendiri, mencoba fiturnya, lalu mengujinya sampai selesai.
+
+3
+00:00:13,316 --> 00:00:21,316
+VerityChain adalah platform kredensial digital. Lembaga menerbitkan sertifikat, pemiliknya memilih
+
+4
+00:00:21,316 --> 00:00:27,276
+bagian mana yang diperlihatkan, dan siapa pun bisa memeriksa keasliannya.
+
+5
+00:00:27,576 --> 00:00:35,011
+Setiap perintah akan dijelaskan sebelum dijalankan. Kalau ada yang ditolak atau belum bisa
+
+6
+00:00:35,011 --> 00:00:38,316
+dilakukan, kita lihat alasannya bersama.
+
+7
+00:00:39,322 --> 00:00:43,372
+Bagian pertama, mengenal project di GitHub.
+
+8
+00:00:44,022 --> 00:00:51,949
+Ini halaman VerityChain di GitHub. Halaman seperti ini disebut repository, yaitu tempat menyimpan
+
+9
+00:00:51,949 --> 00:00:55,872
+semua file project beserta riwayat perubahannya.
+
+10
+00:00:56,173 --> 00:01:01,347
+Di bagian bawah ada README, yang berisi penjelasan singkat dan
+
+11
+00:01:01,347 --> 00:01:06,103
+cara menjalankan project. Biasakan membacanya lebih dulu.
+
+12
+00:01:07,713 --> 00:01:15,843
+Sekarang lihat foldernya. Folder web berisi tampilan. Folder server berisi backend, yang menyimpan
+
+13
+00:01:15,843 --> 00:01:21,483
+data dan menjalankan aturan. Folder contracts berisi smart contract.
+
+14
+00:01:21,785 --> 00:01:27,011
+Folder e2e berisi pengujian otomatis lewat browser, folder docs
+
+15
+00:01:27,011 --> 00:01:32,155
+berisi dokumentasi, dan PRD Bundle berisi rancangan produknya.
+
+16
+00:01:32,456 --> 00:01:40,386
+Tulisan main ini adalah nama branch, yaitu jalur kerja. Project ini memakai satu jalur utama.
+
+17
+00:01:42,487 --> 00:01:47,633
+Ini daftar commit. Satu commit adalah satu catatan perubahan,
+
+18
+00:01:47,633 --> 00:01:51,597
+jadi kita bisa tahu apa yang berubah dan kapan.
+
+19
+00:01:54,238 --> 00:01:58,989
+Kalau satu commit dibuka, warna hijau berarti baris yang
+
+20
+00:01:58,989 --> 00:02:02,978
+ditambah, dan merah berarti baris yang dihapus.
+
+21
+00:02:03,796 --> 00:02:11,536
+Untuk menyalin project ke komputer, klik tombol Code, pilih HTTPS, lalu salin alamatnya.
+
+22
+00:02:13,089 --> 00:02:17,139
+Bagian kedua, menyiapkan project di Ubuntu.
+
+23
+00:02:17,791 --> 00:02:26,021
+Sekarang kita ke terminal. Ini PowerShell di Windows. Perintah wsl dipakai untuk masuk ke Ubuntu.
+
+24
+00:02:28,235 --> 00:02:33,428
+Supaya layar lebih rapi, tulisan di depan kursor dipendekkan.
+
+25
+00:02:33,428 --> 00:02:38,195
+Ini hanya tampilan, dan hilang setelah terminal ditutup.
+
+26
+00:02:39,049 --> 00:02:45,139
+Kita pastikan sudah berada di Ubuntu dengan membaca keterangan sistemnya.
+
+27
+00:02:47,323 --> 00:02:52,640
+Berikutnya, buat folder bernama belajar lalu masuk ke dalamnya.
+
+28
+00:02:52,640 --> 00:02:57,873
+Mkdir artinya membuat folder, dan cd artinya berpindah folder.
+
+29
+00:02:58,732 --> 00:03:06,089
+Perintah git clone menyalin repository dari GitHub ke komputer. Tambahan filter ini membuat
+
+30
+00:03:06,089 --> 00:03:11,992
+unduhannya ringan, karena berkas versi lama baru diambil saat dibutuhkan.
+
+31
+00:03:15,074 --> 00:03:20,217
+Kita masuk ke folder project, lalu melihat lokasi dan isinya.
+
+32
+00:03:20,217 --> 00:03:24,264
+Isinya sama dengan yang tadi terlihat di GitHub.
+
+33
+00:03:27,058 --> 00:03:31,478
+Git status memberi tahu apakah ada file yang berubah.
+
+34
+00:03:31,478 --> 00:03:35,398
+Working tree clean artinya belum ada perubahan.
+
+35
+00:03:37,205 --> 00:03:41,706
+Lalu kita lihat branch dan lima commit terakhir. Tanda
+
+36
+00:03:41,706 --> 00:03:45,625
+bintang menunjukkan branch yang sedang dipakai.
+
+37
+00:03:49,882 --> 00:03:58,275
+Project ini berjalan dengan Node.js, dan npm dipakai untuk memasang pustaka. Kita periksa versinya.
+
+38
+00:03:58,275 --> 00:04:03,022
+Yang dibutuhkan adalah Node.js versi 24 atau lebih baru.
+
+39
+00:04:07,228 --> 00:04:15,414
+Daftar perintah dan pustaka ditulis di file package.json. Ini milik backend. Bagian scripts berisi
+
+40
+00:04:15,414 --> 00:04:20,258
+perintah, dan dependencies berisi pustaka yang dibutuhkan.
+
+41
+00:04:21,818 --> 00:04:29,745
+Sekarang pasang pustakanya. Npm ci memasang versi yang persis sama dengan catatan project. Prefix
+
+42
+00:04:29,745 --> 00:04:33,668
+server artinya perintah ini untuk folder server.
+
+43
+00:04:38,542 --> 00:04:40,922
+Lanjut ke tampilan web.
+
+44
+00:04:45,150 --> 00:04:47,310
+Lalu smart contract.
+
+45
+00:04:52,334 --> 00:05:00,575
+Di sini npm melaporkan kerentanan. Jangan diabaikan, tetapi pahami asalnya. Ini berasal dari pustaka
+
+46
+00:05:00,575 --> 00:05:05,191
+zod versi lama yang dibawa Hardhat, alat untuk membangun
+
+47
+00:05:05,191 --> 00:05:09,394
+dan menguji kontrak. Alat ini tidak ikut ke server.
+
+48
+00:05:09,696 --> 00:05:14,200
+Perbaikan paksa dari npm akan menurunkan versi Hardhat
+
+49
+00:05:14,200 --> 00:05:18,036
+dan merusak project, jadi tidak kita jalankan.
+
+50
+00:05:18,923 --> 00:05:22,893
+Terakhir, pustaka untuk pengujian browser.
+
+51
+00:05:25,999 --> 00:05:29,749
+Bagian ketiga, menjalankan aplikasinya.
+
+52
+00:05:30,402 --> 00:05:35,842
+Sekarang kita jalankan backend di tab terminal kedua. Databasenya
+
+53
+00:05:35,842 --> 00:05:40,112
+dibuat otomatis, jadi tidak perlu memasang apa pun.
+
+54
+00:05:44,633 --> 00:05:52,263
+Server siap di port 8787. Port itu seperti nomor pintu. Terminal ini harus tetap terbuka.
+
+55
+00:05:54,923 --> 00:06:02,543
+Dari terminal lain, kita tanya apakah server benar-benar siap. Jawabannya, ok, true.
+
+56
+00:06:03,421 --> 00:06:06,871
+Berikutnya frontend, di tab ketiga.
+
+57
+00:06:08,078 --> 00:06:16,338
+Alamatnya localhost, port 5173. Localhost artinya hanya ada di komputer ini, belum di internet.
+
+58
+00:06:16,643 --> 00:06:23,833
+Kita buka alamat itu di browser. Inilah VerityChain, dan hantu kecil ini maskotnya.
+
+59
+00:06:24,134 --> 00:06:32,185
+Halaman depannya menjelaskan cara kerja, privasi, dan apa yang bisa serta tidak bisa dibuktikan.
+
+60
+00:06:32,185 --> 00:06:35,204
+Nama di halaman ini hanya ilustrasi.
+
+61
+00:06:37,009 --> 00:06:44,159
+Ada dua gaya tampilan, Biasa dan Pixel. Isinya sama, hanya gayanya yang berbeda.
+
+62
+00:06:45,365 --> 00:06:51,312
+Tersedia juga tema gelap. Bahasanya mengikuti lokasi: Indonesia,
+
+63
+00:06:51,312 --> 00:06:55,865
+Mandarin di Tiongkok, dan Inggris di tempat lain.
+
+64
+00:06:59,457 --> 00:07:03,207
+Bagian keempat, mencoba semua fiturnya.
+
+65
+00:07:03,865 --> 00:07:11,526
+Kita akan memainkan tiga peran: admin lembaga, pengelola situs, dan Nara sebagai penerima
+
+66
+00:07:11,526 --> 00:07:17,035
+sertifikat. Semua datanya contoh. Pertama, daftar sebagai admin.
+
+67
+00:07:23,050 --> 00:07:31,263
+Aplikasi meminta kita memeriksa kotak masuk. Di mode pengembangan, surel tidak dikirim ke internet,
+
+68
+00:07:31,263 --> 00:07:35,080
+tetapi disimpan sebagai file di folder server.
+
+69
+00:07:39,145 --> 00:07:47,205
+Kita baca surel terbaru dari terminal. Isinya tautan konfirmasi dengan token sekali pakai. Tokennya
+
+70
+00:07:47,205 --> 00:07:53,555
+sengaja ditutup, karena siapa pun yang memegangnya bisa mengaktifkan akun ini.
+
+71
+00:07:54,361 --> 00:07:59,231
+Saat tautannya dibuka, aplikasi meminta kata sandi sekali
+
+72
+00:07:59,231 --> 00:08:04,101
+lagi. Setelah itu akun aktif, dan dompetnya masih kosong.
+
+73
+00:08:04,905 --> 00:08:13,025
+Tidak semua orang boleh langsung menerbitkan sertifikat. Lembaga harus diajukan dan ditinjau dulu.
+
+74
+00:08:16,414 --> 00:08:21,746
+Statusnya sedang ditinjau. Peninjauan dilakukan pengelola situs,
+
+75
+00:08:21,746 --> 00:08:26,494
+dan hak itu diberikan lewat terminal oleh pemilik server.
+
+76
+00:08:26,796 --> 00:08:34,826
+Akun pengelola dibuat dengan langkah yang sama: daftar, buka tautan di surel, lalu aktifkan.
+
+77
+00:08:44,141 --> 00:08:49,870
+Perintahnya ditolak. Ini pengaman, bukan kerusakan. Database sedang
+
+78
+00:08:49,870 --> 00:08:55,171
+dipakai server, dan dua program tidak boleh menulis bersamaan.
+
+79
+00:08:55,474 --> 00:09:03,404
+Jadi kita hentikan server dengan Control C, ulangi perintahnya, lalu nyalakan lagi servernya.
+
+80
+00:09:19,450 --> 00:09:26,160
+Sekarang sebagai pengelola, kita setujui lembaga tadi dan menuliskan alasannya.
+
+81
+00:09:30,297 --> 00:09:35,673
+Statusnya menjadi terverifikasi, dan kunci tanda tangannya dibuat
+
+82
+00:09:35,673 --> 00:09:40,967
+otomatis. Pengelola tidak bisa melihat isi sertifikat siapa pun.
+
+83
+00:09:41,267 --> 00:09:48,983
+Di bagian blockchain tertulis belum dihubungkan. Itu benar, karena di mode ini aplikasi belum
+
+84
+00:09:48,983 --> 00:09:53,297
+tersambung ke blockchain. Bagian itu kita uji nanti.
+
+85
+00:09:53,599 --> 00:10:00,339
+Kembali sebagai admin lembaga. Kita buat templat, yaitu bentuk sertifikatnya.
+
+86
+00:10:01,355 --> 00:10:05,705
+Ada nama lengkap, bidang keahlian, dan skor ujian.
+
+87
+00:10:05,705 --> 00:10:10,055
+Skor ditandai sensitif supaya tertutup sejak awal.
+
+88
+00:10:12,180 --> 00:10:20,110
+Sekarang terbitkan. Kalau isiannya kosong, aplikasi menolak dan menunjukkan kolom yang salah.
+
+89
+00:10:20,812 --> 00:10:26,072
+Kita isi datanya, tinjau sekali lagi, lalu tanda tangani.
+
+90
+00:10:29,656 --> 00:10:37,506
+Sertifikat terbit dengan kode berawalan VC. Kode ini hanya menunjukkan status, bukan isinya.
+
+91
+00:10:38,309 --> 00:10:43,399
+Sekarang giliran Nara. Ia mendaftar dengan surel yang dipakai
+
+92
+00:10:43,399 --> 00:10:48,239
+admin saat menerbitkan, lalu membuka tautan konfirmasinya.
+
+93
+00:10:50,970 --> 00:10:56,200
+Begitu akunnya aktif, sertifikatnya langsung ada di dompet.
+
+94
+00:10:59,366 --> 00:11:07,589
+Nara ingin menunjukkan keahliannya kepada Pelabuhan Uji, tanpa membuka nama dan skornya. Kita pilih
+
+95
+00:11:07,589 --> 00:11:11,326
+bagikan bukti, dan biarkan keduanya tertutup.
+
+96
+00:11:13,159 --> 00:11:18,139
+Hasilnya kode berawalan PR dan kode QR yang bisa dipindai.
+
+97
+00:11:18,743 --> 00:11:25,193
+Sekarang kita menjadi pemeriksa. Hasilnya, bukti cocok dan masih berlaku.
+
+98
+00:11:25,494 --> 00:11:33,639
+Bidang keahlian terlihat, tetapi nama dan skor tidak. Aplikasi memeriksa tanda tangan dan status,
+
+99
+00:11:33,639 --> 00:11:36,494
+bukan siapa orang yang membawanya.
+
+100
+00:11:37,800 --> 00:11:42,360
+Kalau kodenya asal, hasilnya kode tidak ditemukan.
+
+101
+00:11:43,162 --> 00:11:50,912
+Nara juga bisa menarik akses kapan saja. Kode yang tadi terlihat sekarang tidak berlaku lagi.
+
+102
+00:11:51,914 --> 00:11:58,844
+Misalkan ada data yang keliru. Admin mencabut sertifikat dan menuliskan alasannya.
+
+103
+00:12:01,936 --> 00:12:09,686
+Saat kode sertifikat diperiksa lagi, hasilnya langsung berubah menjadi dicabut oleh penerbit.
+
+104
+00:12:10,687 --> 00:12:15,493
+Semua tindakan tercatat di jejak audit. Pelakunya ditulis
+
+105
+00:12:15,493 --> 00:12:19,877
+dengan kode, dan isi sertifikat tidak masuk ke sini.
+
+106
+00:12:20,179 --> 00:12:28,053
+Templat khusus ijazah dan transkrip nilai belum dibuat. Saat ini bentuk sertifikat disusun bebas
+
+107
+00:12:28,053 --> 00:12:33,549
+seperti tadi. Demonstrasi selesai, jadi kedua server kita hentikan.
+
+108
+00:12:36,675 --> 00:12:39,905
+Bagian kelima, menguji semuanya.
+
+109
+00:12:41,163 --> 00:12:49,239
+Mencoba dengan tangan saja tidak cukup. Sekarang komputer yang memeriksa. Pertama, cari kesalahan
+
+110
+00:12:49,239 --> 00:12:52,903
+penulisan kode backend tanpa menjalankannya.
+
+111
+00:12:55,745 --> 00:13:00,864
+Berikutnya uji backend. Uji ini memakai database sementara,
+
+112
+00:13:00,864 --> 00:13:04,595
+jadi data kita aman. Centang berarti lolos.
+
+113
+00:13:04,898 --> 00:13:09,618
+Uji terakhir memang lama, karena server sengaja dimatikan
+
+114
+00:13:09,618 --> 00:13:13,758
+paksa untuk memastikan database tetap bisa dibuka.
+
+115
+00:13:20,179 --> 00:13:24,519
+Tiga puluh uji lolos, dan tidak ada yang gagal.
+
+116
+00:13:25,405 --> 00:13:33,173
+Untuk frontend, perintah build memeriksa kode dan ketiga bahasa, lalu membuat versi siap pakai.
+
+117
+00:13:33,173 --> 00:13:41,105
+Bagian ini belum punya uji komponen terpisah, jadi perilakunya diuji lewat browser sebentar lagi.
+
+118
+00:13:46,104 --> 00:13:54,053
+Sekarang smart contract, yaitu program kecil di blockchain. Kontrak ini hanya menyimpan ringkasan
+
+119
+00:13:54,053 --> 00:13:59,544
+log yang disebut Merkle root. Tidak ada nama atau nilai yang masuk.
+
+120
+00:13:59,845 --> 00:14:06,075
+Kontraknya dibangun dulu. Saat pertama kali, kompilernya ikut diunduh.
+
+121
+00:14:08,318 --> 00:14:15,108
+Lalu diuji. Tulisan runs 256 artinya uji itu diulang 256 kali dengan angka acak.
+
+122
+00:14:17,286 --> 00:14:22,346
+Dua belas uji lolos. Di antaranya, hanya penulis resmi yang
+
+123
+00:14:22,346 --> 00:14:26,806
+boleh mencatat, dan catatan lama tidak bisa ditimpa.
+
+124
+00:14:27,669 --> 00:14:35,527
+Sekarang server dan kontrak diuji bersama. Blockchain yang dipakai adalah Hardhat, jaringan lokal
+
+125
+00:14:35,527 --> 00:14:42,819
+yang hanya hidup di komputer ini. Tidak ada uang sungguhan dan tidak ada transaksi publik.
+
+126
+00:14:43,122 --> 00:14:48,080
+Uji ini juga meniru keadaan buruk, misalnya jaringan mati,
+
+127
+00:14:48,080 --> 00:14:52,782
+transaksi macet, dan data di database diubah diam-diam.
+
+128
+00:14:57,048 --> 00:15:05,381
+Dua belas uji lolos. Tetapi ingat, ini blockchain lokal. Pemasangan di jaringan publik Base Sepolia
+
+129
+00:15:05,381 --> 00:15:09,338
+belum dilakukan, karena ETH uji belum tersedia.
+
+130
+00:15:10,200 --> 00:15:18,448
+Terakhir, automation testing. Komputer membuka browser sendiri dan mengulang hampir semua yang tadi
+
+131
+00:15:18,448 --> 00:15:23,530
+kita lakukan. Pertama, pastikan browser pengujinya terpasang.
+
+132
+00:15:25,686 --> 00:15:31,124
+Lalu jalankan ujinya. Uji ini memasang kontrak di Hardhat lokal,
+
+133
+00:15:31,124 --> 00:15:35,796
+menyalakan server sementara, dan memainkan semua peran.
+
+134
+00:15:36,099 --> 00:15:43,579
+Bagian blockchain paling lama, karena pencatatan dilakukan berkala. Ujinya tidak macet.
+
+135
+00:15:59,840 --> 00:16:05,140
+Dua puluh delapan pemeriksaan lolos, dan tidak ada yang gagal.
+
+136
+00:16:05,443 --> 00:16:10,447
+Uji tadi juga menyimpan gambar layar. Ini riwayat sertifikat
+
+137
+00:16:10,447 --> 00:16:13,783
+yang sudah tercatat di blockchain lokal.
+
+138
+00:16:14,437 --> 00:16:17,737
+Bagian terakhir, membaca laporan.
+
+139
+00:16:18,388 --> 00:16:24,266
+Semua hasil dirangkum di laporan pengujian di GitHub. Di sini ada yang
+
+140
+00:16:24,266 --> 00:16:29,388
+lolos, kesalahan yang pernah ditemukan, dan yang belum diuji.
+
+141
+00:16:29,690 --> 00:16:37,906
+Yang belum: pemasangan di jaringan publik, percobaan dengan MetaMask asli, dan audit keamanan oleh
+
+142
+00:16:37,906 --> 00:16:42,350
+pihak lain. Jadi project ini belum siap dipakai umum.
+
+143
+00:16:43,001 --> 00:16:51,501
+Kita sudah mengambil project dari GitHub, menjalankannya, mencoba fiturnya, dan mengujinya. Selamat
+
+144
+00:16:51,501 --> 00:16:55,021
+mencoba, dan terima kasih sudah menonton.

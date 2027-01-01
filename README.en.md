@@ -5,12 +5,13 @@
 <table>
 <tr>
 <td width="300" valign="middle">
-<a href="https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@8ee9a94/docs/tutorial/veritychain-tutorial-ringan.mp4"><img src="docs/gambar/cuplikan-en.webp" alt="Tutorial video preview. Click to play" width="290"></a>
+<a href="https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@2cee20949634/veritychain-tutorial-en.mp4"><img src="docs/gambar/cuplikan-en.webp" alt="Tutorial video preview. Click to play" width="290"></a>
 </td>
 <td valign="middle">
 
-**[Watch the tutorial](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@8ee9a94/docs/tutorial/veritychain-tutorial-ringan.mp4)**<br>
-From GitHub to finished tests, step by step, with subtitles.
+**[Watch the tutorial](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@2cee20949634/veritychain-tutorial-en.mp4)**<br>
+From GitHub to finished tests, step by step, 17 minutes with subtitles. No voice yet.<br>
+Same video: [Bahasa Indonesia](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@e8c156bc5ea5/veritychain-tutorial-id.mp4) · [简体中文](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@fd2c6a4d06a6/veritychain-tutorial-zh.mp4)
 
 Organizations issue signed certificates. Owners choose which parts to show. Verifiers see right away whether a certificate is genuine and still valid.
 
