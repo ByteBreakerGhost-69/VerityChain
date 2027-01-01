@@ -2,6 +2,7 @@ import { deflateSync } from 'node:zlib'
 import { Hono } from 'hono'
 import { importJWK, type JWK, SignJWT } from 'jose'
 import { z } from 'zod'
+import { chainInfo, logId } from '../chain.ts'
 import { config } from '../config.ts'
 import { blind, unseal } from '../crypto.ts'
 import { type CredentialRow, SELECT, verifyRow } from '../credentials.ts'
@@ -26,6 +27,8 @@ export const verifyRoute = (db: Db) => new Hono<Env>().post('/', async (c) => {
   return c.json({
     result: v.result, checks: v.checks, checkedAt, code, issuer: r.issuer, title: r.title, issuedAt: r.issued_at, expiresAt: r.expires_at,
     ...(proof && { audience: proof.audience, purpose: proof.purpose }),
+    // Bukti lengkap memuat sidik yang sama di setiap pemeriksaan, jadi untuk kode bukti hanya tautan transaksinya yang diberikan
+    ...(v.chain && { chain: { network: v.chain.network, at: v.chain.at, url: v.chain.url, ...(!proof && { proof: v.chain.proof }) } }),
     claims: v.result === 'tampered' ? [] : r.fields.map((f) => ({ key: f.key, label: f.label, value: v.claims[f.key] ?? null })),
   })
 })
@@ -60,6 +63,11 @@ export const publicRoutes = (db: Db) => new Hono<Env>()
     if (!k) throw notFound('Checkpoint')
     return c.json({ size: k.size, root: Buffer.from(k.root).toString('base64url'), at: k.at, statement: k.statement, chainRef: k.chain_ref })
   })
+  .get('/log/chain', async (c) => {
+    const i = await chainInfo(db.q)
+    if (!i) throw notFound('Catatan blockchain')
+    return c.json({ network: i.network, chainId: i.chainId, contract: i.contract, logId: '0x' + logId().toString('hex'), last: i.last })
+  })
   .get('/log/jwks.json', async (c) => c.json(await logJwks(db.q)))
   .get('/log/proof/:hash', async (c) => {
     await limit(db, 'bukti-log', ip(c), 120, 60)
@@ -67,5 +75,5 @@ export const publicRoutes = (db: Db) => new Hono<Env>()
     if (h.length !== 32) throw new Fail(400, 'hash_salah', 'Hash harus SHA-256 dalam base64url.')
     const p = await inclusion(db.q, h)
     if (p.state !== 'included') throw notFound('Sidik')
-    return c.json({ index: p.index, size: p.checkpoint.size, root: Buffer.from(p.checkpoint.root).toString('base64url'), proof: p.proof.map((x) => x.toString('base64url')), statement: p.checkpoint.statement })
+    return c.json({ index: p.index, size: p.size, root: Buffer.from(p.root).toString('base64url'), proof: p.proof.map((x) => Buffer.from(x).toString('base64url')), statement: p.checkpoint.statement })
   })

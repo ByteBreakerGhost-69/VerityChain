@@ -11,6 +11,7 @@
     "start": "node src/main.ts",
     "admin": "node src/cli.ts",
     "test": "node --test test/*.test.ts",
+    "test:chain": "node --test test/rantai.uji.ts",
     "check": "tsc --noEmit"
   },
   "dependencies": {
@@ -20,6 +21,7 @@
     "jose": "^6.3.1",
     "nodemailer": "^11.4.1",
     "pg": "^8.23.1",
+    "viem": "^2.58.19",
     "zod": "^4.6.7"
   },
   "devDependencies": {

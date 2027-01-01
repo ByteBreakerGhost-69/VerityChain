@@ -2,7 +2,7 @@ import { generateKeyPair, exportJWK, importJWK, CompactSign, compactVerify, type
 import { config } from './config.ts'
 import { same, seal, unseal } from './crypto.ts'
 import type { Db, Q } from './db.ts'
-import { checkProof, proofOf, rootOf } from './merkle.ts'
+import { checkProof, rootOf, Tree } from './merkle.ts'
 
 export async function newKey() {
   const k = await generateKeyPair('ES256', { extractable: true })
@@ -44,17 +44,31 @@ export const checkpoint = (db: Db) => db.tx(async (q) => {
   return true
 })
 
-let cache: { root: string; leaves: Uint8Array[] } | null = null
-/** Bukti bahwa daun ke-idx berisi `hash` dan termasuk dalam checkpoint terakhir. */
-export async function inclusion(q: Q, hash: Uint8Array, idx?: number) {
+let tree = new Tree()
+/** Pohon di memori yang mencakup setidaknya `size` daun; hanya daun baru yang dibaca dari database. */
+async function treeFor(q: Q, cp: Checkpoint) {
+  if (tree.size < cp.size || !same(tree.root(cp.size), cp.root)) {
+    const next = tree.size < cp.size ? tree : new Tree(), have = next.size
+    for (const l of await q<{ hash: Uint8Array }>('select hash from log_leaves where idx >= $1 and idx < $2 order by idx', [have, cp.size])) next.add(l.hash)
+    tree = next
+    if (tree.size < cp.size || !same(tree.root(cp.size), cp.root)) {
+      // Mungkin sisa database lain atau pembacaan yang bertabrakan: bangun ulang sekali dari awal
+      tree = new Tree(); for (const h of await leavesOf(q, cp.size)) tree.add(h)
+      if (tree.size < cp.size || !same(tree.root(cp.size), cp.root)) { tree = new Tree(); return null }
+    }
+  }
+  return tree
+}
+/** Bukti bahwa daun berisi `hash` termasuk dalam checkpoint terakhir, atau dalam log berukuran `size`. */
+export async function inclusion(q: Q, hash: Uint8Array, idx?: number, size?: number) {
   const cp = await latest(q)
   const [leaf] = await q<{ idx: number }>('select idx from log_leaves where hash = $1', [hash])
   if (!leaf || (idx !== undefined && leaf.idx !== idx)) return { state: 'missing' as const }
-  if (!cp || leaf.idx >= cp.size) return { state: 'pending' as const }
-  const key = Buffer.from(cp.root).toString('hex')
-  if (cache?.root !== key) { const leaves = await leavesOf(q, cp.size); if (!same(rootOf(leaves), cp.root)) return { state: 'missing' as const }; cache = { root: key, leaves } }
-  const proof = proofOf(cache.leaves, leaf.idx)
-  return checkProof(hash, leaf.idx, cp.size, proof, cp.root) ? { state: 'included' as const, index: leaf.idx, proof, checkpoint: cp } : { state: 'missing' as const }
+  if (!cp || leaf.idx >= (size ?? cp.size)) return { state: 'pending' as const }
+  const t = await treeFor(q, cp), n = size ?? cp.size
+  if (!t || n > cp.size) return { state: 'missing' as const }
+  const proof = t.proof(leaf.idx, n), root = t.root(n)
+  return checkProof(hash, leaf.idx, n, proof, root) ? { state: 'included' as const, index: leaf.idx, size: n, root, proof, checkpoint: cp } : { state: 'missing' as const }
 }
 export async function verifyLog(q: Q) {
   const cps = await q<Checkpoint>('select * from log_checkpoints order by size')

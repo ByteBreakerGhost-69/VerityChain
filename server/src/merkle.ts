@@ -30,3 +30,32 @@ export function checkProof(data: Uint8Array, i: number, size: number, proof: Uin
   }
   return s === 0 && same(r, root)
 }
+
+/** Pohon yang menyimpan semua subpohon penuh, jadi akar dan bukti dihitung dalam O(log² n). Hanya bisa ditambah. */
+export class Tree {
+  private levels: Uint8Array[][] = [[]]
+  get size() { return this.levels[0].length }
+  add(data: Uint8Array) {
+    let h: Uint8Array = leafHash(data)
+    for (let k = 0; ; k++) {
+      const row = (this.levels[k] ??= [])
+      row.push(h)
+      if (row.length % 2) return
+      h = node(row[row.length - 2], h)
+    }
+  }
+  private range(a: number, b: number): Uint8Array {
+    const n = b - a, k = Math.log2(n)
+    if (Number.isInteger(k) && a % n === 0) return this.levels[k][a / n]
+    const m = cut(n)
+    return node(this.range(a, a + m), this.range(a + m, b))
+  }
+  root(size: number) { if (size < 1 || size > this.size) throw new Error('ukuran pohon salah'); return this.range(0, size) }
+  proof(i: number, size: number) {
+    if (size > this.size || i < 0 || i >= size) throw new Error('posisi salah')
+    const out: Uint8Array[] = []
+    let a = 0, b = size
+    while (b - a > 1) { const m = a + cut(b - a); if (i < m) { out.push(this.range(m, b)); b = m } else { out.push(this.range(a, m)); a = m } }
+    return out.reverse()
+  }
+}

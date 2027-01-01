@@ -8,6 +8,13 @@ import { Icon } from '../pixel/icons'
 /** Rapikan kode yang ditempel: huruf besar, tanpa spasi, tanda hubung apa pun jadi "-". Tautan bukti juga diterima. */
 const clean = (s: string) => (s.match(/[?&]kode=([\w-]+)/)?.[1] ?? s).toUpperCase().replace(/[\u2010-\u2015\u2212]/g, '-').replace(/\s+/g, '')
 
+/** Berkas ini cukup untuk memanggil fungsi verify() di kontrak tanpa bantuan VerityChain. */
+function saveProof(v: Verdict) {
+  const u = URL.createObjectURL(new Blob([JSON.stringify({ kode: v.code, jaringan: v.chain!.network, ...v.chain!.proof, cara: 'Panggil verify(entry, index, size, proof) pada alamat contract. Hasil true berarti sidik ini tercatat.' }, null, 2)], { type: 'application/json' }))
+  Object.assign(document.createElement('a'), { href: u, download: `bukti-blockchain-${v.code}.json` }).click()
+  setTimeout(() => URL.revokeObjectURL(u), 1000)
+}
+
 export default function Verify({ initial }: { initial: string }) {
   const [code, setCode] = useState(initial)
   const [err, setErr] = useState('')
@@ -41,7 +48,8 @@ export default function Verify({ initial }: { initial: string }) {
         <div className="result-art"><StateArt state={out.result} size={144} /></div>
         <div className="result-body"><h2>{r.title}</h2><p>{r.body}</p><p><b>Langkah berikutnya:</b> {r.next}</p>
           {!!out.checks?.length && <ul className="checks">{out.checks.map((c) => <li key={c.key} className={c.ok === null ? 'wait' : c.ok ? 'yes' : 'no'}><Icon n={c.ok === null ? 'clock' : c.ok ? 'check' : 'x'} s={18} />{CHECKS[c.key][c.ok === null ? 2 : c.ok ? 0 : 1]}</li>)}</ul>}
-          <dl className="meta">{out.issuer && <div><dt>Penerbit</dt><dd>{out.issuer}</dd></div>}{proof && <div><dt>Dibagikan untuk</dt><dd>{out.purpose}, kepada {out.audience}</dd></div>}{out.issuedAt && <div><dt>Diterbitkan</dt><dd>{date(out.issuedAt)}</dd></div>}{out.code && <div><dt>Kode</dt><dd><code>{out.code}</code></dd></div>}<div><dt>Diperiksa</dt><dd>{dateTime(out.checkedAt)}</dd></div></dl>
+          <dl className="meta">{out.issuer && <div><dt>Penerbit</dt><dd>{out.issuer}</dd></div>}{proof && <div><dt>Dibagikan untuk</dt><dd>{out.purpose}, kepada {out.audience}</dd></div>}{out.chain && <div><dt>Blockchain</dt><dd>{out.chain.network}, {dateTime(out.chain.at)}{out.chain.url && <> <a className="textlink" href={out.chain.url} target="_blank" rel="noreferrer noopener">Lihat transaksi</a></>}</dd></div>}{out.issuedAt && <div><dt>Diterbitkan</dt><dd>{date(out.issuedAt)}</dd></div>}{out.code && <div><dt>Kode</dt><dd><code>{out.code}</code></dd></div>}<div><dt>Diperiksa</dt><dd>{dateTime(out.checkedAt)}</dd></div></dl>
+          {out.chain?.proof && <Button icon="download" onClick={() => saveProof(out)}>Unduh bukti blockchain</Button>}
           {out.result === 'unavailable' && <Button kind="primary" onClick={() => void go(code)}>Periksa lagi</Button>}</div>
       </div>}
       {out?.title && out.claims && out.claims.length > 0 && <section className="split-app disclosed"><Certificate tilt stamped={out.result !== 'revoked'} c={{ id: proof ? '' : out.code!, title: out.title, issuer: out.issuer!, issuedAt: out.issuedAt!, expiresAt: out.expiresAt ?? null, claims: out.claims, status: out.result === 'valid' ? 'active' : out.result === 'revoked' || out.result === 'expired' ? out.result : 'suspended' }} /><div className="panel"><h2>{proof ? `${open} dari ${out.claims.length} klaim dibuka` : 'Isi klaim tertutup'}</h2><p>{proof ? 'Pemegang memilih klaim ini untuk keperluan di atas. Nilai lainnya tidak dikirim kepadamu.' : 'Kode kredensial hanya menunjukkan penerbit dan status. Minta pemegang membagikan kode bukti yang diawali PR jika kamu perlu melihat isinya.'}</p><h3>Yang tidak diperiksa di sini</h3><ul className="facts"><li>Kebenaran pernyataan yang dibuat penerbit.</li><li>Identitas orang yang memberikan kode ini.</li></ul></div></section>}

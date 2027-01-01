@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { hashPassword, checkPassword, proofCode, seal, sha256, unseal } from '../src/crypto.ts'
 import { newKey } from '../src/log.ts'
-import { checkProof, leafHash, proofOf, rootOf } from '../src/merkle.ts'
+import { checkProof, leafHash, proofOf, rootOf, Tree } from '../src/merkle.ts'
 import { serialize, signSdJwt, verifySdJwt } from '../src/sdjwt.ts'
 
 test('enkripsi: terikat ke baris dan menolak perubahan', () => {
@@ -42,4 +42,9 @@ test('SD-JWT: membuka sebagian, menolak pemalsuan', async () => {
   await assert.rejects(verifySdJwt(serialize(jwt, disclosures), other.publicJwk))
   const none = Buffer.from('{"alg":"none","typ":"dc+sd-jwt"}').toString('base64url') + '.' + jwt.split('.')[1] + '.'
   await assert.rejects(verifySdJwt(none + '~', k.publicJwk))
+})
+test('Pohon bertahap sama dengan definisi rekursif untuk setiap ukuran dan posisi', () => {
+  const l = Array.from({ length: 70 }, (_, i) => sha256('x' + i)), t = new Tree()
+  for (const d of l) t.add(d)
+  for (let n = 1; n <= 70; n++) { assert.deepEqual(Buffer.from(t.root(n)), rootOf(l, 0, n)); for (let i = 0; i < n; i += 1 + (n >> 4)) assert.deepEqual(t.proof(i, n).map((x) => Buffer.from(x)), proofOf(l.slice(0, n), i)) }
 })

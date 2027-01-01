@@ -4,6 +4,8 @@ Penerbitan, penyimpanan, dan verifikasi kredensial digital yang menjaga privasi.
 
 - `web/` antarmuka (React, Vite)
 - `server/` API dan semua logika (Node 24, Hono, PostgreSQL)
+- `contracts/` kontrak pintar untuk mencatat akar log
+- [docs/BLOCKCHAIN.md](docs/BLOCKCHAIN.md) cara kerja, pilihan jaringan, dan pemasangan
 - [docs/BACKEND.md](docs/BACKEND.md) rancangan, ancaman, dan batas yang diketahui
 
 ## Menjalankan di laptop

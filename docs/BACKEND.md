@@ -9,7 +9,7 @@ Peramban (web/)  ──HTTPS──>  API (server/, Node 24 + Hono)  ──>  Pos
                                    │
                                    ├─ Surel (SMTP)
                                    ├─ Kunci induk (variabel lingkungan / KMS)
-                                   └─ Log transparansi  ──(tahap berikutnya)──>  Kontrak pintar
+                                   └─ Log transparansi  ──akar Merkle──>  Kontrak pintar (opsional)
 ```
 
 Satu layanan, satu database. Penerbitan, status, dan audit harus berubah bersama dalam satu transaksi, jadi memecahnya menjadi banyak layanan sekarang hanya menambah cara untuk gagal.
@@ -19,7 +19,7 @@ Satu layanan, satu database. Penerbitan, status, dan audit harus berubah bersama
 | Format kredensial | SD-JWT VC (`dc+sd-jwt`, RFC 9901) | Pengungkapan sebagian adalah inti produk. Tiap klaim di-hash dengan garam, jadi klaim tertutup benar-benar tidak terkirim |
 | Tanda tangan | ES256 (P-256) | Didukung luas oleh dompet digital dan HSM |
 | Status | Token Status List (IETF) | Pemeriksa mengunduh daftar besar, penerbit tidak tahu kredensial mana yang diperiksa |
-| Integritas | Pohon Merkle RFC 6962, checkpoint bertanda tangan | Membuktikan sidik tercatat tanpa data pribadi. Akar pohon adalah satu-satunya hal yang nanti dikirim ke rantai |
+| Integritas | Pohon Merkle RFC 6962, checkpoint bertanda tangan | Membuktikan sidik tercatat tanpa data pribadi. Akar pohon dan ukurannya adalah satu-satunya hal yang dikirim ke rantai |
 | Database | PostgreSQL | Transaksi dan batasan yang kuat. Pengembangan memakai PostgreSQL tertanam (PGlite) dengan SQL yang sama |
 | Sesi | Cookie HttpOnly, token acak disimpan sebagai hash | Bisa dicabut seketika, tidak terbaca JavaScript |
 
@@ -103,7 +103,7 @@ Semua di bawah `/api`. Galat selalu `{ "error": { "code", "message", "fields"? }
 ## 9. Tahap berikutnya
 
 1. Isi ijazah dan transkrip nilai, disusun bersama.
-2. Kontrak pintar untuk mencatat akar log. Perlu keputusan jaringan dan dompet penandatangan.
+2. Memasang kontrak jangkar di jaringan publik. Kontrak dan penghubungnya sudah ada, lihat [BLOCKCHAIN.md](BLOCKCHAIN.md); tinggal memilih jaringan dan dompet.
 3. Passkey untuk login dan pengikatan kunci pemegang.
 4. Persetujuan dua orang sebelum penerbitan, dan penerbitan massal.
 5. KMS/HSM, tinjauan keamanan independen, dan tinjauan hukum (UU PDP) sebelum dipakai umum.

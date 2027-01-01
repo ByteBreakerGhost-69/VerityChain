@@ -16,6 +16,15 @@ const Env = z.object({
   SMTP_URL: z.string().default(''),
   MAIL_FROM: z.string().default('VerityChain <noreply@localhost>'),
   TRUST_PROXY: z.string().default(''),
+  CHAIN_RPC_URL: z.string().default(''),
+  CHAIN_ID: z.coerce.number().int().positive().optional().or(z.literal('').transform(() => undefined)),
+  CHAIN_CONTRACT: z.string().regex(/^(0x[0-9a-fA-F]{40})?$/).default(''),
+  CHAIN_WRITER_KEY: z.string().regex(/^(0x[0-9a-fA-F]{64})?$/, 'harus 0x diikuti 64 digit heksadesimal').default(''),
+  CHAIN_NAME: z.string().default(''),
+  CHAIN_EXPLORER: z.union([z.literal(''), z.url()]).default(''),
+  CHAIN_CONFIRMATIONS: z.coerce.number().int().min(1).default(12),
+  CHAIN_INTERVAL_MINUTES: z.coerce.number().min(0).default(60),
+  CHAIN_MAX_FEE_GWEI: z.coerce.number().positive().default(50),
 })
 const env = Env.parse(process.env)
 export const PROD = env.NODE_ENV === 'production'
@@ -38,6 +47,19 @@ if (PROD) {
     ;({ MASTER_KEYS, INDEX_KEY } = JSON.parse(readFileSync(file, 'utf8')))
   }
 }
+/** Blockchain bersifat opsional, tetapi tidak boleh setengah terisi. */
+function chain() {
+  const need = { CHAIN_RPC_URL: env.CHAIN_RPC_URL, CHAIN_ID: env.CHAIN_ID, CHAIN_CONTRACT: env.CHAIN_CONTRACT, CHAIN_WRITER_KEY: env.CHAIN_WRITER_KEY, CHAIN_NAME: env.CHAIN_NAME }
+  const empty = Object.entries(need).filter(([, v]) => !v).map(([k]) => k)
+  if (empty.length === Object.keys(need).length) return null
+  if (empty.length) throw new Error(`Pengaturan blockchain belum lengkap: ${empty.join(', ')}`)
+  const rpc = env.CHAIN_RPC_URL.split(',').map((u) => u.trim())
+  if (PROD && rpc.some((u) => !u.startsWith('https://'))) throw new Error('CHAIN_RPC_URL harus https di produksi')
+  return {
+    rpc, id: env.CHAIN_ID!, contract: env.CHAIN_CONTRACT.toLowerCase() as `0x${string}`, key: env.CHAIN_WRITER_KEY as `0x${string}`, name: env.CHAIN_NAME, explorer: env.CHAIN_EXPLORER.replace(/\/$/, ''),
+    confirmations: env.CHAIN_CONFIRMATIONS, intervalMs: env.CHAIN_INTERVAL_MINUTES * 60_000, maxFeeGwei: env.CHAIN_MAX_FEE_GWEI,
+  }
+}
 const key32 = (s: string, name: string) => { const b = Buffer.from(s, 'base64'); if (b.length !== 32) throw new Error(`${name} harus 32 byte base64`); return b }
 
 export const config = {
@@ -49,4 +71,5 @@ export const config = {
   smtp: env.SMTP_URL,
   mailFrom: env.MAIL_FROM,
   trustProxy: env.TRUST_PROXY === '1',
+  chain: chain(),
 }

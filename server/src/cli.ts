@@ -21,9 +21,11 @@ try {
     const a = await verifyAudit(db.q), l = await verifyLog(db.q)
     console.log(a.brokenAt ? `RUSAK: jejak audit tidak cocok mulai nomor ${a.brokenAt}` : `Jejak audit utuh: ${a.count} catatan`)
     console.log(l.brokenAt ? `RUSAK: log transparansi tidak cocok pada ukuran ${l.brokenAt}` : `Log transparansi utuh: ${l.checkpoints} checkpoint`)
-    if (a.brokenAt || l.brokenAt) process.exitCode = 2
+    const { verifyChain } = await import('./chain.ts'), c = await verifyChain(db.q)
+    if (c) console.log(c.brokenAt ? `RUSAK: catatan blockchain tidak cocok pada ukuran ${c.brokenAt}` : `Catatan blockchain cocok: ${c.count} akar`)
+    if (a.brokenAt || l.brokenAt || c?.brokenAt) process.exitCode = 2
   } else {
-    console.log('Perintah:\n  keys:generate               buat kunci induk baru\n  platform:grant <surel>      jadikan pengelola platform\n  platform:revoke <surel>     cabut akses pengelola\n  audit:verify                periksa keutuhan audit dan log')
+    console.log('Perintah:\n  keys:generate               buat kunci induk baru\n  platform:grant <surel>      jadikan pengelola platform\n  platform:revoke <surel>     cabut akses pengelola\n  audit:verify                periksa keutuhan audit, log, dan catatan blockchain')
     process.exitCode = 1
   }
 } finally { await db.close() }

@@ -91,6 +91,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return () => clearInterval(id)
   }, [waiting, refresh])
 
+  // Pencatatan blockchain dan perubahan dari orang lain datang lebih jarang: segarkan tiap menit dan saat tab dibuka lagi
+  useEffect(() => {
+    const go = () => { if (!document.hidden && current.current) void refresh() }
+    const id = setInterval(go, 60_000)
+    document.addEventListener('visibilitychange', go)
+    return () => { clearInterval(id); document.removeEventListener('visibilitychange', go) }
+  }, [refresh])
+
   const value = useMemo<Store>(() => {
     const act: Store['act'] = async (fn) => {
       try { return await fn() }

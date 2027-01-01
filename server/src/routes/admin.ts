@@ -1,6 +1,7 @@
 import { Hono } from 'hono'
 import { z } from 'zod'
 import { audit } from '../audit.ts'
+import { chainInfo } from '../chain.ts'
 import { config } from '../config.ts'
 import type { Db } from '../db.ts'
 import { alias, body, confirmed, type Env, Fail, notFound, platform, uuid } from '../http.ts'
@@ -31,4 +32,5 @@ export const adminRoutes = (db: Db) => new Hono<Env>()
     })
     return c.json({ ok: true })
   })
+  .get('/chain', async (c) => { platform(c); return c.json({ chain: await chainInfo(db.q) }) })
   .get('/audit', async (c) => { platform(c); return c.json({ audit: await auditList(db.q, '', []) }) })

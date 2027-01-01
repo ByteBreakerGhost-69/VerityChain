@@ -2,6 +2,7 @@ import { randomInt, randomUUID } from 'node:crypto'
 import type { JWK } from 'jose'
 import { z } from 'zod'
 import { audit } from './audit.ts'
+import { anchorsFrom, chainCheck, txUrl } from './chain.ts'
 import { config } from './config.ts'
 import { blind, credentialCode, same, seal, sha256, unseal } from './crypto.ts'
 import type { Db, Q } from './db.ts'
@@ -87,11 +88,14 @@ export async function setStatus(db: Db, o: Org, actor: { id: string; alias: stri
   })
 }
 
+/** Waktu blok dibulatkan ke bawah per detik, jadi digeser sedetik agar tidak mendahului pencatatan log. */
+const order = (e: { at: Date; kind: string }) => +new Date(e.at) + (e.kind === 'anchored' ? 1000 : 0)
 /** Bentuk untuk tampilan. `full` hanya untuk pemegangnya; penerbit tidak melihat nilai sensitif lagi setelah terbit. */
 export async function present(q: Q, rows: Row[], full: boolean) {
   const cp = await latest(q), ids = rows.map((r) => r.id)
   const evs = ids.length ? await q<{ credential_id: string; at: Date; kind: string; reason: string }>('select credential_id, at, kind, reason from credential_events where credential_id = any($1) order by at', [ids]) : []
   const cps = rows.length ? await q<{ size: number; at: Date; chain_ref: string | null }>('select size, at, chain_ref from log_checkpoints where size > $1 order by size', [Math.min(...rows.map((r) => r.leaf_idx))]) : []
+  const chained = rows.length ? await anchorsFrom(q, Math.min(...rows.map((r) => r.leaf_idx))) : []
   return rows.map((r) => {
     const sub = JSON.parse(unseal(r.subject_enc, 'subject:' + r.id)) as { name: string; email: string }
     const claims: Record<string, string> = {}
@@ -99,10 +103,12 @@ export async function present(q: Q, rows: Row[], full: boolean) {
     const logged = cp && r.leaf_idx < cp.size ? cps.find((x) => x.size > r.leaf_idx) : undefined
     const events = evs.filter((e) => e.credential_id === r.id).map((e) => ({ at: e.at, kind: e.kind, reason: e.reason, ref: null as string | null }))
     if (logged) events.push({ at: logged.at, kind: 'logged', reason: '', ref: `${r.leaf_idx}` })
+    const block = chained.find((a) => a.size > r.leaf_idx)
+    if (block) events.push({ at: block.block_time!, kind: 'anchored', reason: '', ref: txUrl(block.tx_hash) ?? block.tx_hash })
     return {
       id: r.id, title: r.title, issuer: r.issuer, subject: sub.name, ...(full ? {} : { email: sub.email }), templateId: r.template_id, issuedAt: r.issued_at, expiresAt: r.expires_at, status: r.status, anchored: !!logged,
       claims: r.fields.filter((f) => f.key in claims).map((f) => ({ key: f.key, label: f.label, sensitive: f.sensitive, value: full || !f.sensitive ? claims[f.key] : null })),
-      events: events.sort((a, b) => +new Date(a.at) - +new Date(b.at)),
+      events: events.sort((a, b) => order(a) - order(b)),
     }
   })
 }
@@ -110,8 +116,8 @@ export async function present(q: Q, rows: Row[], full: boolean) {
 export type Result = 'valid' | 'revoked' | 'expired' | 'suspended' | 'tampered' | 'unavailable'
 /** Periksa ulang semuanya dari bahan mentah; tidak mempercayai kolom database selain status. */
 export async function verifyRow(q: Q, r: Row, keys: string[]) {
-  const checks: { key: 'signature' | 'content' | 'log' | 'status'; ok: boolean | null }[] = []
-  let claims: Record<string, string> = {}, expired = false, sound = false
+  const checks: { key: 'signature' | 'content' | 'log' | 'chain' | 'status'; ok: boolean | null }[] = []
+  let claims: Record<string, string> = {}, expired = false, sound = false, chain: Awaited<ReturnType<typeof chainCheck>> = null
   try {
     const [jwt, ...raw] = unseal(r.payload_enc, 'payload:' + r.id).split('~').slice(0, -1)
     // Hanya disclosure yang dipilih yang ikut diperiksa dan dikirim
@@ -126,15 +132,17 @@ export async function verifyRow(q: Q, r: Row, keys: string[]) {
     checks.push({ key: 'content', ok: bound })
     const log = await inclusion(q, sha256(jwt), r.leaf_idx)
     checks.push({ key: 'log', ok: log.state === 'pending' ? null : log.state === 'included' })
+    chain = await chainCheck(q, sha256(jwt), r.leaf_idx)
+    if (chain) checks.push({ key: 'chain', ok: chain.ok })
     // Status harus sama dengan peristiwa terakhir di riwayat yang hanya bisa ditambah
     const [ev] = await q<{ kind: string }>('select kind from credential_events where credential_id = $1 order by at desc limit 1', [r.id])
     const agrees = (ev?.kind === 'suspended' || ev?.kind === 'revoked' ? ev.kind : ev ? 'active' : '') === r.status
-    expired = !!exp && exp < Date.now(); claims = v.claims; sound = signed && bound && agrees && log.state !== 'missing'
+    expired = !!exp && exp < Date.now(); claims = v.claims; sound = signed && bound && agrees && log.state !== 'missing' && chain?.ok !== false
   } catch { if (!checks.length) checks.push({ key: 'signature', ok: false }) }
-  if (!sound) return { result: 'tampered' as Result, checks, claims: {} as Record<string, string> }
+  if (!sound) return { result: 'tampered' as Result, checks, claims: {} as Record<string, string>, chain: null }
   const frozen = r.org_state !== 'terverifikasi'
   checks.push({ key: 'status', ok: frozen ? null : r.status === 'active' && !expired })
   const result: Result = r.status === 'revoked' ? 'revoked' : frozen ? 'unavailable' : r.status === 'suspended' ? 'suspended' : expired ? 'expired' : 'valid'
-  return { result, checks, claims }
+  return { result, checks, claims, chain: chain?.ok ? chain : null }
 }
 export type CredentialRow = Row

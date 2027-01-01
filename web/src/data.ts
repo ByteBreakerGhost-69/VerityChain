@@ -4,7 +4,7 @@ export type Role = 'penerbit' | 'pemegang' | 'pengelola'
 
 export type Field = { key: string; label: string; required: boolean; sensitive: boolean; sample: string }
 export type Template = { id: string; version: number; name: string; note: string; fields: Field[]; months: number | null }
-export type Ev = { at: string; kind: 'issued' | 'logged' | 'suspended' | 'revoked' | 'reactivated'; reason: string; ref: string | null }
+export type Ev = { at: string; kind: 'issued' | 'logged' | 'anchored' | 'suspended' | 'revoked' | 'reactivated'; reason: string; ref: string | null }
 export type Claim = { key: string; label: string; value: string | null; sensitive: boolean }
 export type Credential = {
   id: string; title: string; issuer: string; subject: string; email?: string; templateId: string; claims: Claim[]
@@ -14,12 +14,14 @@ export type Presentation = { id: string; code: string; credentialId: string; aud
 export type Audit = { id: string; at: string; actor: string; action: string; target: string; ok: boolean }
 export type OrgState = 'ditinjau' | 'terverifikasi' | 'dibekukan' | 'ditolak'
 export type Issuer = { id: string; name: string; slug: string; website: string; key: string | null; state: OrgState; reviewAt: string | null; createdAt: string; contact: string; contactEmail: string; issued: number }
+export type ChainInfo = { network: string; chainId: number; contract: string; contractUrl: string | null; writer: string; balance: string; error: string; checkedAt: string | null; waiting: number; pending: boolean; last: { size: number; at: string; url: string | null; tx: string } | null }
 export type OrgRole = 'admin' | 'petugas' | 'auditor'
 export type Me = { id: string; email: string; name: string; platformAdmin: boolean; orgs: { id: string; name: string; slug: string; state: OrgState; role: OrgRole }[] }
 export type DB = { credentials: Credential[]; templates: Template[]; presentations: Presentation[]; audit: Audit[]; issuers: Issuer[]; more: boolean }
-export type Check = { key: 'signature' | 'content' | 'log' | 'status'; ok: boolean | null }
+export type Check = { key: 'signature' | 'content' | 'log' | 'chain' | 'status'; ok: boolean | null }
 export type Verdict = {
   result: Result; checkedAt: string; code?: string; issuer?: string; title?: string; issuedAt?: string; expiresAt?: string | null
+  chain?: { network: string; at: string; url: string | null; proof?: Record<string, unknown> }
   audience?: string; purpose?: string; checks?: Check[]; claims?: { key: string; label: string; value: string | null }[]
 }
 
@@ -37,12 +39,14 @@ export const ORG_STATE: Record<OrgState, string> = { ditinjau: 'Sedang ditinjau'
 export const EVENT: Record<Ev['kind'], [string, string]> = {
   issued: ['Ditandatangani penerbit', 'Isi kredensial dikunci dengan kunci penerbit, lalu dikirim ke pemegang.'],
   logged: ['Sidik dicatat di log terbuka', 'Hanya sidik digital yang dicatat. Nama dan isi klaim tidak ikut.'],
+  anchored: ['Sidik tercatat di blockchain', 'Akar log yang mencakup sidik ini ada di kontrak publik dan tidak bisa diubah siapa pun.'],
   suspended: ['Ditangguhkan penerbit', ''], revoked: ['Dicabut penerbit', ''], reactivated: ['Diaktifkan kembali', ''],
 }
 export const CHECKS: Record<Check['key'], [ok: string, bad: string, wait: string]> = {
   signature: ['Tanda tangan penerbit sah', 'Tanda tangan penerbit tidak sah', ''],
   content: ['Isinya tidak berubah sejak diterbitkan', 'Isinya tidak sama dengan yang ditandatangani', ''],
   log: ['Sidiknya tercatat di log terbuka', 'Sidiknya tidak cocok dengan log terbuka', 'Sidiknya sedang menunggu dicatat di log'],
+  chain: ['Sidiknya tercatat di blockchain', 'Sidiknya tidak cocok dengan blockchain', 'Catatan blockchain masih menunggu atau belum bisa dibaca'],
   status: ['Statusnya aktif saat diperiksa', 'Statusnya tidak aktif', 'Statusnya belum bisa dipastikan'],
 }
 export const RESULTS: Record<Result, { title: string; body: string; next: string }> = {

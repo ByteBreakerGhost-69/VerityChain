@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import qrcode from 'qrcode-generator'
 import { go } from '../router'
 import { useStore } from '../store'
@@ -11,11 +11,14 @@ import { Icon } from '../pixel/icons'
 import { PixelCanvas } from '../pixel/engine'
 
 export default function Detail({ id }: { id: string }) {
-  const { db, role, space, loading, setStatus, toast } = useStore(), staff = role === 'penerbit' && space!.org!.role !== 'auditor'
+  const { db, role, space, loading, refresh, setStatus, toast } = useStore(), staff = role === 'penerbit' && space!.org!.role !== 'auditor'
   const c = db.credentials.find((x) => x.id === id)
   const [share, setShare] = useState(false)
+  // Mungkin baru terbit setelah halaman ini dimuat (misalnya dibuka dari surel): ambil data terbaru sekali
+  const [tried, setTried] = useState(''), missing = !c && !loading
+  useEffect(() => { if (missing && tried !== id) void refresh().then(() => setTried(id)) }, [missing, tried, id, refresh])
   const [act, setAct] = useState<{ c: Credential; s: Status } | null>(null)
-  if (!c && loading) return <div className="skeleton" role="status"><span className="sr">Memuat</span><i /><i /></div>
+  if (!c && (loading || tried !== id)) return <div className="skeleton" role="status"><span className="sr">Memuat</span><i /><i /></div>
   if (!c) return <Empty title="Kredensial tidak ditemukan" body="Kode ini tidak ada, atau bukan milikmu." action={<Button kind="primary" onClick={() => go(role === 'penerbit' ? '/penerbit' : '/dompet')}>Kembali ke daftar</Button>} />
   const s = statusOf(c), can = s === 'active'
   return (
@@ -26,7 +29,7 @@ export default function Detail({ id }: { id: string }) {
         <div>
           <section className="panel"><h2>Rincian</h2><dl className="meta"><div><dt>Status</dt><dd><Badge s={s} /></dd></div><div><dt>Kode</dt><dd><code>{c.id}</code></dd></div><div><dt>Sidik digital</dt><dd>{c.anchored ? 'Tercatat di log terbuka' : 'Menunggu dicatat, biasanya kurang dari semenit'}</dd></div><div><dt>Klaim sensitif</dt><dd>{c.claims.filter((k) => k.sensitive).length} dari {c.claims.length}{role !== 'pemegang' && ', tidak ditampilkan lagi setelah terbit'}</dd></div></dl></section>
           <section className="panel"><h2>Riwayat</h2>
-            <ol className="timeline">{c.events.map((e, i) => <li key={e.at + e.kind} className={e.kind === 'logged' ? 'on' : ''} style={{ animationDelay: i * 70 + 'ms' }}><span className="node"><Icon n={e.kind === 'logged' ? 'chain' : e.kind === 'issued' ? 'stamp' : e.kind === 'revoked' ? 'ban' : e.kind === 'suspended' ? 'pauseRound' : 'check'} s={18} /></span><details><summary>{EVENT[e.kind][0]}<small>{dateTime(e.at)}</small></summary><p>{e.reason ? `Alasan: ${e.reason}` : EVENT[e.kind][1]}</p>{e.ref && <p>Nomor catatan <code>{e.ref}</code></p>}</details></li>)}</ol></section>
+            <ol className="timeline">{c.events.map((e, i) => <li key={e.at + e.kind} className={e.kind === 'logged' || e.kind === 'anchored' ? 'on' : ''} style={{ animationDelay: i * 70 + 'ms' }}><span className="node"><Icon n={e.kind === 'anchored' ? 'chain' : e.kind === 'logged' ? 'scroll' : e.kind === 'issued' ? 'stamp' : e.kind === 'revoked' ? 'ban' : e.kind === 'suspended' ? 'pauseRound' : 'check'} s={18} /></span><details><summary>{EVENT[e.kind][0]}<small>{dateTime(e.at)}</small></summary><p>{e.reason ? `Alasan: ${e.reason}` : EVENT[e.kind][1]}</p>{e.ref && (e.kind === 'anchored' ? <p>{e.ref.startsWith('https://') ? <a className="textlink" href={e.ref} target="_blank" rel="noreferrer noopener">Lihat transaksi</a> : <>Transaksi <code className="wrap">{e.ref}</code></>}</p> : <p>Nomor catatan <code>{e.ref}</code></p>)}</details></li>)}</ol></section>
         </div>
       </div>
       {share && <Share c={c} onClose={() => setShare(false)} />}
