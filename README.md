@@ -2,6 +2,8 @@
 
 # VerityChain
 
+**Bahasa Indonesia** · [English](README.en.md) · [简体中文](README.zh-CN.md)
+
 **Kredensial digital yang bisa diperiksa siapa pun, tanpa membuka data yang tidak diminta.**
 
 <table>
@@ -34,7 +36,7 @@ Lembaga menerbitkan sertifikat yang ditandatangani. Pemiliknya memilih bagian ma
 | **Pemeriksa** | Memeriksa kode tanpa akun. Hasilnya menjelaskan apa yang terbukti dan apa yang tidak |
 | **Pengelola** | Meninjau dan membekukan penerbit tanpa bisa melihat isi kredensial |
 
-Tampilannya punya dua gaya, **Biasa** dan **Pixel**, dengan tema terang dan gelap.
+Aplikasinya tersedia dalam bahasa Indonesia, Inggris, dan Mandarin, dengan dua gaya (**Biasa** dan **Pixel**) serta tema terang dan gelap.
 
 <table>
 <tr>
@@ -113,10 +115,10 @@ npm --prefix web run build
 
 | Uji | Perintah | Hasil terakhir |
 |---|---|---|
-| Backend | `npm --prefix server test` | 29 dari 29 |
+| Backend | `npm --prefix server test` | 30 dari 30 |
 | Smart contract | `npm --prefix contracts test` | 12 dari 12 |
 | Server dan kontrak di Hardhat lokal | `npm --prefix server run test:chain` | 12 dari 12 |
-| Seluruh alur lewat browser | `npm --prefix e2e test` | 23 dari 23 |
+| Seluruh alur lewat browser, tiga bahasa | `npm --prefix e2e test` | 27 dari 27 |
 
 Rincian, kesalahan yang ditemukan, dan yang belum diuji ada di [laporan pengujian](docs/tutorial/TEST_REPORT.md).
 
