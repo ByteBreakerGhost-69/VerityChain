@@ -5,13 +5,13 @@
 <table>
 <tr>
 <td width="300" valign="middle">
-<a href="https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@fd2c6a4d06a6/veritychain-tutorial-zh.mp4"><img src="docs/gambar/cuplikan-zh.webp" alt="教程视频预览，点击播放" width="290"></a>
+<a href="https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@ef0d77d7f9da/veritychain-tutorial-zh.mp4"><img src="docs/gambar/cuplikan-zh.webp" alt="教程视频预览，点击播放" width="290"></a>
 </td>
 <td valign="middle">
 
-**[观看教程视频](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@fd2c6a4d06a6/veritychain-tutorial-zh.mp4)**<br>
-从 GitHub 到完成全部测试，一步一步演示，共 16 分钟，配有字幕，暂无配音。<br>
-同一视频：[Bahasa Indonesia](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@e8c156bc5ea5/veritychain-tutorial-id.mp4) · [English](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@2cee20949634/veritychain-tutorial-en.mp4)
+**[观看教程视频](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@ef0d77d7f9da/veritychain-tutorial-zh.mp4)**<br>
+从 GitHub 到完成全部测试，一步一步演示。共 14 分钟，没有声音，所有说明都以文字显示在画面上。<br>
+同一视频：[Bahasa Indonesia](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@3f585f1d1a71/veritychain-tutorial-id.mp4) · [English](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@5137b0f22d8a/veritychain-tutorial-en.mp4)
 
 机构颁发经过签名的证书，持有者决定公开哪些内容，验证方可立即得知证书是否真实有效。
 

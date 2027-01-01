@@ -6,31 +6,31 @@ Tiga terminal Ubuntu dipakai: **T1** backend, **T2** frontend, **T3** perintah l
 
 | No | Waktu | Yang tampil | Perintah atau tindakan | Screenshot |
 |---|---|---|---|---|
-| 1 | 00:00 | Judul, lalu kartu pembuka | Ucapkan pembuka | `S01-judul` |
-| 2 | 00:39 | GitHub: halaman repository | Buka `github.com/ByteBreakerGhost-69/VerityChain`, gulir ke README | `S02-repository` |
-| 3 | 01:07 | GitHub: daftar folder, menu branch, halaman Commits | Klik menu `main`, lalu **Commits**, buka satu commit | `S03-struktur`, `S03-commit` |
-| 4 | 02:03 | GitHub: tombol **Code** | Pilih **HTTPS**, salin alamatnya | `S04-alamat-clone` |
-| 5 | 02:12 | Terminal | `wsl ~`, `PS1='\w$ '`, `cat /etc/os-release` | `S05-ubuntu` |
-| 6 | 02:46 | T3 | `mkdir -p ~/belajar && cd ~/belajar`, `git clone --filter=blob:none ...`, `cd VerityChain`, `pwd`, `ls`, `git status`, `git branch -a`, `git --no-pager log --oneline -5` | `S06-clone`, `S06-git-status` |
-| 7 | 03:49 | T3 | `node --version`, `npm --version`, `head -n 20 server/package.json` | `S07-versi` |
-| 8 | 04:21 | T3 | `npm --prefix server ci`, `npm --prefix web ci`, `npm --prefix contracts ci`, `npm --prefix e2e ci` | `S08-dependency` |
-| 9 | 05:25 | T1, lalu T3 | `npm --prefix server run dev`. Di T3: `curl http://localhost:8787/readyz` | `S09-backend` |
-| 10 | 06:03 | T2 | `npm --prefix web run dev` | `S10-frontend` |
-| 11 | 06:16 | Browser: `http://localhost:5173` | Gulir beranda, ganti **Biasa** ke **Pixel**, ganti tema, ganti bahasa | `S11-biasa`, `S11-pixel` |
-| 12 | 06:59 | Form daftar, surel di T3, halaman konfirmasi | Daftar sebagai admin, baca surel dengan token ditutup, aktifkan akun | `S12-daftar`, `S12-aktif` |
-| 13 | 08:04 | Organisasi baru | Ajukan "Lembaga Uji Bahari" | `S13-ditinjau` |
-| 14 | 08:26 | Form daftar, lalu T1 dan T3 | Aktifkan akun pengelola, lalu `npm --prefix server run admin -- platform:grant pengelola@contoh.id` | `S14-ditolak`, `S14-berhasil` |
-| 15 | 09:19 | Ruang Pengelolaan platform | Setujui lembaga, lihat bagian Blockchain | `S15-disetujui` |
-| 16 | 09:53 | Templat dan Terbitkan | Buat templat, lalu terbitkan untuk Nara | `S16-templat`, `S16-terbit` |
-| 17 | 10:38 | Dompet Nara | Aktifkan akun Nara, lalu bagikan sebagian | `S17-dompet`, `S17-bagikan` |
-| 18 | 11:18 | Verifikasi | Periksa bukti, kode asal, lalu tarik akses | `S18-cocok`, `S18-tidak-ditemukan` |
-| 19 | 11:51 | Ringkasan, Jejak audit | Cabut, periksa lagi, lihat catatannya | `S19-dicabut`, `S19-audit` |
-| 20 | 12:36 | T3 | `npm --prefix server run check`, `npm --prefix server test` | `S20-backend-30` |
-| 21 | 13:24 | T3 | `npm --prefix web run build` | `S21-build` |
-| 22 | 13:45 | T3 | `npm --prefix contracts run build`, `npm --prefix contracts test` | `S22-kontrak-12` |
-| 23 | 14:27 | T3 | `npm --prefix server run test:chain` | `S23-rantai-12` |
-| 24 | 15:09 | T3, lalu gambar hasil uji | `npm --prefix e2e run browser`, `npm --prefix e2e test` | `S24-berjalan`, `S24-hasil-28` |
-| 25 | 16:14 | `TEST_REPORT.md` di GitHub | Gulir hasil, temuan, dan bagian yang belum diuji | `S25-laporan` |
+| 1 | 00:00 | Judul, lalu kartu pembuka | Teks pembuka | `S01-judul` |
+| 2 | 00:36 | GitHub: halaman repository | Buka `github.com/ByteBreakerGhost-69/VerityChain`, gulir ke README | `S02-repository` |
+| 3 | 01:02 | GitHub: daftar folder, menu branch, halaman Commits | Klik menu `main`, lalu **Commits**, buka satu commit | `S03-struktur`, `S03-commit` |
+| 4 | 01:45 | GitHub: tombol **Code** | Pilih **HTTPS**, salin alamatnya | `S04-alamat-clone` |
+| 5 | 01:54 | Terminal | `wsl ~`, `PS1='\w$ '`, `cat /etc/os-release` | `S05-ubuntu` |
+| 6 | 02:23 | T3 | `mkdir -p ~/belajar && cd ~/belajar`, `git clone --filter=blob:none ...`, `cd VerityChain`, `pwd`, `ls`, `git status`, `git branch -a`, `git --no-pager log --oneline -5` | `S06-clone`, `S06-git-status` |
+| 7 | 03:05 | T3 | `node --version`, `npm --version`, `head -n 20 server/package.json` | `S07-versi` |
+| 8 | 03:27 | T3 | `npm --prefix server ci`, `npm --prefix web ci`, `npm --prefix contracts ci`, `npm --prefix e2e ci` | `S08-dependency` |
+| 9 | 04:23 | T1, lalu T3 | `npm --prefix server run dev`. Di T3: `curl http://localhost:8787/readyz` | `S09-backend` |
+| 10 | 04:55 | T2 | `npm --prefix web run dev` | `S10-frontend` |
+| 11 | 05:06 | Browser: `http://localhost:5173` | Gulir beranda, ganti **Biasa** ke **Pixel**, ganti tema, ganti bahasa | `S11-biasa`, `S11-pixel` |
+| 12 | 05:46 | Form daftar, surel di T3, halaman konfirmasi | Daftar sebagai admin, baca surel dengan token ditutup, aktifkan akun | `S12-daftar`, `S12-aktif` |
+| 13 | 06:54 | Organisasi baru | Ajukan "Lembaga Uji Bahari" | `S13-ditinjau` |
+| 14 | 07:15 | Form daftar, lalu T1 dan T3 | Aktifkan akun pengelola, lalu `npm --prefix server run admin -- platform:grant pengelola@contoh.id` | `S14-ditolak`, `S14-berhasil` |
+| 15 | 07:57 | Ruang Pengelolaan platform | Setujui lembaga, lihat bagian Blockchain | `S15-disetujui` |
+| 16 | 08:32 | Templat dan Terbitkan | Buat templat, lalu terbitkan untuk Nara | `S16-templat`, `S16-terbit` |
+| 17 | 09:16 | Dompet Nara | Aktifkan akun Nara, lalu bagikan sebagian | `S17-dompet`, `S17-bagikan` |
+| 18 | 09:57 | Verifikasi | Periksa bukti, kode asal, lalu tarik akses | `S18-cocok`, `S18-tidak-ditemukan` |
+| 19 | 10:30 | Ringkasan, Jejak audit | Cabut, periksa lagi, lihat catatannya | `S19-dicabut`, `S19-audit` |
+| 20 | 11:14 | T3 | `npm --prefix server run check`, `npm --prefix server test` | `S20-backend-30` |
+| 21 | 11:59 | T3 | `npm --prefix web run build` | `S21-build` |
+| 22 | 12:12 | T3 | `npm --prefix contracts run build`, `npm --prefix contracts test` | `S22-kontrak-12` |
+| 23 | 12:47 | T3 | `npm --prefix server run test:chain` | `S23-rantai-12` |
+| 24 | 13:27 | T3, lalu gambar hasil uji | `npm --prefix e2e run browser`, `npm --prefix e2e test` | `S24-berjalan`, `S24-hasil-28` |
+| 25 | 14:21 | `TEST_REPORT.md` di GitHub | Gulir hasil, temuan, dan bagian yang belum diuji | `S25-laporan` |
 
 ## Langkah rinci adegan aplikasi
 

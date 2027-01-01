@@ -2,13 +2,13 @@
 
 Dari repository GitHub, menjalankan project di Ubuntu WSL, memakai aplikasinya, sampai semua pengujian selesai. Ada tiga video dengan isi yang sama.
 
-| Bahasa | Video | Subtitle | Naskah suara |
-|---|---|---|---|
-| Bahasa Indonesia | [Putar, 16:57](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@e8c156bc5ea5/veritychain-tutorial-id.mp4) | [SRT](veritychain-tutorial-id.srt) | [Naskah](VIDEO_NARRATION.md) |
-| English | [Play, 16:35](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@2cee20949634/veritychain-tutorial-en.mp4) | [SRT](veritychain-tutorial-en.srt) | [Script](VIDEO_NARRATION.en.md) |
-| 简体中文 | [播放，16:03](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@fd2c6a4d06a6/veritychain-tutorial-zh.mp4) | [SRT](veritychain-tutorial-zh.srt) | [配音稿](VIDEO_NARRATION.zh-CN.md) |
+| Bahasa | Video | Teks |
+|---|---|---|
+| Bahasa Indonesia | [Putar, 15:01](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@3f585f1d1a71/veritychain-tutorial-id.mp4) | [SRT](veritychain-tutorial-id.srt) |
+| English | [Play, 15:00](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@5137b0f22d8a/veritychain-tutorial-en.mp4) | [SRT](veritychain-tutorial-en.srt) |
+| 简体中文 | [播放，13:39](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@ef0d77d7f9da/veritychain-tutorial-zh.mp4) | [SRT](veritychain-tutorial-zh.srt) |
 
-Videonya belum bersuara. Penjelasannya ada di subtitle yang menempel di layar, dan suaranya akan diisi belakangan.
+Videonya tanpa audio. Semua penjelasan tertulis di bawah layar, dan hantunya melompat kecil setiap kali teksnya berganti.
 
 Berkas lain: [bab video](VIDEO_CHAPTERS.md), [daftar adegan dan langkah](VIDEO_SCENE_LIST.md), [laporan uji](TEST_REPORT.md). Videonya disimpan di branch terpisah (`video-id`, `video-en`, `video-zh`) supaya clone tetap ringan.
 
@@ -17,6 +17,7 @@ Berkas lain: [bab video](VIDEO_CHAPTERS.md), [daftar adegan dan langkah](VIDEO_S
 - Perintah dijalankan sungguhan di Ubuntu WSL, dari clone baru. Terminalnya ditampilkan lewat xterm.js yang tersambung ke bash, bukan rekaman jendela Windows Terminal.
 - GitHub dan aplikasinya dibuka di Chromium sungguhan dan dikendalikan skrip. Kursornya digambar supaya klik mudah diikuti.
 - Gerakan di browser direkam lebih lambat lalu dikembalikan ke kecepatan biasa, supaya hasilnya halus.
+- Saat gambarnya diam, lamanya disesuaikan dengan waktu membaca teks. Gerakan dan hasil perintah tidak ada yang dibuang.
 - Token di surel konfirmasi ditutup. Halaman konfirmasinya dibuka dengan token asli, tetapi alamat lengkapnya tidak ditampilkan.
 - Nama perangkat diganti menjadi `laptop`. Semua akun di video adalah contoh.
 

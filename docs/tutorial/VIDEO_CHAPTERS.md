@@ -6,98 +6,98 @@ Tiap daftar bisa langsung ditempel ke deskripsi YouTube.
 
 ## Bahasa Indonesia
 
-[Video](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@e8c156bc5ea5/veritychain-tutorial-id.mp4), 16:57
+[Video](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@3f585f1d1a71/veritychain-tutorial-id.mp4), 15:01
 
 ```
 00:00 Pembuka
-00:39 Mengenal repository di GitHub
-01:07 Struktur, branch, dan commit
-02:03 Mengambil alamat source code
-02:12 Masuk ke Ubuntu WSL
-02:46 Clone dan pemeriksaan Git
-03:49 Memeriksa Node.js dan npm
-04:21 Memasang dependency
-05:25 Menjalankan backend
-06:03 Menjalankan frontend
-06:16 Membuka VerityChain
-06:59 Membuat akun admin
-08:04 Mengajukan organisasi
-08:26 Membuat akun pengelola
-09:19 Menyetujui organisasi
-09:53 Membuat templat dan menerbitkan
-10:38 Dompet dan berbagi sebagian
-11:18 Memeriksa kredensial
-11:51 Mencabut dan jejak audit
-12:36 Uji backend
-13:24 Uji frontend
-13:45 Uji smart contract
-14:27 Uji blockchain lokal Hardhat
-15:09 Automation testing di browser
-16:14 Laporan akhir dan penutup
+00:36 Mengenal repository di GitHub
+01:02 Struktur, branch, dan commit
+01:45 Mengambil alamat source code
+01:54 Masuk ke Ubuntu WSL
+02:23 Clone dan pemeriksaan Git
+03:05 Memeriksa Node.js dan npm
+03:27 Memasang dependency
+04:23 Menjalankan backend
+04:55 Menjalankan frontend
+05:06 Membuka VerityChain
+05:46 Membuat akun admin
+06:54 Mengajukan organisasi
+07:15 Membuat akun pengelola
+07:57 Menyetujui organisasi
+08:32 Membuat templat dan menerbitkan
+09:16 Dompet dan berbagi sebagian
+09:57 Memeriksa kredensial
+10:30 Mencabut dan jejak audit
+11:14 Uji backend
+11:59 Uji frontend
+12:12 Uji smart contract
+12:47 Uji blockchain lokal Hardhat
+13:27 Automation testing di browser
+14:21 Laporan akhir dan penutup
 ```
 
 ## English
 
-[Video](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@2cee20949634/veritychain-tutorial-en.mp4), 16:35
+[Video](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@5137b0f22d8a/veritychain-tutorial-en.mp4), 15:00
 
 ```
 00:00 Introduction
-00:35 The repository on GitHub
-01:02 Structure, branch, and commits
-01:56 Getting the source address
-02:05 Entering Ubuntu WSL
-02:39 Clone and Git checks
-03:37 Checking Node.js and npm
-04:05 Installing dependencies
-05:09 Running the backend
-05:46 Running the frontend
-06:00 Opening VerityChain
-06:42 Creating the admin account
-07:48 Submitting an organization
-08:09 Creating the operator account
-09:01 Approving the organization
-09:35 Templates and issuing
-10:22 Wallet and partial sharing
-11:02 Verifying a credential
-11:34 Revoking and the audit trail
-12:19 Backend tests
-13:06 Frontend checks
-13:27 Smart contract tests
-14:07 Local Hardhat blockchain tests
-14:50 Automated browser tests
-15:53 Final report and closing
+00:33 The repository on GitHub
+00:59 Structure, branch, and commits
+01:40 Getting the source address
+01:50 Entering Ubuntu WSL
+02:18 Clone and Git checks
+03:01 Checking Node.js and npm
+03:20 Installing dependencies
+04:15 Running the backend
+04:48 Running the frontend
+04:59 Opening VerityChain
+05:40 Creating the admin account
+06:46 Submitting an organization
+07:07 Creating the operator account
+07:50 Approving the organization
+08:24 Templates and issuing
+09:12 Wallet and partial sharing
+09:52 Verifying a credential
+10:24 Revoking and the audit trail
+11:08 Backend tests
+11:52 Frontend checks
+12:07 Smart contract tests
+12:43 Local Hardhat blockchain tests
+13:24 Automated browser tests
+14:19 Final report and closing
 ```
 
 ## 简体中文
 
-[Video](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@fd2c6a4d06a6/veritychain-tutorial-zh.mp4), 16:03
+[Video](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@ef0d77d7f9da/veritychain-tutorial-zh.mp4), 13:39
 
 ```
 00:00 开场
-00:35 GitHub 上的仓库
-01:01 结构、分支和提交
-01:48 获取源代码地址
-01:57 进入 Ubuntu WSL
-02:30 克隆并检查 Git
-03:28 检查 Node.js 和 npm
-03:54 安装依赖
-04:55 运行后端
-05:30 运行前端
-05:45 打开 VerityChain
-06:27 创建机构管理员账户
-07:29 申请机构
-07:49 创建平台管理员账户
-08:49 批准机构
-09:20 模板与颁发
-10:02 钱包与部分分享
-10:40 验证凭证
-11:12 吊销与审计记录
-11:52 后端测试
-12:41 前端检查
-13:00 智能合约测试
-13:40 本地 Hardhat 区块链测试
-14:22 浏览器自动化测试
-15:24 最终报告与结束
+00:32 GitHub 上的仓库
+00:58 结构、分支和提交
+01:35 获取源代码地址
+01:44 进入 Ubuntu WSL
+02:10 克隆并检查 Git
+02:49 检查 Node.js 和 npm
+03:08 安装依赖
+03:59 运行后端
+04:26 运行前端
+04:38 打开 VerityChain
+05:18 创建机构管理员账户
+06:18 申请机构
+06:38 创建平台管理员账户
+07:19 批准机构
+07:50 模板与颁发
+08:32 钱包与部分分享
+09:10 验证凭证
+09:42 吊销与审计记录
+10:22 后端测试
+11:02 前端检查
+11:11 智能合约测试
+11:39 本地 Hardhat 区块链测试
+12:15 浏览器自动化测试
+13:03 最终报告与结束
 ```
 
 ## Bagian yang dipercepat
@@ -106,13 +106,13 @@ Hanya waktu tunggu yang dipercepat, dan di layar selalu ada tandanya. Daftar ini
 
 | Mulai | Lama di video | Kecepatan |
 |---|---|---|
-| 03:13 | 0.7 detik | 6 kali |
-| 04:35 | 2.5 detik | 8 kali |
-| 04:42 | 1.2 detik | 8 kali |
-| 04:48 | 3.0 detik | 8 kali |
-| 05:24 | 0.3 detik | 8 kali |
-| 05:42 | 1.3 detik | 8 kali |
-| 12:54 | 0.3 detik | 4 kali |
-| 13:15 | 4.4 detik | 10 kali |
-| 14:54 | 2.3 detik | 6 kali |
-| 15:45 | 14.3 detik | 12 kali |
+| 02:41 | 0.7 detik | 6 kali |
+| 03:36 | 2.5 detik | 8 kali |
+| 03:43 | 1.2 detik | 8 kali |
+| 03:49 | 3.0 detik | 8 kali |
+| 04:22 | 0.3 detik | 8 kali |
+| 04:38 | 1.3 detik | 8 kali |
+| 11:32 | 0.3 detik | 4 kali |
+| 11:51 | 4.4 detik | 10 kali |
+| 13:13 | 2.3 detik | 6 kali |
+| 13:53 | 14.3 detik | 12 kali |
