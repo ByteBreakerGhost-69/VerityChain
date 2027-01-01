@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { noise, tickWhileVisible, type Ctx } from './engine'
 import { usePrefs } from '../prefs'
 import { burst } from '../motion'
+import { t } from '../i18n'
 
 /**
  * Ghost dari banner GitHub ByteBreakerGhost-69, disalin sel demi sel (14 x 16).
@@ -152,5 +153,5 @@ export function GhostHero() {
     }, 60)
     return () => { ro.disconnect(); removeEventListener('pointermove', move); el.removeEventListener('pointerdown', down); stop() }
   }, [reduced, pixel])
-  return <canvas ref={ref} role="img" aria-label="Maskot ghost berwarna krem. Sisi kanannya pecah menjadi butiran pixel." />
+  return <canvas ref={ref} role="img" aria-label={t('Maskot ghost berwarna krem. Sisi kanannya pecah menjadi butiran pixel.')} />
 }

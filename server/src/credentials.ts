@@ -9,6 +9,7 @@ import type { Db, Q } from './db.ts'
 import { Fail, type Org, notFound } from './http.ts'
 import { appendLeaf, inclusion, latest } from './log.ts'
 import { queueMail } from './mail.ts'
+import { type Lang, SURAT } from './surat.ts'
 import { serialize, signSdJwt, verifySdJwt } from './sdjwt.ts'
 
 export const RESERVED = ['iss', 'iat', 'exp', 'nbf', 'vct', 'status', 'cnf', 'code', 'title', 'sub', 'aud', 'jti']
@@ -35,7 +36,7 @@ async function statusSlot(q: Q, orgId: string) {
   for (;;) { const i = randomInt(l.size); if (!(await q('select 1 from credentials where status_list_id = $1 and status_index = $2', [l.id, i])).length) return { id: l.id, index: i } }
 }
 
-export async function issue(db: Db, o: Org, actor: { id: string; alias: string }, input: { templateId: string; email: string; values: Record<string, string> }, idem: string, requestId: string) {
+export async function issue(db: Db, o: Org, actor: { id: string; alias: string }, input: { templateId: string; email: string; values: Record<string, string> }, idem: string, requestId: string, lang: Lang = 'id') {
   const hash = sha256(config.indexKey, JSON.stringify([input.templateId, input.email, Object.entries(input.values).sort(([a], [b]) => (a < b ? -1 : 1))]))
   return db.tx(async (q) => {
     // Kunci per organisasi dan kunci idempotensi: kiriman ganda yang bersamaan menunggu giliran
@@ -63,13 +64,14 @@ export async function issue(db: Db, o: Org, actor: { id: string; alias: string }
       status: { status_list: { idx: slot.index, uri: statusUrl(slot.id) } },
     }, { kid: key.kid, jwk: JSON.parse(unseal(key.private_enc, 'issuer-key:' + key.kid)) })
     const leaf = await appendLeaf(q, sha256(jwt)), idx = blind('email', input.email)
-    const [holder] = await q<{ id: string }>('select id from users where email = $1 and email_verified_at is not null', [input.email])
+    const [holder] = await q<{ id: string; lang: Lang }>('select id, lang from users where email = $1 and email_verified_at is not null', [input.email])
     const name = values.find(([k]) => k === 'nama')?.[1] ?? 'Tanpa nama'
     await q(`insert into credentials (id, org_id, template_id, template_version, title, subject_user_id, subject_email_idx, subject_enc, payload_enc, kid, status_list_id, status_index, leaf_idx, issued_at, expires_at, issued_by, idem_key, request_hash)
       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18)`,
       [id, o.id, input.templateId, t.version, t.name, holder?.id ?? null, idx, seal(JSON.stringify({ name, email: input.email }), 'subject:' + id), seal(serialize(jwt, disclosures), 'payload:' + id), key.kid, slot.id, slot.index, leaf, at, exp, actor.id, idem, hash])
     await q("insert into credential_events (id, credential_id, at, kind) values ($1, $2, $3, 'issued')", [randomUUID(), id, at])
-    await queueMail(q, { to: input.email, subject: `${o.name} mengirim kredensial untukmu`, text: `${o.name} menerbitkan "${t.name}" untukmu di VerityChain.\n\n${holder ? `Lihat di dompetmu: ${config.origin}/#/dompet` : `Buat akun dengan alamat surel ini untuk menerimanya: ${config.origin}/#/masuk?daftar=1`}` })
+    const to = holder?.lang ?? lang // belum punya akun: pakai bahasa penerbitnya
+    await queueMail(q, { to: input.email, lang: to, ...SURAT[to].credential(o.name, t.name, `${config.origin}/#/${holder ? 'dompet' : 'masuk?daftar=1'}`, !!holder) })
     await audit(q, { orgId: o.id, actorId: actor.id, actor: actor.alias, action: 'Menerbitkan', target: id, requestId })
     return { id, repeated: false }
   })

@@ -57,3 +57,13 @@ test('tebak sandi dibatasi', async () => {
   assert.ok(s.includes(429)); assert.equal((await c.post('/auth/login', { email: 'tebak@uji.id', password: PW })).status, 429)
 })
 test('surel dikirim dengan tautan ke alamat resmi saja', async () => { assert.ok((await w.mail('tebak@uji.id'))!.text.includes(config.origin + '/#/konfirmasi-surel?token=')) })
+
+test('surel mengikuti bahasa akun', async () => {
+  const c = w.client(), h = { 'x-lang': 'en' }; await w.db.q('delete from rate_limits')
+  await c.post('/auth/register', { email: 'mei@uji.id', name: 'Mei Lin', password: PW }, h)
+  const m = (await w.mail('mei@uji.id'))!; assert.equal(m.subject, 'Confirm your email'); assert.match(m.text, /^Hello Mei Lin/); assert.equal(m.lang, 'en')
+  await c.post('/auth/verify', { token: await w.token('mei@uji.id'), password: PW }, h)
+  await c.raw('GET', '/auth/me', undefined, { 'x-lang': 'zh' }); await w.client().post('/auth/forgot', { email: 'mei@uji.id' }, h)
+  assert.equal((await w.mail('mei@uji.id'))!.subject, '重置密码', 'bahasa terakhir yang dipakai di antarmuka')
+  await c.raw('GET', '/auth/me', undefined, { 'x-lang': 'xx' }); assert.equal((await w.db.q<{ lang: string }>("select lang from users where email = 'mei@uji.id'"))[0].lang, 'id', 'bahasa tidak dikenal kembali ke Indonesia')
+})

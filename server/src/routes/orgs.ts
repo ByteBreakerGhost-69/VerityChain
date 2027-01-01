@@ -10,6 +10,7 @@ import type { Db, Q } from '../db.ts'
 import { alias, body, confirmed, type Ctx, type Env, Fail, limit, notFound, type Org, org, user, uuid } from '../http.ts'
 import { newKey } from '../log.ts'
 import { queueMail } from '../mail.ts'
+import { type Lang, langOf, SURAT } from '../surat.ts'
 import { email } from './auth.ts'
 
 const ANY = ['admin', 'petugas', 'auditor'] as const, STAFF = ['admin', 'petugas'] as const, ADMIN = ['admin'] as const
@@ -70,7 +71,7 @@ export const orgRoutes = (db: Db) => new Hono<Env>()
     if (!/^[\w-]{16,80}$/.test(idem)) throw new Fail(400, 'perlu_kunci', 'Header Idempotency-Key wajib diisi.')
     const b = await body(c, z.object({ templateId: z.uuid(), email, values: z.record(z.string().max(60), z.string().max(2000)) }))
     await limit(db, 'terbit', o.id, 600, 3600)
-    const r = await issue(db, o, me(c, o), b, idem, c.get('rid'))
+    const r = await issue(db, o, me(c, o), b, idem, c.get('rid'), langOf(c))
     const [row] = await db.q<CredentialRow>(`${SELECT} where c.id = $1`, [r.id])
     return c.json((await present(db.q, [row], false))[0], r.repeated ? 200 : 201)
   })
@@ -102,7 +103,8 @@ export const orgRoutes = (db: Db) => new Hono<Env>()
       if ((await q('select 1 from memberships m join users u on u.id = m.user_id where m.org_id = $1 and u.email = $2', [o.id, b.email])).length) throw new Fail(409, 'sudah_anggota', 'Orang ini sudah menjadi anggota.')
       await q('delete from invites where org_id = $1 and email = $2 and used_at is null', [o.id, b.email])
       await q("insert into invites (id, token_hash, org_id, email, role, expires_at) values ($1, $2, $3, $4, $5, now() + interval '7 days')", [randomUUID(), sha256(t), o.id, b.email, b.role])
-      await queueMail(q, { to: b.email, subject: `Undangan bergabung dengan ${o.name}`, text: `Kamu diundang sebagai ${b.role} di ${o.name}.\n\nMasuk atau daftar dengan surel ini, lalu buka:\n${config.origin}/#/undangan?token=${t}\n\nUndangan berlaku 7 hari.` })
+      const [known] = await q<{ lang: Lang }>('select lang from users where email = $1', [b.email]), lang = known?.lang ?? langOf(c)
+      await queueMail(q, { to: b.email, lang, ...SURAT[lang].invite(o.name, b.role, `${config.origin}/#/undangan?token=${t}`) })
       await audit(q, { orgId: o.id, actorId: m.id, actor: m.alias, action: 'Mengundang anggota', target: b.role, requestId: c.get('rid') })
     })
     return c.json({ ok: true }, 201)

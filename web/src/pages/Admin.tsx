@@ -5,11 +5,12 @@ import { Seal, hueOf } from '../pixel/art'
 import { Icon } from '../pixel/icons'
 import { useStore } from '../store'
 import { Button, Dialog, Empty, Field, Page } from '../ui'
+import { t } from '../i18n'
 
 type To = 'terverifikasi' | 'ditolak' | 'dibekukan'
 const VERB: Record<To, [string, string]> = {
-  terverifikasi: ['Setujui', 'Kunci tanda tangan dibuat dan organisasi ini langsung bisa menerbitkan. Pastikan kamu sudah memeriksa identitas dan kewenangannya di luar aplikasi ini.'],
-  ditolak: ['Tolak', 'Pengaju menerima alasanmu lewat surel.'], dibekukan: ['Bekukan', 'Organisasi ini tidak bisa menerbitkan, dan status semua kredensialnya menjadi belum bisa dipastikan.'],
+  terverifikasi: [t('Setujui'), t('Kunci tanda tangan dibuat dan organisasi ini langsung bisa menerbitkan. Pastikan kamu sudah memeriksa identitas dan kewenangannya di luar aplikasi ini.')],
+  ditolak: [t('Tolak'), t('Pengaju menerima alasanmu lewat surel.')], dibekukan: [t('Bekukan'), t('Organisasi ini tidak bisa menerbitkan, dan status semua kredensialnya menjadi belum bisa dipastikan.')],
 }
 export default function Admin() {
   const { db, me, act, refresh, toast } = useStore()
@@ -21,21 +22,21 @@ export default function Admin() {
     return () => clearInterval(id)
   }, [])
   const close = () => { setAsk(null); setWhy(''); setErr('') }
-  const B = ({ o, to, kind }: { o: Issuer; to: To; kind?: 'primary' }) => <Button kind={kind} onClick={() => setAsk({ o, to })}>{o.state === 'dibekukan' ? 'Aktifkan lagi' : VERB[to][0]}</Button>
+  const B = ({ o, to, kind }: { o: Issuer; to: To; kind?: 'primary' }) => <Button kind={kind} onClick={() => setAsk({ o, to })}>{o.state === 'dibekukan' ? t('Aktifkan lagi') : VERB[to][0]}</Button>
   return (
-    <Page title="Pengelolaan" lead="Tinjau penerbit tanpa melihat isi kredensial siapa pun.">
-      <section className="panel"><h2>Penerbit</h2>{db.issuers.length ? <ul className="issuers">{db.issuers.map((o) => <li key={o.id}><span className={`mark hue-${hueOf(o.name)}`}><Seal seed={o.name} size={42} /></span>
-        <div><strong>{o.name}</strong><span>{ORG_STATE[o.state]}, {o.issued} kredensial</span><small>{o.contact}, {o.contactEmail}{o.website && <>, <a className="textlink" href={o.website} target="_blank" rel="noreferrer noopener">{new URL(o.website).host}</a></>}</small><small>{o.key ? <>Kunci <code>{o.key}</code></> : `Diajukan ${date(o.createdAt)}`}{o.reviewAt && o.state === 'terverifikasi' && `, tinjau ulang ${date(o.reviewAt)}`}</small></div>
-        <div className="actions">{o.state === 'ditinjau' && <><B o={o} to="ditolak" />{o.contactEmail === me!.email ? <small>Perlu pengelola lain</small> : <B o={o} to="terverifikasi" kind="primary" />}</>}{o.state === 'terverifikasi' && <B o={o} to="dibekukan" />}{(o.state === 'dibekukan' || o.state === 'ditolak') && <B o={o} to="terverifikasi" />}</div></li>)}</ul> : <Empty title="Belum ada pengajuan" body="Organisasi yang mendaftar akan muncul di sini untuk ditinjau." />}</section>
-      {chain !== undefined && <section className="panel"><h2>Blockchain</h2>{chain === null ? <p>Belum dihubungkan. Sidik tetap tercatat di log terbuka milik server. Cara menghubungkannya ada di docs/BLOCKCHAIN.md.</p> : <>
+    <Page title={t('Pengelolaan')} lead={t('Tinjau penerbit tanpa melihat isi kredensial siapa pun.')}>
+      <section className="panel"><h2>{t('Penerbit')}</h2>{db.issuers.length ? <ul className="issuers">{db.issuers.map((o) => <li key={o.id}><span className={`mark hue-${hueOf(o.name)}`}><Seal seed={o.name} size={42} /></span>
+        <div><strong>{o.name}</strong><span>{t('{0}, {1} kredensial', ORG_STATE[o.state], o.issued)}</span><small>{o.contact}, {o.contactEmail}{o.website && <>, <a className="textlink" href={o.website} target="_blank" rel="noreferrer noopener">{new URL(o.website).host}</a></>}</small><small>{o.key ? <>{t('Kunci')}{' '}<code>{o.key}</code></> : t('Diajukan {0}', date(o.createdAt))}{o.reviewAt && o.state === 'terverifikasi' && t(', tinjau ulang {0}', date(o.reviewAt))}</small></div>
+        <div className="actions">{o.state === 'ditinjau' && <><B o={o} to="ditolak" />{o.contactEmail === me!.email ? <small>{t('Perlu pengelola lain')}</small> : <B o={o} to="terverifikasi" kind="primary" />}</>}{o.state === 'terverifikasi' && <B o={o} to="dibekukan" />}{(o.state === 'dibekukan' || o.state === 'ditolak') && <B o={o} to="terverifikasi" />}</div></li>)}</ul> : <Empty title={t('Belum ada pengajuan')} body={t('Organisasi yang mendaftar akan muncul di sini untuk ditinjau.')} />}</section>
+      {chain !== undefined && <section className="panel"><h2>Blockchain</h2>{chain === null ? <p>{t('Belum dihubungkan. Sidik tetap tercatat di log terbuka milik server. Cara menghubungkannya ada di docs/BLOCKCHAIN.md.')}</p> : <>
         {chain.error && <p className="errbox" role="alert"><Icon n="x" s={18} />{chain.error}</p>}
-        <dl className="meta"><div><dt>Jaringan</dt><dd>{chain.network}</dd></div><div><dt>Kontrak</dt><dd>{chain.contractUrl ? <a className="textlink" href={chain.contractUrl} target="_blank" rel="noreferrer noopener"><code className="wrap">{chain.contract}</code></a> : <code className="wrap">{chain.contract}</code>}</dd></div>
-          <div><dt>Dompet penulis</dt><dd><code className="wrap">{chain.writer}</code></dd></div><div><dt>Saldo biaya</dt><dd>{chain.balance ? `${Number(chain.balance).toFixed(6)} ETH` : 'Belum terbaca'}</dd></div>
-          <div><dt>Terakhir dicatat</dt><dd>{chain.last ? <>{dateTime(chain.last.at)}, {chain.last.size} sidik{chain.last.url && <> <a className="textlink" href={chain.last.url} target="_blank" rel="noreferrer noopener">Lihat transaksi</a></>}</> : 'Belum ada'}</dd></div>
-          <div><dt>Menunggu</dt><dd>{chain.waiting ? `${chain.waiting} sidik` : 'Tidak ada'}{chain.pending && ', transaksi sedang dikonfirmasi'}</dd></div></dl></>}</section>}
-      <Dialog open={!!ask} onClose={close} title={ask ? `${VERB[ask.to][0]} ${ask.o.name}` : ''}>{ask && <form onSubmit={async (e) => { e.preventDefault(); if (why.trim().length < 5) return setErr('Tulis alasan minimal 5 huruf.'); setBusy(true); try { await act(() => api('POST', `/admin/orgs/${ask.o.id}/state`, { state: ask.to, reason: why.trim() })); await refresh(); toast('Status penerbit diperbarui'); close() } catch (x) { setErr(message(x)) } finally { setBusy(false) } }}>
-        <p>{VERB[ask.to][1]}</p><Field label="Alasan" hint="Dikirim ke pengaju dan tercatat di jejak audit." value={why} error={err} onChange={(e) => { setWhy(e.target.value); setErr('') }} />
-        <div className="actions end"><Button onClick={close}>Batal</Button><Button type="submit" busy={busy} kind={ask.to === 'terverifikasi' ? 'primary' : 'danger'}>{VERB[ask.to][0]}</Button></div></form>}</Dialog>
+        <dl className="meta"><div><dt>{t('Jaringan')}</dt><dd>{chain.network}</dd></div><div><dt>{t('Kontrak')}</dt><dd>{chain.contractUrl ? <a className="textlink" href={chain.contractUrl} target="_blank" rel="noreferrer noopener"><code className="wrap">{chain.contract}</code></a> : <code className="wrap">{chain.contract}</code>}</dd></div>
+          <div><dt>{t('Dompet penulis')}</dt><dd><code className="wrap">{chain.writer}</code></dd></div><div><dt>{t('Saldo biaya')}</dt><dd>{chain.balance ? `${Number(chain.balance).toFixed(6)} ETH` : t('Belum terbaca')}</dd></div>
+          <div><dt>{t('Terakhir dicatat')}</dt><dd>{chain.last ? <>{t('{0}, {1} sidik', dateTime(chain.last.at), chain.last.size)}{chain.last.url && <> <a className="textlink" href={chain.last.url} target="_blank" rel="noreferrer noopener">{t('Lihat transaksi')}</a></>}</> : t('Belum ada')}</dd></div>
+          <div><dt>{t('Menunggu')}</dt><dd>{chain.waiting ? t('{0} sidik', chain.waiting) : t('Tidak ada')}{chain.pending && t(', transaksi sedang dikonfirmasi')}</dd></div></dl></>}</section>}
+      <Dialog open={!!ask} onClose={close} title={ask ? `${VERB[ask.to][0]} ${ask.o.name}` : ''}>{ask && <form onSubmit={async (e) => { e.preventDefault(); if (why.trim().length < 5) return setErr(t('Tulis alasan minimal 5 huruf.')); setBusy(true); try { await act(() => api('POST', `/admin/orgs/${ask.o.id}/state`, { state: ask.to, reason: why.trim() })); await refresh(); toast(t('Status penerbit diperbarui')); close() } catch (x) { setErr(message(x)) } finally { setBusy(false) } }}>
+        <p>{VERB[ask.to][1]}</p><Field label={t('Alasan')} hint={t('Dikirim ke pengaju dan tercatat di jejak audit.')} value={why} error={err} onChange={(e) => { setWhy(e.target.value); setErr('') }} />
+        <div className="actions end"><Button onClick={close}>{t('Batal')}</Button><Button type="submit" busy={busy} kind={ask.to === 'terverifikasi' ? 'primary' : 'danger'}>{VERB[ask.to][0]}</Button></div></form>}</Dialog>
     </Page>
   )
 }

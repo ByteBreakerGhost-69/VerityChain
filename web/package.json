@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite --port 5173 --strictPort",
-    "build": "tsc --noEmit && vite build",
+    "check:bahasa": "node cek-bahasa.mjs",
+    "build": "tsc --noEmit && node cek-bahasa.mjs && vite build",
     "preview": "vite preview"
   },
   "dependencies": {

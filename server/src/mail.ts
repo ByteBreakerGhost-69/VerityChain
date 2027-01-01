@@ -5,8 +5,10 @@ import nodemailer from 'nodemailer'
 import { config, DATA, TEST } from './config.ts'
 import { seal, unseal } from './crypto.ts'
 import type { Db, Q } from './db.ts'
+import { type Lang, SURAT } from './surat.ts'
 
-export type Mail = { to: string; subject: string; text: string }
+/** `lang` hanya menentukan kalimat penutup; isi dan judul sudah jadi dari surat.ts. */
+export type Mail = { to: string; subject: string; text: string; lang?: Lang }
 /** Surel masuk antrean dalam transaksi yang sama dengan perubahannya, lalu dikirim terpisah dengan percobaan ulang. */
 export async function queueMail(q: Q, m: Mail) {
   const id = randomUUID()
@@ -16,7 +18,7 @@ export async function queueMail(q: Q, m: Mail) {
 export const testInbox: Mail[] = []
 const smtp = config.smtp ? nodemailer.createTransport(config.smtp) : null
 async function deliver(m: Mail, id: string) {
-  const text = `${m.text}\n\nSurel ini dikirim otomatis oleh VerityChain. Kami tidak pernah meminta kata sandimu.`
+  const text = `${m.text}\n\n${SURAT[m.lang ?? 'id'].footer}`
   if (TEST) testInbox.push(m)
   else if (smtp) await smtp.sendMail({ from: config.mailFrom, to: m.to, subject: m.subject, text })
   else {

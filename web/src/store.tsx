@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { api, ApiError, message } from './api'
 import { ROLE, type Audit, type Credential, type DB, type Issuer, type Me, type OrgRole, type OrgState, type Presentation, type Role, type Status, type Template } from './data'
+import { t } from './i18n'
 
 type Toast = { id: number; text: string; bad?: boolean }
 /** Satu akun bisa punya beberapa ruang: dompet pribadi, tiap organisasi, dan pengelolaan platform. */
@@ -44,9 +45,9 @@ async function load(s: Space): Promise<DB> {
 const recall = () => { try { return localStorage.getItem('vc.ruang') ?? '' } catch { return '' } }
 const remember = (k: string) => { try { localStorage.setItem('vc.ruang', k) } catch { /* penyimpanan diblokir */ } }
 const spacesOf = (me: Me | null | undefined): Space[] => !me ? [] : [
-  { key: 'dompet', role: 'pemegang', name: 'Dompet pribadi' },
+  { key: 'dompet', role: 'pemegang', name: t('Dompet pribadi') },
   ...me.orgs.map((o): Space => ({ key: 'org:' + o.id, role: 'penerbit', name: o.name, org: { id: o.id, state: o.state, role: o.role } })),
-  ...(me.platformAdmin ? [{ key: 'platform', role: 'pengelola', name: 'Pengelolaan platform' } as Space] : []),
+  ...(me.platformAdmin ? [{ key: 'platform', role: 'pengelola', name: t('Pengelolaan platform') } as Space] : []),
 ]
 
 export function StoreProvider({ children }: { children: ReactNode }) {
@@ -79,7 +80,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const s = current.current, mine = ++turn.current
     if (!s) return
     try { const d = await load(s); if (mine === turn.current) { setDb(d); setLoadError('') } }
-    catch (e) { if (mine !== turn.current) return; if (e instanceof ApiError && e.status === 401) { setMe(null); toast('Sesimu sudah berakhir. Masuk lagi untuk melanjutkan.', true) } else setLoadError(message(e)) }
+    catch (e) { if (mine !== turn.current) return; if (e instanceof ApiError && e.status === 401) { setMe(null); toast(t('Sesimu sudah berakhir. Masuk lagi untuk melanjutkan.'), true) } else setLoadError(message(e)) }
     finally { if (mine === turn.current) setLoading(false) }
   }, [toast])
   useEffect(() => { setDb(EMPTY); setLoadError(''); turn.current++; if (space) { setLoading(true); void refresh() } else setLoading(false) }, [space?.key, me?.id, refresh]) // eslint-disable-line
@@ -106,7 +107,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         if (!(e instanceof ApiError) || e.code !== 'perlu_konfirmasi') throw e
         const ok = await new Promise<boolean>((done) => setAsk({ done }))
         setAsk(null)
-        if (!ok) throw new ApiError(0, 'batal', 'Dibatalkan. Tidak ada yang berubah.')
+        if (!ok) throw new ApiError(0, 'batal', t('Dibatalkan. Tidak ada yang berubah.'))
         return fn()
       }
     }

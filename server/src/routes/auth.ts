@@ -7,6 +7,7 @@ import { blind, checkPassword, hashPassword, newToken, sha256 } from '../crypto.
 import type { Db, Q } from '../db.ts'
 import { body, type Ctx, type Env, Fail, ip, limit, notFound, user, type User, uuid } from '../http.ts'
 import { queueMail } from '../mail.ts'
+import { type Lang, langOf, SURAT } from '../surat.ts'
 
 const COOKIE = PROD ? '__Host-vc' : 'vc'
 const DAYS = 7, IDLE_HOURS = 24
@@ -54,16 +55,16 @@ export const authRoutes = (db: Db) => new Hono<Env>()
   .post('/register', async (c) => {
     const b = await body(c, z.object({ email, name, password }))
     await limit(db, 'daftar', ip(c), 10, 3600)
-    const hash = await hashPassword(b.password)
+    const hash = await hashPassword(b.password), lang = langOf(c)
     await db.tx(async (q) => {
-      const [old] = await q<{ id: string; name: string; email_verified_at: Date | null }>('select id, name, email_verified_at from users where email = $1', [b.email])
-      if (old?.email_verified_at) return queueMail(q, { to: b.email, subject: 'Kamu sudah punya akun VerityChain', text: `Halo ${old.name},\n\nAda yang mencoba mendaftar dengan surel ini, padahal akunmu sudah ada. Kalau itu kamu, masuk di ${config.origin}/#/masuk. Kalau bukan, abaikan surel ini.` })
+      const [old] = await q<{ id: string; name: string; lang: Lang; email_verified_at: Date | null }>('select id, name, lang, email_verified_at from users where email = $1', [b.email])
+      if (old?.email_verified_at) return queueMail(q, { to: b.email, lang: old.lang, ...SURAT[old.lang].exists(old.name, `${config.origin}/#/masuk`) })
       const id = old?.id ?? randomUUID()
       // Selama surel belum terbukti, pendaftaran terbaru yang berlaku
-      if (old) await q('update users set name = $2, password_hash = $3 where id = $1', [id, b.name, hash])
-      else await q('insert into users (id, email, name, password_hash) values ($1, $2, $3, $4) on conflict (email) do nothing', [id, b.email, b.name, hash])
+      if (old) await q('update users set name = $2, password_hash = $3, lang = $4 where id = $1', [id, b.name, hash, lang])
+      else await q('insert into users (id, email, name, password_hash, lang) values ($1, $2, $3, $4, $5) on conflict (email) do nothing', [id, b.email, b.name, hash, lang])
       if (!old && !(await q('select 1 from users where id = $1', [id])).length) return
-      await queueMail(q, { to: b.email, subject: 'Konfirmasi surelmu', text: `Halo ${b.name},\n\nBuka tautan ini untuk mengaktifkan akunmu:\n${await emailToken(q, id, 'verify', 24)}\n\nTautan berlaku 24 jam.` })
+      await queueMail(q, { to: b.email, lang, ...SURAT[lang].confirm(await emailToken(q, id, 'verify', 24), b.name) })
     })
     // Jawaban sama untuk surel baru dan lama, supaya daftar pengguna tidak bisa ditebak
     return c.json({ ok: true }, 202)
@@ -89,7 +90,7 @@ export const authRoutes = (db: Db) => new Hono<Env>()
     if (!(await checkPassword(b.password, u?.password_hash)) || u.disabled_at) throw new Fail(401, 'salah_masuk', 'Surel atau kata sandi salah.')
     if (!u.email_verified_at) {
       await limit(db, 'kirim-ulang', b.email, 3, 3600)
-      await db.tx(async (q) => queueMail(q, { to: b.email, subject: 'Konfirmasi surelmu', text: `Buka tautan ini untuk mengaktifkan akunmu:\n${await emailToken(q, u.id, 'verify', 24)}\n\nTautan berlaku 24 jam.` }))
+      await db.tx(async (q) => queueMail(q, { to: b.email, lang: langOf(c), ...SURAT[langOf(c)].confirm(await emailToken(q, u.id, 'verify', 24)) }))
       throw new Fail(403, 'belum_konfirmasi', 'Surelmu belum dikonfirmasi. Kami sudah mengirim tautan baru.')
     }
     await openSession(db.q, c, u.id)
@@ -113,8 +114,8 @@ export const authRoutes = (db: Db) => new Hono<Env>()
     const b = await body(c, z.object({ email }))
     await limit(db, 'lupa-ip', ip(c), 10, 3600); await limit(db, 'lupa-akun', b.email, 3, 3600)
     await db.tx(async (q) => {
-      const [u] = await q<{ id: string }>('select id from users where email = $1 and email_verified_at is not null and disabled_at is null', [b.email])
-      if (u) await queueMail(q, { to: b.email, subject: 'Atur ulang kata sandi', text: `Buka tautan ini untuk membuat kata sandi baru:\n${await emailToken(q, u.id, 'reset', 1)}\n\nTautan berlaku 1 jam. Kalau kamu tidak memintanya, abaikan surel ini.` })
+      const [u] = await q<{ id: string; lang: Lang }>('select id, lang from users where email = $1 and email_verified_at is not null and disabled_at is null', [b.email])
+      if (u) await queueMail(q, { to: b.email, lang: u.lang, ...SURAT[u.lang].reset(await emailToken(q, u.id, 'reset', 1)) })
     })
     return c.json({ ok: true }, 202)
   })
@@ -129,7 +130,8 @@ export const authRoutes = (db: Db) => new Hono<Env>()
     })
     return c.json({ ok: true })
   })
-  .get('/me', async (c) => { const u = c.get('user'); return c.json({ user: u ? await profile(db.q, u) : null }) })
+  // Bahasa antarmuka yang terakhir dipakai menentukan bahasa surel berikutnya
+  .get('/me', async (c) => { const u = c.get('user'); if (u && c.req.header('x-lang')) await db.q('update users set lang = $2 where id = $1 and lang <> $2', [u.id, langOf(c)]); return c.json({ user: u ? await profile(db.q, u) : null }) })
   .get('/sessions', async (c) => {
     const u = user(c)
     const rows = await db.q<{ id: string; agent: string; created_at: Date; last_seen_at: Date }>('select id, agent, created_at, last_seen_at from sessions where user_id = $1 and expires_at > now() order by last_seen_at desc', [u.id])

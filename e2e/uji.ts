@@ -25,12 +25,13 @@ let lolos = 0, gagal = 0, server: ChildProcess | undefined
 const ok = (nama: string, hasil: unknown = true) => { hasil ? lolos++ : gagal++; console.log(hasil ? '  LOLOS' : '  GAGAL', nama) }
 const bab = (judul: string) => console.log(`\n${judul}`)
 const jeda = (ms: number) => new Promise((r) => setTimeout(r, ms))
-async function tunggu(nama: string, cek: () => Promise<boolean>) { for (let i = 0; i < 200; i++) { if (await cek().catch(() => false)) return; await jeda(150) } throw new Error(nama + ' tidak siap') }
+async function tunggu(nama: string, cek: () => Promise<boolean>) { for (const batas = Date.now() + 120_000; Date.now() < batas; await jeda(150)) if (await cek().catch(() => false)) return; throw new Error(nama + ' tidak siap') }
 
 const node = spawn(process.execPath, ['node_modules/hardhat/dist/src/cli.js', 'node', '--port', '18555'], { cwd: CONTRACTS, stdio: 'ignore' })
 let env: NodeJS.ProcessEnv = { ...process.env, NODE_ENV: 'development', PORT: String(PORT), APP_ORIGIN: WEB, DATA_DIR: DATA, DATABASE_URL: '', SMTP_URL: '' }
-const nyala = async () => { server = spawn(process.execPath, ['src/main.ts'], { cwd: SERVER, env, stdio: ['ignore', 'ignore', 'inherit'] }); await tunggu('Server', async () => (await fetch(WEB + '/readyz')).ok) }
-const mati = async () => { if (server && server.exitCode === null && server.signalCode === null) { const s = server; await new Promise((r) => { s.once('exit', r); s.kill() }) } }
+let sengajaMati = false // halaman yang menyegarkan diri saat server dimatikan oleh uji ini bukan galat
+const nyala = async () => { server = spawn(process.execPath, ['src/main.ts'], { cwd: SERVER, env, stdio: ['ignore', 'ignore', 'inherit'] }); await tunggu('Server', async () => (await fetch(WEB + '/readyz')).ok); await jeda(300); sengajaMati = false }
+const mati = async () => { sengajaMati = true; if (server && server.exitCode === null && server.signalCode === null) { const s = server; await new Promise((r) => { s.once('exit', r); s.kill() }) } }
 const cli = (...args: string[]) => spawnSync(process.execPath, ['src/cli.ts', ...args], { cwd: SERVER, env, encoding: 'utf8' })
 /** Ambil tautan dari surel pengembangan. Isinya token sekali pakai, jadi tidak pernah dicetak. */
 async function tautan(kepada: string, pola: RegExp) {
@@ -42,7 +43,7 @@ async function tautan(kepada: string, pola: RegExp) {
 const browser = await chromium.launch({ headless: !TAMPIL, slowMo: TAMPIL ? 250 : 0 }), galat = new Set<string>()
 const buka = async (o: BrowserContextOptions = {}) => {
   const p = await (await browser.newContext({ viewport: { width: 1280, height: 800 }, locale: 'id-ID', ...o })).newPage(); p.setDefaultTimeout(20_000)
-  p.on('pageerror', (e) => galat.add(e.message)); p.on('console', (m) => { if (m.type() === 'error' && !/status of 4\d\d/.test(m.text())) galat.add(m.text()) })
+  p.on('pageerror', (e) => galat.add(e.message)); p.on('console', (m) => { if (m.type() === 'error' && !/status of 4\d\d/.test(m.text()) && !(sengajaMati && /ERR_CONNECTION_REFUSED/.test(m.text()))) galat.add(m.text()) })
   return p
 }
 const ke = (p: Page, rute: string) => p.goto(`${WEB}/#${rute}`)
@@ -70,7 +71,7 @@ try {
 
   bab('2. Akun dan organisasi')
   const admin = await buka(), pengelola = await buka(), nara = await buka({ viewport: { width: 390, height: 844 }, hasTouch: true })
-  await ke(admin, '/'); await lihat(admin, '.hero'); await foto(admin, '01-beranda'); ok('beranda terbuka')
+  await ke(admin, '/'); await lihat(admin, '.hero'); await admin.waitForTimeout(2600); await foto(admin, '01-beranda'); ok('beranda terbuka')
   await daftar(admin, 'Admin Lembaga', 'admin@contoh.id', 'text=Dompetmu masih kosong'); await daftar(pengelola, 'Pengelola Situs', 'pengelola@contoh.id', 'text=Dompetmu masih kosong'); ok('daftar dan konfirmasi surel')
   ok('perintah pengelola ditolak selama server hidup', /sedang dipakai/.test(cli('platform:grant', 'pengelola@contoh.id').stderr))
   await mati(); ok('beri akses pengelola', /Berhasil/.test(cli('platform:grant', 'pengelola@contoh.id').stdout)); await nyala()
@@ -99,14 +100,27 @@ try {
   await ke(tamu, '/verifikasi?kode=' + vc); await lihat(tamu, '.checks li.yes >> text=Sidiknya tercatat di blockchain')
   const [unduh] = await Promise.all([tamu.waitForEvent('download'), tamu.click('text=Unduh bukti blockchain')]), bukti = JSON.parse(readFileSync(await unduh.path(), 'utf8')); ok('bukti blockchain terunduh tanpa data pribadi', bukti.contract && bukti.proof && !JSON.stringify(bukti).includes('Nara'))
 
-  bab('6. Pencabutan dan keadaan gagal')
+  bab('6. Pencabutan, tiga bahasa, dan keadaan gagal')
   await ke(admin, '/penerbit'); await admin.click('button[aria-label^="Cabut"]'); await admin.getByLabel('Alasan').fill('Data keliru'); await admin.click('dialog[open] button[type=submit]'); await lihat(admin, 'tbody .st-revoked'); await foto(admin, '09-dicabut'); ok('penerbit mencabut kredensial')
   await tamu.click('button[type=submit]'); await lihat(tamu, '.res-revoked'); ok('pencabutan langsung terlihat oleh publik')
   await tamu.getByLabel('Kode').fill('pr-aaaa-bbbb-cccc'); await tamu.click('button[type=submit]'); await lihat(tamu, '.res-unknown'); ok('kode asal ditandai tidak dikenal')
   await ke(nara, '/penerbit'); await lihat(nara, 'text=Ruang ini tidak punya'); ok('pemegang tidak bisa membuka ruang penerbit')
   const meluber: string[] = []
-  for (const w of [320, 390, 768, 1366]) for (const r of ['/masuk', '/penerbit', '/terbitkan', '/templat', '/organisasi', '/akun', '/audit']) { await admin.setViewportSize({ width: w, height: 800 }); await ke(admin, r); await admin.waitForTimeout(160); if (await admin.evaluate(() => document.documentElement.scrollWidth - innerWidth > 1)) meluber.push(w + r) }
+  for (const w of [320, 390, 768, 1366]) for (const r of ['/', '/masuk', '/penerbit', '/terbitkan', '/templat', '/organisasi', '/akun', '/audit']) { await admin.setViewportSize({ width: w, height: 800 }); await ke(admin, r); await admin.waitForTimeout(160); if (await admin.evaluate(() => document.documentElement.scrollWidth - innerWidth > 1)) meluber.push(w + r) }
   ok('tampilan pas di layar 320 sampai 1366 piksel ' + meluber, !meluber.length); ok('tidak ada galat JavaScript ' + [...galat], !galat.size)
+  const sesi = await admin.context().storageState(), DATA_UJI = new Set(['Nama lengkap', 'Bidang keahlian', 'Skor ujian', 'Pelabuhan Uji'])
+  for (const [kode, nama, judul] of [['en', 'Inggris', 'Overview'], ['zh', 'Mandarin', '概览']] as const) {
+    const kamus = (await import(`../web/src/bahasa/${kode}.ts`)).default as Record<string, string>, kalimat = Object.keys(kamus).filter((k) => k.length > 7 && !/[{|]/.test(k) && kamus[k] !== k && !DATA_UJI.has(k))
+    const p = await buka({ storageState: sesi }), sisa = new Set<string>(), lebar: string[] = []; await p.addInitScript((l) => localStorage.setItem('vc.lang', l), kode)
+    await ke(p, '/penerbit'); await lihat(p, `h1:has-text("${judul}")`); await foto(p, '10-ringkasan-' + kode)
+    for (const r of ['/', '/masuk', '/masuk?daftar=1', '/konfirmasi-surel', '/organisasi-baru', '/penerbit', '/terbitkan', '/templat', '/organisasi', '/akun', '/audit', '/verifikasi?kode=' + vc, '/kredensial/' + vc, '/tidak-ada']) {
+      await p.setViewportSize({ width: 1280, height: 800 }); await ke(p, r); await p.waitForTimeout(r.includes('kode') ? 1400 : 350); const isi = await p.evaluate(() => document.body.innerText); for (const k of kalimat) if (isi.includes(k)) sisa.add(`${r}: ${k}`); const rusak = isi.match(/.{0,20}(false|undefined|NaN|\{\d\}).{0,10}/); if (rusak) sisa.add(`${r}: teks rusak "${rusak[0]}"`)
+      for (const w of [320, 390, 768, 1366]) { await p.setViewportSize({ width: w, height: 800 }); await p.waitForTimeout(60); if (await p.evaluate(() => document.documentElement.scrollWidth - innerWidth > 1)) lebar.push(w + r) }
+    }
+    await p.setViewportSize({ width: 1280, height: 800 }); await ke(p, '/'); await p.waitForTimeout(2600); await foto(p, '11-beranda-' + kode)
+    const d = await buka({ storageState: await nara.context().storageState(), viewport: { width: 390, height: 844 } }); await d.addInitScript((l) => localStorage.setItem('vc.lang', l), kode); await ke(d, '/kredensial/' + vc); await lihat(d, '.timeline'); await d.locator('.timeline').scrollIntoViewIfNeeded(); await foto(d, '12-riwayat-' + kode); await d.context().close()
+    ok(`bahasa ${nama}: tidak ada kalimat Indonesia tersisa ${[...sisa].slice(0, 6)}`, !sisa.size); ok(`bahasa ${nama}: tampilan pas di semua lebar ${lebar}`, !lebar.length); await p.context().close()
+  }
   await mati(); await tamu.click('button[type=submit]'); await lihat(tamu, '.res-unavailable'); ok('server mati: hasilnya "belum pasti", bukan "palsu"')
   const audit = cli('audit:verify'); ok('jejak audit, log, dan catatan blockchain utuh', audit.status === 0 && /Catatan blockchain cocok/.test(audit.stdout))
 } catch (e) { ok((e as Error).message.split('\n').slice(0, 3).join(' ').replace(/token=\S+/g, 'token=***'), false)

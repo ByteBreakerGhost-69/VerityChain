@@ -6,6 +6,7 @@ import { STATUS, date, type Credential, type Status } from './data'
 import { api, message } from './api'
 import { useStore } from './store'
 import { Link } from './router'
+import { t } from './i18n'
 
 type Kind = 'primary' | 'plain' | 'danger' | 'ghost'
 type BP = ButtonHTMLAttributes<HTMLButtonElement> & { kind?: Kind; icon?: IconName; busy?: boolean }
@@ -60,7 +61,7 @@ export function Dialog({ open, onClose, title, children, wide }: { open: boolean
   const id = useId()
   return (
     <dialog ref={ref} aria-labelledby={id} className={'dialog' + (wide ? ' wide' : '')} onClose={onClose} onClick={(e) => e.target === ref.current && onClose()}>
-      {open && <div className="dialog-in"><header><h2 id={id} tabIndex={-1}>{title}</h2><button className="iconbtn" aria-label="Tutup" onClick={onClose}><Icon n="x" s={18} /></button></header>{children}</div>}
+      {open && <div className="dialog-in"><header><h2 id={id} tabIndex={-1}>{title}</h2><button className="iconbtn" aria-label={t('Tutup')} onClick={onClose}><Icon n="x" s={18} /></button></header>{children}</div>}
     </dialog>
   )
 }
@@ -83,18 +84,18 @@ export function Certificate({ c, hidden = [], stamped = true, compact, tilt, mor
   return (
     <article className={`cert hue-${hueOf(c.issuer)}` + (compact ? ' compact' : '') + (c.status && c.status !== 'active' ? ' dim' : '') + (sealing ? ' sealing' : '')} data-tilt={tilt || undefined} style={morph ? { viewTransitionName: 'c-' + c.id } : undefined}>
       <div className="cert-in">
-        <header><div><p className="cert-issuer">{c.issuer}</p><h3>{c.title}</h3></div><div className={'cert-seal' + (stamped ? ' on' : '')}>{stamped ? <Seal key="s" seed={c.issuer} size={compact ? 42 : 56} broken={c.status === 'revoked'} /> : <span>Draf</span>}</div></header>
-        <dl>{c.claims.map((k) => <div key={k.key}><dt>{k.label}</dt><dd>{hidden.includes(k.key) || k.value === null ? <Mosaic seed={k.key + k.label} w={Math.min(46, 22 + k.label.length)} /> : <span className="reveal">{k.value || <i className="blank">belum diisi</i>}</span>}</dd></div>)}</dl>
-        <footer><div><span>Terbit {date(c.issuedAt)}</span><span>{c.expiresAt ? `Berlaku sampai ${date(c.expiresAt)}` : 'Tanpa batas waktu'}</span></div><code>{c.id}</code></footer>
+        <header><div><p className="cert-issuer">{c.issuer}</p><h3>{c.title}</h3></div><div className={'cert-seal' + (stamped ? ' on' : '')}>{stamped ? <Seal key="s" seed={c.issuer} size={compact ? 42 : 56} broken={c.status === 'revoked'} /> : <span>{t('Draf')}</span>}</div></header>
+        <dl>{c.claims.map((k) => <div key={k.key}><dt>{k.label}</dt><dd>{hidden.includes(k.key) || k.value === null ? <Mosaic seed={k.key + k.label} w={Math.min(46, 22 + k.label.length)} /> : <span className="reveal">{k.value || <i className="blank">{t('belum diisi')}</i>}</span>}</dd></div>)}</dl>
+        <footer><div><span>{t('Terbit {0}', date(c.issuedAt))}</span><span>{c.expiresAt ? t('Berlaku sampai {0}', date(c.expiresAt)) : t('Tanpa batas waktu')}</span></div><code>{c.id}</code></footer>
       </div>
     </article>
   )
 }
 
-export function CopyButton({ text, label = 'Salin kode' }: { text: string; label?: string }) {
+export function CopyButton({ text, label = t('Salin kode') }: { text: string; label?: string }) {
   const [done, setDone] = useState(false)
   const { toast } = useStore()
-  return <Button icon={done ? 'check' : 'copy'} onClick={async () => { try { await navigator.clipboard.writeText(text); setDone(true); setTimeout(() => setDone(false), 1600) } catch { toast('Tidak bisa menyalin. Pilih teks lalu salin manual.', true) } }}>{done ? 'Tersalin' : label}</Button>
+  return <Button icon={done ? 'check' : 'copy'} onClick={async () => { try { await navigator.clipboard.writeText(text); setDone(true); setTimeout(() => setDone(false), 1600) } catch { toast(t('Tidak bisa menyalin. Pilih teks lalu salin manual.'), true) } }}>{done ? t('Tersalin') : label}</Button>
 }
 export const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
@@ -104,11 +105,11 @@ export function ConfirmPassword() {
   const [pw, setPw] = useState(''), [err, setErr] = useState(''), [busy, setBusy] = useState(false)
   const done = (ok: boolean) => { setPw(''); setErr(''); ask?.done(ok) }
   return (
-    <Dialog open={!!ask} onClose={() => done(false)} title="Konfirmasi dulu">
+    <Dialog open={!!ask} onClose={() => done(false)} title={t('Konfirmasi dulu')}>
       <form onSubmit={async (e) => { e.preventDefault(); setBusy(true); try { await api('POST', '/auth/confirm', { password: pw }); done(true) } catch (x) { setErr(message(x)) } finally { setBusy(false) } }}>
-        <p>Tindakan ini berdampak besar. Masukkan kata sandi untuk {me?.email}.</p>
-        <Field label="Kata sandi" type="password" autoComplete="current-password" value={pw} error={err} onChange={(e) => { setPw(e.target.value); setErr('') }} />
-        <div className="actions end"><Button onClick={() => done(false)}>Batal</Button><Button type="submit" kind="primary" busy={busy}>Lanjutkan</Button></div></form>
+        <p>{t('Tindakan ini berdampak besar. Masukkan kata sandi untuk {0}.', me?.email)}</p>
+        <Field label={t('Kata sandi')} type="password" autoComplete="current-password" value={pw} error={err} onChange={(e) => { setPw(e.target.value); setErr('') }} />
+        <div className="actions end"><Button onClick={() => done(false)}>{t('Batal')}</Button><Button type="submit" kind="primary" busy={busy}>{t('Lanjutkan')}</Button></div></form>
     </Dialog>
   )
 }
