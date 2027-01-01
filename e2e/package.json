@@ -1,0 +1,14 @@
+{
+  "name": "veritychain-e2e",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "browser": "playwright install chromium",
+    "test": "node uji.ts",
+    "test:tampil": "node uji.ts --tampil"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.1"
+  }
+}

@@ -4,3 +4,4 @@ contracts/cache/
 dist/
 server/data/
 .env
+e2e/hasil/

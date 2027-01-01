@@ -18,7 +18,8 @@ addEventListener('hashchange', () => {
   const next = read(), same = next.split('?')[0] === cur.split('?')[0]
   target = forward ? 0 : scrolls.get(next.split('?')[0]) ?? 0
   forward = false
-  const apply = () => { cur = next; subs.forEach((f) => f()) }
+  // Dibaca ulang saat diterapkan: transisi tertunda, jadi pengguna bisa sudah pindah lagi
+  const apply = () => { cur = read(); subs.forEach((f) => f()) }
   const d = document.documentElement.dataset
   if (same || d.motion === 'kurang' || d.style === 'pixel' || document.hidden || !canMorph) return apply()
   const vt = document.startViewTransition(() => flushSync(apply))
