@@ -1,0 +1,50 @@
+import { useEffect, useRef, useState } from 'react'
+import { api, ApiError, message } from '../api'
+import { CHECKS, RESULTS, date, dateTime, type Verdict } from '../data'
+import { Button, Certificate, Field, Page, wait } from '../ui'
+import { StateArt } from '../pixel/art'
+import { Icon } from '../pixel/icons'
+
+/** Rapikan kode yang ditempel: huruf besar, tanpa spasi, tanda hubung apa pun jadi "-". Tautan bukti juga diterima. */
+const clean = (s: string) => (s.match(/[?&]kode=([\w-]+)/)?.[1] ?? s).toUpperCase().replace(/[\u2010-\u2015\u2212]/g, '-').replace(/\s+/g, '')
+
+export default function Verify({ initial }: { initial: string }) {
+  const [code, setCode] = useState(initial)
+  const [err, setErr] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [out, setOut] = useState<Verdict | null>(null)
+  const run = useRef(0), box = useRef<HTMLDivElement>(null)
+  const go = async (v: string) => {
+    const c = clean(v)
+    if (!c) return setErr('Masukkan kode dari pemegang kredensial.')
+    const me = ++run.current
+    setErr(''); setOut(null); setCode(c); setBusy(true)
+    try {
+      // Jeda singkat supaya hasil tidak berkedip; hasilnya sendiri sepenuhnya dari server
+      const [r] = await Promise.all([api<Verdict>('POST', '/verify', { code: c }), wait(500)])
+      if (run.current !== me) return
+      setOut(r); setTimeout(() => box.current?.focus({ preventScroll: true }))
+    } catch (e) {
+      if (run.current !== me) return
+      if (e instanceof ApiError && e.status === 429) setErr(e.message)
+      else { setErr(message(e)); setOut({ result: 'unavailable', checkedAt: new Date().toISOString(), code: c }) }
+    } finally { if (run.current === me) setBusy(false) }
+  }
+  useEffect(() => { if (initial) void go(initial); return () => { run.current++ } }, [initial]) // eslint-disable-line
+  const r = out && RESULTS[out.result], open = out?.claims?.filter((c) => c.value !== null).length ?? 0, proof = !!out?.audience
+  return (
+    <Page title="Periksa kredensial" lead="Masukkan kode untuk mengetahui keaslian dan statusnya saat ini." art={{ hue: 'violet', pose: 'search' }}>
+      <section className="panel verify-form"><form onSubmit={(e) => { e.preventDefault(); void go(code) }}><Field label="Kode kredensial atau bukti" placeholder="PR-XXXX-XXXX-XXXX" autoComplete="off" autoCapitalize="characters" spellCheck={false} value={code} error={err} onChange={(e) => { setCode(e.target.value); setErr('') }} /><Button type="submit" kind="primary" icon="search" busy={busy}>{busy ? 'Memeriksa' : 'Periksa'}</Button></form>
+        <p className="hint">Kode bukti diawali PR dan menampilkan klaim yang dibuka pemegang. Kode kredensial diawali VC dan hanya menampilkan status.</p></section>
+      {busy && <section className="panel checking"><div className="scan" aria-hidden><i /><i /><i /><i /><b /></div><div role="status"><h2>Sedang memeriksa</h2><p>Mencocokkan tanda tangan, isi, catatan log, dan status terbaru.</p></div></section>}
+      {out && r && <div ref={box} tabIndex={-1} className={'result res-' + out.result} role="status">
+        <div className="result-art"><StateArt state={out.result} size={144} /></div>
+        <div className="result-body"><h2>{r.title}</h2><p>{r.body}</p><p><b>Langkah berikutnya:</b> {r.next}</p>
+          {!!out.checks?.length && <ul className="checks">{out.checks.map((c) => <li key={c.key} className={c.ok === null ? 'wait' : c.ok ? 'yes' : 'no'}><Icon n={c.ok === null ? 'clock' : c.ok ? 'check' : 'x'} s={18} />{CHECKS[c.key][c.ok === null ? 2 : c.ok ? 0 : 1]}</li>)}</ul>}
+          <dl className="meta">{out.issuer && <div><dt>Penerbit</dt><dd>{out.issuer}</dd></div>}{proof && <div><dt>Dibagikan untuk</dt><dd>{out.purpose}, kepada {out.audience}</dd></div>}{out.issuedAt && <div><dt>Diterbitkan</dt><dd>{date(out.issuedAt)}</dd></div>}{out.code && <div><dt>Kode</dt><dd><code>{out.code}</code></dd></div>}<div><dt>Diperiksa</dt><dd>{dateTime(out.checkedAt)}</dd></div></dl>
+          {out.result === 'unavailable' && <Button kind="primary" onClick={() => void go(code)}>Periksa lagi</Button>}</div>
+      </div>}
+      {out?.title && out.claims && out.claims.length > 0 && <section className="split-app disclosed"><Certificate tilt stamped={out.result !== 'revoked'} c={{ id: proof ? '' : out.code!, title: out.title, issuer: out.issuer!, issuedAt: out.issuedAt!, expiresAt: out.expiresAt ?? null, claims: out.claims, status: out.result === 'valid' ? 'active' : out.result === 'revoked' || out.result === 'expired' ? out.result : 'suspended' }} /><div className="panel"><h2>{proof ? `${open} dari ${out.claims.length} klaim dibuka` : 'Isi klaim tertutup'}</h2><p>{proof ? 'Pemegang memilih klaim ini untuk keperluan di atas. Nilai lainnya tidak dikirim kepadamu.' : 'Kode kredensial hanya menunjukkan penerbit dan status. Minta pemegang membagikan kode bukti yang diawali PR jika kamu perlu melihat isinya.'}</p><h3>Yang tidak diperiksa di sini</h3><ul className="facts"><li>Kebenaran pernyataan yang dibuat penerbit.</li><li>Identitas orang yang memberikan kode ini.</li></ul></div></section>}
+    </Page>
+  )
+}

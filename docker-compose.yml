@@ -1,0 +1,15 @@
+# Butuh server/.env (salin dari server/.env.example) dan variabel DB_PASSWORD
+services:
+  db:
+    image: postgres:18
+    environment: { POSTGRES_USER: veritychain, POSTGRES_DB: veritychain, POSTGRES_PASSWORD: "${DB_PASSWORD:?isi DB_PASSWORD}" }
+    volumes: [data:/var/lib/postgresql]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U veritychain"], interval: 5s, retries: 12 }
+  app:
+    build: .
+    env_file: server/.env
+    environment: { DATABASE_URL: "postgres://veritychain:${DB_PASSWORD}@db:5432/veritychain" }
+    ports: ["127.0.0.1:8787:8787"]
+    depends_on: { db: { condition: service_healthy } }
+    restart: unless-stopped
+volumes: { data: {} }

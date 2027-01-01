@@ -1,0 +1,161 @@
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { Link, go, scrollTarget, useRoute } from './router'
+import { Bursts, Guard, useThumb, useTilt } from './motion'
+import { useStore } from './store'
+import { usePrefs } from './prefs'
+import { ROLE, type OrgRole, type Role } from './data'
+import { Icon, type IconName } from './pixel/icons'
+import { Ghost, type Pose } from './pixel/ghost'
+import { Dissolve } from './pixel/art'
+import { Button, ConfirmPassword, Dialog, Empty, Select, Toasts } from './ui'
+import { Landing } from './pages/Landing'
+import { AcceptInvite, ConfirmEmail, NewOrg, ResetPassword, SignIn } from './pages/SignIn'
+/** Muat halaman sesuai kebutuhan; jaringan ponsel yang putus sesaat dicoba sekali lagi. */
+const loaders = {
+  Issuer: () => import('./pages/Issuer'), Issue: () => import('./pages/Issue'), Templates: () => import('./pages/Templates'), Wallet: () => import('./pages/Wallet'),
+  Detail: () => import('./pages/Detail'), Verify: () => import('./pages/Verify'), Audit: () => import('./pages/Audit'), Admin: () => import('./pages/Admin'), Org: () => import('./pages/Org'), Account: () => import('./pages/Account'),
+}
+const again = <T,>(f: () => Promise<T>) => f().catch(() => new Promise<T>((ok, no) => setTimeout(() => f().then(ok, no), 900)))
+const Issuer = lazy(() => again(loaders.Issuer)), Issue = lazy(() => again(loaders.Issue)), Templates = lazy(() => again(loaders.Templates)), Wallet = lazy(() => again(loaders.Wallet))
+const Detail = lazy(() => again(loaders.Detail)), Verify = lazy(() => again(loaders.Verify)), AuditLog = lazy(() => again(loaders.Audit)), Admin = lazy(() => again(loaders.Admin)), Org = lazy(() => again(loaders.Org)), Account = lazy(() => again(loaders.Account))
+/** Siapkan halaman lain saat peramban senggang supaya perpindahan terasa seketika. */
+function preload() {
+  if ((navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return
+  setTimeout(() => Object.values(loaders).forEach((f) => void f().catch(() => {})), 1800)
+}
+
+type Nav = { to: string; label: string; icon: IconName; roles: Role[] | null; org?: OrgRole[]; tip: string; pose: Pose }
+const NAV: Nav[] = [
+  { to: '/penerbit', label: 'Ringkasan', icon: 'building', roles: ['penerbit'], pose: 'idle', tip: 'Pilih salah satu kotak status untuk menyaring daftar di bawahnya.' },
+  { to: '/terbitkan', label: 'Terbitkan', icon: 'stamp', roles: ['penerbit'], org: ['admin', 'petugas'], pose: 'write', tip: 'Draf bertahan selama tab ini terbuka, lalu hilang demi privasi penerimanya.' },
+  { to: '/templat', label: 'Templat', icon: 'template', roles: ['penerbit'], pose: 'point', tip: 'Tandai klaim sensitif supaya pemegang menyembunyikannya sejak awal.' },
+  { to: '/dompet', label: 'Dompet', icon: 'wallet', roles: ['pemegang'], pose: 'carry', tip: 'Buka satu kredensial untuk memilih klaim mana yang mau kamu bagikan.' },
+  { to: '/verifikasi', label: 'Verifikasi', icon: 'search', roles: null, pose: 'search', tip: 'Aku cuma mengantar kodenya. Hasilnya datang dari tanda tangan dan status penerbit.' },
+  { to: '/audit', label: 'Jejak audit', icon: 'scroll', roles: ['penerbit', 'pengelola'], pose: 'idle', tip: 'Catatan ini hanya bisa dibaca. Isi klaim tidak pernah masuk ke sini.' },
+  { to: '/organisasi', label: 'Organisasi', icon: 'tools', roles: ['penerbit'], org: ['admin'], pose: 'idle', tip: 'Beri setiap orang peran sekecil mungkin yang cukup untuk tugasnya.' },
+  { to: '/admin', label: 'Pengelolaan', icon: 'tools', roles: ['pengelola'], pose: 'calm', tip: 'Kamu hanya melihat data pendukung, bukan isi kredensial pengguna.' },
+]
+
+export const Brand = () => <Link to="/" className="brand" aria-label="VerityChain, beranda"><img src="favicon.svg" alt="" width="32" height="32" /><span>VerityChain</span></Link>
+
+export function PrefButtons() {
+  const { style, setStyle, theme, setTheme, motion, setMotion } = usePrefs()
+  const seg = useThumb<HTMLDivElement>()
+  return (
+    <div className="prefs">
+      <div className="seg" ref={seg} role="group" aria-label="Gaya tampilan">{(['biasa', 'pixel'] as const).map((s) => <button key={s} aria-pressed={style === s} onClick={() => setStyle(s)}>{s === 'biasa' ? 'Biasa' : 'Pixel'}</button>)}</div>
+      <button className="iconbtn opt" aria-pressed={motion === 'penuh'} onClick={() => setMotion(motion === 'penuh' ? 'kurang' : 'penuh')} title={motion === 'penuh' ? 'Kurangi gerak' : 'Nyalakan gerak'} aria-label="Animasi"><Icon n={motion === 'penuh' ? 'pause' : 'play'} s={18} /></button>
+      <button className="iconbtn" onClick={() => setTheme(theme === 'terang' ? 'gelap' : 'terang')} aria-label={theme === 'terang' ? 'Ganti ke tema gelap' : 'Ganti ke tema terang'}><Icon n={theme === 'terang' ? 'moon' : 'sun'} s={18} /></button>
+    </div>
+  )
+}
+
+export function App() {
+  const { path, query } = useRoute()
+  const { space } = useStore()
+  const first = useRef(true)
+  useTilt()
+  useEffect(preload, [])
+  useLayoutEffect(() => { scrollTo(0, scrollTarget()) }, [path])
+  useEffect(() => {
+    if (first.current) { first.current = false; return }
+    const id = setTimeout(() => {
+      // Pindahkan fokus ke judul untuk pembaca layar, tetapi jangan rebut dari orang yang sudah mulai mengisi
+      if (!document.activeElement?.matches('input, textarea, select, dialog *')) document.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true })
+    }, 30)
+    return () => clearTimeout(id)
+  }, [path])
+  let body: ReactNode
+  if (path === '/') body = <Landing />
+  else if (path === '/masuk') body = <SignIn />
+  else if (path === '/konfirmasi-surel') body = <ConfirmEmail />
+  else if (path === '/atur-sandi') body = <ResetPassword />
+  else if (path === '/undangan') body = <AcceptInvite />
+  else if (path === '/organisasi-baru') body = <NewOrg />
+  else {
+    const cred = path.match(/^\/kredensial\/([\w-]+)$/)
+    body = (
+      <Shell path={path}>
+        <Guard key={path + space?.key} fallback={(retry) => <Empty pose="calm" title="Halaman gagal dimuat" body="Koneksimu mungkin terputus. Datamu aman, coba muat lagi." action={<><Button kind="primary" onClick={retry}>Coba lagi</Button><Button onClick={() => location.reload()}>Muat ulang situs</Button></>} />}>
+        <Suspense fallback={<div className="skeleton" role="status"><span className="sr">Memuat halaman</span><i /><i /><i /></div>}>
+          {path === '/penerbit' ? <Issuer /> : path === '/terbitkan' ? <Issue /> : path === '/templat' ? <Templates /> : path === '/dompet' ? <Wallet />
+            : cred ? <Detail id={cred[1]} /> : path === '/verifikasi' ? <Verify initial={query.get('kode') ?? ''} /> : path === '/audit' ? <AuditLog /> : path === '/admin' ? <Admin /> : path === '/organisasi' ? <Org /> : path === '/akun' ? <Account />
+            : <Empty title="Halaman ini tidak ada" body="Alamatnya mungkin salah ketik atau sudah dipindahkan." action={<Button kind="primary" onClick={() => go('/')}>Ke beranda</Button>} />}
+        </Suspense></Guard>
+      </Shell>
+    )
+  }
+  return <><a className="skip" href="#isi" onClick={(e) => { e.preventDefault(); document.getElementById('isi')?.focus() }}>Lewati ke isi</a>{body}<Dissolve k={path} /><Bursts /><ConfirmPassword /><Toasts /></>
+}
+
+function Shell({ path, children }: { path: string; children: ReactNode }) {
+  const { role, me, space, spaces, setSpace, loading, loadError, offline, refresh, reloadMe, db } = useStore(), orgRole = space?.org?.role
+  const [menu, setMenu] = useState(false)
+  const [cmd, setCmd] = useState(false)
+  const [tip, setTip] = useState(true)
+  const navRef = useThumb<HTMLElement>(), barRef = useThumb<HTMLElement>()
+  const items = NAV.filter((n) => (!n.roles || (role && n.roles.includes(role))) && (!n.org || (!!orgRole && n.org.includes(orgRole))))
+  const isCred = path.startsWith('/kredensial')
+  const at = NAV.find((n) => n.to === path) ?? (isCred ? NAV.find((n) => n.to === (role === 'penerbit' ? '/penerbit' : '/dompet')) : undefined)
+  const isPublic = path === '/verifikasi', guest = me === null && !isPublic
+  const denied = isCred ? role === 'pengelola' : path !== '/akun' && !!at && !items.includes(at)
+  // Kerangka hanya saat memuat pertama kali; penyegaran tidak mengganggu halaman
+  const first = loading && !db.credentials.length && !db.templates.length && !db.audit.length && !db.issuers.length
+  useEffect(() => setMenu(false), [path])
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setCmd((v) => !v) } }
+    addEventListener('keydown', k)
+    return () => removeEventListener('keydown', k)
+  }, [])
+  return (
+    <div className="shell">
+      <header className="topbar">
+        <button className="iconbtn burger" aria-label="Menu" aria-expanded={menu} onClick={() => setMenu(!menu)}><Icon n={menu ? 'x' : 'menu'} s={18} /></button>
+        <Brand />
+        <button className="cmdbtn" onClick={() => setCmd(true)}><Icon n="search" s={16} /><span>Cari halaman atau kode</span><kbd>Ctrl K</kbd></button>
+        <PrefButtons />
+      </header>
+      <aside className={'side' + (menu ? ' open' : '')}>
+        <div className="who">
+          {me ? <><Select label="Ruang" value={space!.key} onChange={(v) => go(setSpace(v))} options={spaces.map((x) => [x.key, x.name])} /><Link to="/akun" className="textlink">{me.name}</Link></> : me === null && <><p>Kamu melihat sebagai tamu.</p><Link to="/masuk" className="btn btn-primary">Masuk</Link></>}
+        </div>
+        <nav aria-label="Utama" ref={navRef}>{items.map((n) => <Link key={n.to} to={n.to} className="nav" aria-current={at === n ? 'page' : undefined}><Icon n={n.icon} s={24} />{n.label}</Link>)}</nav>
+        {at && tip && !denied && <div className="tip"><button className="iconbtn sm" aria-label="Sembunyikan petunjuk" onClick={() => setTip(false)}><Icon n="x" s={12} /></button><p>{isCred ? 'Catatan log hanya menyimpan sidik digital, bukan isinya.' : at.tip}</p><Ghost key={at.to} pose={at.pose} scale={2} /></div>}
+      </aside>
+      {menu && <div className="scrim" onClick={() => setMenu(false)} />}
+      <main id="isi" tabIndex={-1}>
+        {offline && !isPublic ? <Empty pose="sleep" title="Server tidak bisa dihubungi" body="Periksa koneksimu. Data kredensialmu aman di server." action={<Button kind="primary" onClick={() => void reloadMe()}>Coba lagi</Button>} />
+          : me === undefined && !isPublic ? <div className="skeleton" role="status"><span className="sr">Memuat</span><i /><i /><i /></div>
+          : guest ? <Empty pose="wave" title="Masuk untuk melanjutkan" body="Halaman ini hanya untuk pemilik akun." action={<Button kind="primary" onClick={() => go('/masuk?lanjut=' + encodeURIComponent(path))}>Masuk</Button>} />
+          : denied ? <Empty pose="calm" title="Ruang ini tidak punya halaman itu" body="Pindah ruang lewat menu, atau minta admin organisasi mengubah peranmu." action={<Button kind="primary" onClick={() => go(ROLE[role!].home)}>Ke halaman utama</Button>} />
+          : isPublic || path === '/akun' ? children
+          : loadError ? <Empty pose="calm" title="Data belum bisa dimuat" body={loadError} action={<Button kind="primary" onClick={() => void refresh()}>Coba lagi</Button>} />
+          : first ? <div className="skeleton" role="status"><span className="sr">Memuat</span><i /><i /><i /></div> : children}
+      </main>
+      {items.length > 1 && <nav className="tabbar" aria-label="Navigasi cepat" ref={barRef}>{items.map((n) => <Link key={n.to} to={n.to} aria-current={at === n ? 'page' : undefined}><Icon n={n.icon} s={24} /><span>{n.label}</span></Link>)}</nav>}
+      <Command open={cmd} onClose={() => setCmd(false)} items={items} />
+    </div>
+  )
+}
+
+function Command({ open, onClose, items }: { open: boolean; onClose: () => void; items: Nav[] }) {
+  const { db, role } = useStore()
+  const [q, setQ] = useState('')
+  const [i, setI] = useState(0)
+  useEffect(() => { if (open) { setQ(''); setI(0) } }, [open])
+  const list = useMemo(() => {
+    const s = q.trim().toLowerCase()
+    const pages = items.filter((n) => n.label.toLowerCase().includes(s)).map((n) => ({ to: n.to, icon: n.icon, a: n.label, b: 'Halaman' }))
+    const creds = role === 'penerbit' || role === 'pemegang' ? db.credentials.filter((c) => s && (c.id.toLowerCase().includes(s) || (c.title + c.subject).toLowerCase().includes(s))).slice(0, 6).map((c) => ({ to: '/kredensial/' + c.id, icon: 'scroll' as IconName, a: c.title, b: c.id })) : []
+    return [...pages, ...creds]
+  }, [q, items, db, role])
+  const pick = (k: number) => { if (list[k]) { onClose(); go(list[k].to) } }
+  return (
+    <Dialog open={open} onClose={onClose} title="Cari">
+      <input className="cmd-in" data-first placeholder="Ketik nama halaman atau kode" aria-label="Kata kunci" role="combobox" aria-expanded aria-controls="cmd-list" aria-activedescendant={list[i] ? 'cmd-' + i : undefined} value={q} onChange={(e) => { setQ(e.target.value); setI(0) }}
+        onKeyDown={(e) => { if (e.key === 'ArrowDown') { e.preventDefault(); setI((i + 1) % Math.max(1, list.length)) } if (e.key === 'ArrowUp') { e.preventDefault(); setI((i - 1 + list.length) % Math.max(1, list.length)) } if (e.key === 'Enter') pick(i) }} />
+      <ul id="cmd-list" role="listbox" className="cmd-list">{list.map((x, k) => <li key={x.to} id={'cmd-' + k} role="option" aria-selected={k === i} onMouseMove={() => setI(k)} onClick={() => pick(k)}><Icon n={x.icon} s={18} /><span>{x.a}</span><small>{x.b}</small></li>)}</ul>
+      {!list.length && <p className="hint">Tidak ada yang cocok. Coba potongan kode, misalnya 7K2M.</p>}
+    </Dialog>
+  )
+}

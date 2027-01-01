@@ -1,0 +1,140 @@
+import { randomInt, randomUUID } from 'node:crypto'
+import type { JWK } from 'jose'
+import { z } from 'zod'
+import { audit } from './audit.ts'
+import { config } from './config.ts'
+import { blind, credentialCode, same, seal, sha256, unseal } from './crypto.ts'
+import type { Db, Q } from './db.ts'
+import { Fail, type Org, notFound } from './http.ts'
+import { appendLeaf, inclusion, latest } from './log.ts'
+import { queueMail } from './mail.ts'
+import { serialize, signSdJwt, verifySdJwt } from './sdjwt.ts'
+
+export const RESERVED = ['iss', 'iat', 'exp', 'nbf', 'vct', 'status', 'cnf', 'code', 'title', 'sub', 'aud', 'jti']
+export const FieldSchema = z.object({
+  key: z.string().regex(/^[a-z][a-z0-9_]{0,39}$/, 'Kunci klaim tidak sah.').refine((k) => !RESERVED.includes(k), 'Kunci ini dipakai sistem.'),
+  label: z.string().trim().min(1, 'Setiap klaim perlu nama.').max(80, 'Nama klaim terlalu panjang.'),
+  required: z.boolean(), sensitive: z.boolean(), sample: z.string().max(200).default(''),
+})
+export type Field = z.output<typeof FieldSchema>
+type Row = {
+  id: string; org_id: string; template_id: string; template_version: number; title: string; subject_user_id: string | null; subject_enc: Uint8Array; payload_enc: Uint8Array; kid: string
+  status: 'active' | 'suspended' | 'revoked'; status_list_id: string; status_index: number; leaf_idx: number; issued_at: Date; expires_at: Date | null; issuer: string; slug: string; org_state: string; fields: Field[]
+}
+export const SELECT = `select c.*, o.name as issuer, o.slug, o.state as org_state, t.fields from credentials c join orgs o on o.id = c.org_id join templates t on t.id = c.template_id and t.version = c.template_version`
+const LIST_SIZE = 1 << 17
+const issUrl = (slug: string) => `${config.origin}/issuers/${slug}`
+const statusUrl = (id: string) => `${config.origin}/status/${id}`
+
+async function statusSlot(q: Q, orgId: string) {
+  let [l] = await q<{ id: string; size: number }>('select id, size from status_lists where org_id = $1 and used < size / 2 order by created_at limit 1 for update', [orgId])
+  if (!l) [l] = await q('insert into status_lists (id, org_id, size) values ($1, $2, $3) returning id, size', [randomUUID(), orgId, LIST_SIZE])
+  await q('update status_lists set used = used + 1 where id = $1', [l.id])
+  // Indeks acak supaya urutan penerbitan tidak terbaca dari daftar status
+  for (;;) { const i = randomInt(l.size); if (!(await q('select 1 from credentials where status_list_id = $1 and status_index = $2', [l.id, i])).length) return { id: l.id, index: i } }
+}
+
+export async function issue(db: Db, o: Org, actor: { id: string; alias: string }, input: { templateId: string; email: string; values: Record<string, string> }, idem: string, requestId: string) {
+  const hash = sha256(config.indexKey, JSON.stringify([input.templateId, input.email, Object.entries(input.values).sort(([a], [b]) => (a < b ? -1 : 1))]))
+  return db.tx(async (q) => {
+    // Kunci per organisasi dan kunci idempotensi: kiriman ganda yang bersamaan menunggu giliran
+    await q('select pg_advisory_xact_lock(7004, hashtext($1))', [o.id + idem])
+    const [dup] = await q<{ id: string; request_hash: Uint8Array }>('select id, request_hash from credentials where org_id = $1 and idem_key = $2', [o.id, idem])
+    if (dup) { if (!same(dup.request_hash, hash)) throw new Fail(409, 'kunci_dipakai', 'Permintaan ini sudah dipakai untuk isi yang berbeda.'); return { id: dup.id, repeated: true } }
+    const [live] = await q<{ state: string }>('select state from orgs where id = $1 for share', [o.id])
+    if (live.state !== 'terverifikasi') throw new Fail(403, 'belum_disetujui', 'Organisasi ini belum boleh menerbitkan.')
+    const [t] = await q<{ version: number; name: string; months: number | null; fields: Field[] }>('select version, name, months, fields from templates where id = $1 and org_id = $2 order by version desc limit 1', [input.templateId, o.id])
+    if (!t) throw notFound('Templat')
+    const errs: Record<string, string> = {}, values: [string, string][] = []
+    for (const f of t.fields) { const v = (input.values[f.key] ?? '').trim().normalize('NFC'); if (v.length > 500) errs[f.key] = 'Terlalu panjang.'; else if (v) values.push([f.key, v]); else if (f.required) errs[f.key] = `${f.label} wajib diisi.` }
+    for (const k of Object.keys(input.values)) if (!t.fields.some((f) => f.key === k)) errs[k] = 'Klaim ini tidak ada di templat.'
+    if (Object.keys(errs).length) throw new Fail(422, 'isian_salah', 'Ada isian yang perlu diperbaiki.', errs)
+    const [key] = await q<{ kid: string; private_enc: Uint8Array }>("select kid, private_enc from issuer_keys where org_id = $1 and state = 'aktif' for share", [o.id])
+    if (!key) throw new Fail(503, 'tanpa_kunci', 'Kunci penerbit belum tersedia.')
+
+    let id = credentialCode()
+    while ((await q('select 1 from credentials where id = $1', [id])).length) id = credentialCode()
+    const at = new Date(Math.floor(Date.now() / 1000) * 1000), exp = t.months ? new Date(at) : null
+    if (exp) exp.setUTCMonth(exp.getUTCMonth() + t.months!)
+    const slot = await statusSlot(q, o.id)
+    const { jwt, disclosures } = await signSdJwt(values, {
+      iss: issUrl(o.slug), iat: at.getTime() / 1000, ...(exp && { exp: exp.getTime() / 1000 }), vct: `${config.origin}/vct/${input.templateId}/${t.version}`, code: id, title: t.name,
+      status: { status_list: { idx: slot.index, uri: statusUrl(slot.id) } },
+    }, { kid: key.kid, jwk: JSON.parse(unseal(key.private_enc, 'issuer-key:' + key.kid)) })
+    const leaf = await appendLeaf(q, sha256(jwt)), idx = blind('email', input.email)
+    const [holder] = await q<{ id: string }>('select id from users where email = $1 and email_verified_at is not null', [input.email])
+    const name = values.find(([k]) => k === 'nama')?.[1] ?? 'Tanpa nama'
+    await q(`insert into credentials (id, org_id, template_id, template_version, title, subject_user_id, subject_email_idx, subject_enc, payload_enc, kid, status_list_id, status_index, leaf_idx, issued_at, expires_at, issued_by, idem_key, request_hash)
+      values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18)`,
+      [id, o.id, input.templateId, t.version, t.name, holder?.id ?? null, idx, seal(JSON.stringify({ name, email: input.email }), 'subject:' + id), seal(serialize(jwt, disclosures), 'payload:' + id), key.kid, slot.id, slot.index, leaf, at, exp, actor.id, idem, hash])
+    await q("insert into credential_events (id, credential_id, at, kind) values ($1, $2, $3, 'issued')", [randomUUID(), id, at])
+    await queueMail(q, { to: input.email, subject: `${o.name} mengirim kredensial untukmu`, text: `${o.name} menerbitkan "${t.name}" untukmu di VerityChain.\n\n${holder ? `Lihat di dompetmu: ${config.origin}/#/dompet` : `Buat akun dengan alamat surel ini untuk menerimanya: ${config.origin}/#/masuk?daftar=1`}` })
+    await audit(q, { orgId: o.id, actorId: actor.id, actor: actor.alias, action: 'Menerbitkan', target: id, requestId })
+    return { id, repeated: false }
+  })
+}
+
+export const NEXT = { suspended: ['active'], revoked: ['active', 'suspended'], active: ['suspended'] } as const
+export async function setStatus(db: Db, o: Org, actor: { id: string; alias: string }, id: string, to: keyof typeof NEXT, reason: string, requestId: string) {
+  await db.tx(async (q) => {
+    const [c] = await q<{ status: string }>('select status from credentials where id = $1 and org_id = $2 for update', [id, o.id])
+    if (!c) throw notFound('Kredensial')
+    if (c.status === to) return
+    if (!(NEXT[to] as readonly string[]).includes(c.status)) throw new Fail(409, 'status_terkunci', 'Kredensial yang sudah dicabut tidak bisa diubah lagi.')
+    await q('update credentials set status = $2 where id = $1', [id, to])
+    await q('insert into credential_events (id, credential_id, kind, reason) values ($1, $2, $3, $4)', [randomUUID(), id, to === 'active' ? 'reactivated' : to, reason])
+    await audit(q, { orgId: o.id, actorId: actor.id, actor: actor.alias, action: to === 'revoked' ? 'Mencabut' : to === 'suspended' ? 'Menangguhkan' : 'Mengaktifkan', target: id, requestId })
+  })
+}
+
+/** Bentuk untuk tampilan. `full` hanya untuk pemegangnya; penerbit tidak melihat nilai sensitif lagi setelah terbit. */
+export async function present(q: Q, rows: Row[], full: boolean) {
+  const cp = await latest(q), ids = rows.map((r) => r.id)
+  const evs = ids.length ? await q<{ credential_id: string; at: Date; kind: string; reason: string }>('select credential_id, at, kind, reason from credential_events where credential_id = any($1) order by at', [ids]) : []
+  const cps = rows.length ? await q<{ size: number; at: Date; chain_ref: string | null }>('select size, at, chain_ref from log_checkpoints where size > $1 order by size', [Math.min(...rows.map((r) => r.leaf_idx))]) : []
+  return rows.map((r) => {
+    const sub = JSON.parse(unseal(r.subject_enc, 'subject:' + r.id)) as { name: string; email: string }
+    const claims: Record<string, string> = {}
+    for (const raw of unseal(r.payload_enc, 'payload:' + r.id).split('~').slice(1, -1)) { const [, k, v] = JSON.parse(Buffer.from(raw, 'base64url').toString()); claims[k] = v }
+    const logged = cp && r.leaf_idx < cp.size ? cps.find((x) => x.size > r.leaf_idx) : undefined
+    const events = evs.filter((e) => e.credential_id === r.id).map((e) => ({ at: e.at, kind: e.kind, reason: e.reason, ref: null as string | null }))
+    if (logged) events.push({ at: logged.at, kind: 'logged', reason: '', ref: `${r.leaf_idx}` })
+    return {
+      id: r.id, title: r.title, issuer: r.issuer, subject: sub.name, ...(full ? {} : { email: sub.email }), templateId: r.template_id, issuedAt: r.issued_at, expiresAt: r.expires_at, status: r.status, anchored: !!logged,
+      claims: r.fields.filter((f) => f.key in claims).map((f) => ({ key: f.key, label: f.label, sensitive: f.sensitive, value: full || !f.sensitive ? claims[f.key] : null })),
+      events: events.sort((a, b) => +new Date(a.at) - +new Date(b.at)),
+    }
+  })
+}
+
+export type Result = 'valid' | 'revoked' | 'expired' | 'suspended' | 'tampered' | 'unavailable'
+/** Periksa ulang semuanya dari bahan mentah; tidak mempercayai kolom database selain status. */
+export async function verifyRow(q: Q, r: Row, keys: string[]) {
+  const checks: { key: 'signature' | 'content' | 'log' | 'status'; ok: boolean | null }[] = []
+  let claims: Record<string, string> = {}, expired = false, sound = false
+  try {
+    const [jwt, ...raw] = unseal(r.payload_enc, 'payload:' + r.id).split('~').slice(0, -1)
+    // Hanya disclosure yang dipilih yang ikut diperiksa dan dikirim
+    const open = raw.filter((d) => keys.includes(JSON.parse(Buffer.from(d, 'base64url').toString())[1]))
+    const [k] = await q<{ public_jwk: JWK; state: string; retired_at: Date | null }>('select public_jwk, state, retired_at from issuer_keys where kid = $1 and org_id = $2', [r.kid, r.org_id])
+    const v = await verifySdJwt([jwt, ...open, ''].join('~'), k.public_jwk)
+    const signed = k.state !== 'bocor' && !(k.retired_at && v.body.iat! * 1000 > +new Date(k.retired_at))
+    checks.push({ key: 'signature', ok: signed })
+    const st = (v.body as { status?: { status_list: { idx: number; uri: string } } }).status!.status_list
+    const exp = v.body.exp ? v.body.exp * 1000 : null
+    const bound = v.body.iss === issUrl(r.slug) && v.body.code === r.id && v.body.title === r.title && st.idx === r.status_index && st.uri === statusUrl(r.status_list_id) && v.body.iat! * 1000 === +new Date(r.issued_at) && exp === (r.expires_at ? +new Date(r.expires_at) : null)
+    checks.push({ key: 'content', ok: bound })
+    const log = await inclusion(q, sha256(jwt), r.leaf_idx)
+    checks.push({ key: 'log', ok: log.state === 'pending' ? null : log.state === 'included' })
+    // Status harus sama dengan peristiwa terakhir di riwayat yang hanya bisa ditambah
+    const [ev] = await q<{ kind: string }>('select kind from credential_events where credential_id = $1 order by at desc limit 1', [r.id])
+    const agrees = (ev?.kind === 'suspended' || ev?.kind === 'revoked' ? ev.kind : ev ? 'active' : '') === r.status
+    expired = !!exp && exp < Date.now(); claims = v.claims; sound = signed && bound && agrees && log.state !== 'missing'
+  } catch { if (!checks.length) checks.push({ key: 'signature', ok: false }) }
+  if (!sound) return { result: 'tampered' as Result, checks, claims: {} as Record<string, string> }
+  const frozen = r.org_state !== 'terverifikasi'
+  checks.push({ key: 'status', ok: frozen ? null : r.status === 'active' && !expired })
+  const result: Result = r.status === 'revoked' ? 'revoked' : frozen ? 'unavailable' : r.status === 'suspended' ? 'suspended' : expired ? 'expired' : 'valid'
+  return { result, checks, claims }
+}
+export type CredentialRow = Row
