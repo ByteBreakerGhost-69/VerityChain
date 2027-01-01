@@ -10,9 +10,9 @@ Lembaga menerbitkan sertifikat yang ditandatangani. Pemiliknya memilih bagian ma
 
 ## Video tutorial
 
-<p align="center"><a href="docs/tutorial/veritychain-tutorial.mp4"><img src="docs/gambar/cuplikan.webp" alt="Cuplikan video tutorial VerityChain. Klik untuk membuka video" width="100%"></a></p>
+<p align="center"><a href="https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@8ee9a94/docs/tutorial/veritychain-tutorial-ringan.mp4"><img src="docs/gambar/cuplikan.webp" alt="Cuplikan video tutorial VerityChain. Klik untuk membuka video" width="100%"></a></p>
 
-**[Tonton tutorial lengkap (16 menit)](docs/tutorial/veritychain-tutorial.mp4)**: dari GitHub, memasang, menjalankan, mencoba fiturnya, sampai semua pengujian selesai. Berbahasa Indonesia dengan subtitle. Lihat juga [daftar bab](docs/tutorial/VIDEO_CHAPTERS.md).
+**[Tonton tutorial lengkap (16 menit)](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@8ee9a94/docs/tutorial/veritychain-tutorial-ringan.mp4)**: dari GitHub, memasang, menjalankan, mencoba fiturnya, sampai semua pengujian selesai. Berbahasa Indonesia dengan subtitle. Lihat juga [daftar bab](docs/tutorial/VIDEO_CHAPTERS.md) atau [unduh kualitas penuh](docs/tutorial/veritychain-tutorial.mp4) (41 MB).
 
 ## Fitur
 

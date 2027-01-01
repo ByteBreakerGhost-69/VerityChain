@@ -1,12 +1,13 @@
 # Tutorial VerityChain
 
-[![Cuplikan video tutorial](../gambar/cuplikan.webp)](veritychain-tutorial.mp4)
+[![Cuplikan video tutorial](../gambar/cuplikan.webp)](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@8ee9a94/docs/tutorial/veritychain-tutorial-ringan.mp4)
 
-**[Buka video tutorial](veritychain-tutorial.mp4)** (16:35, 1080p, bahasa Indonesia dengan subtitle). Isinya dari repository GitHub, menjalankan project di Ubuntu WSL, memakai aplikasinya, sampai semua pengujian selesai.
+**[Putar video tutorial](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@8ee9a94/docs/tutorial/veritychain-tutorial-ringan.mp4)** (16:35, 1080p, bahasa Indonesia dengan subtitle). Isinya dari repository GitHub, menjalankan project di Ubuntu WSL, memakai aplikasinya, sampai semua pengujian selesai.
 
 | Berkas | Isi |
 |---|---|
-| [veritychain-tutorial.mp4](veritychain-tutorial.mp4) | Video |
+| [veritychain-tutorial.mp4](veritychain-tutorial.mp4) | Video kualitas penuh, 41 MB, untuk diunduh |
+| [veritychain-tutorial-ringan.mp4](veritychain-tutorial-ringan.mp4) | Video ringan, 17 MB, yang diputar lewat jsDelivr |
 | [veritychain-tutorial.srt](veritychain-tutorial.srt) | Subtitle terpisah |
 | [VIDEO_CHAPTERS.md](VIDEO_CHAPTERS.md) | Bab, waktunya, dan bagian yang dipercepat |
 | [VIDEO_NARRATION.md](VIDEO_NARRATION.md) | Naskah yang diucapkan |
