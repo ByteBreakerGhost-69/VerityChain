@@ -1,4 +1,4 @@
-<img src="docs/gambar/hantu.png" alt="" width="64" align="left">
+<img src="docs/gambar/logo.png" alt="" width="56" align="left">
 
 # VerityChain
 
