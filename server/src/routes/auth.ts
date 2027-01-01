@@ -2,10 +2,11 @@ import { randomUUID } from 'node:crypto'
 import { Hono } from 'hono'
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie'
 import { z } from 'zod'
+import { audit } from '../audit.ts'
 import { config, PROD } from '../config.ts'
 import { blind, checkPassword, hashPassword, newToken, sha256 } from '../crypto.ts'
 import type { Db, Q } from '../db.ts'
-import { body, type Ctx, type Env, Fail, ip, limit, notFound, user, type User, uuid } from '../http.ts'
+import { alias, body, confirmed, type Ctx, type Env, Fail, ip, limit, notFound, user, type User, uuid } from '../http.ts'
 import { queueMail } from '../mail.ts'
 import { type Lang, langOf, SURAT } from '../surat.ts'
 
@@ -85,7 +86,9 @@ export const authRoutes = (db: Db) => new Hono<Env>()
   })
   .post('/login', async (c) => {
     const b = await body(c, z.object({ email, password: z.string().max(200) }))
-    await limit(db, 'masuk-ip', ip(c), 50, 900); await limit(db, 'masuk-akun', b.email, 10, 900)
+    await limit(db, 'masuk-ip', ip(c), 50, 900)
+    // Ketat per alamat, longgar per akun: orang lain tidak bisa mengunci akunmu hanya dengan salah mengetik sandi berkali-kali
+    await limit(db, 'masuk-akun', b.email + '\0' + ip(c), 10, 900); await limit(db, 'masuk-akun-semua', b.email, 100, 900)
     const [u] = await db.q<{ id: string; password_hash: string; email_verified_at: Date | null; disabled_at: Date | null }>('select id, password_hash, email_verified_at, disabled_at from users where email = $1', [b.email])
     if (!(await checkPassword(b.password, u?.password_hash)) || u.disabled_at) throw new Fail(401, 'salah_masuk', 'Surel atau kata sandi salah.')
     if (!u.email_verified_at) {
@@ -104,7 +107,7 @@ export const authRoutes = (db: Db) => new Hono<Env>()
   })
   .post('/confirm', async (c) => {
     const u = user(c), b = await body(c, z.object({ password: z.string().max(200) }))
-    await limit(db, 'masuk-akun', u.email, 10, 900)
+    await limit(db, 'konfirmasi', u.id, 10, 900)
     const [r] = await db.q<{ password_hash: string }>('select password_hash from users where id = $1', [u.id])
     if (!(await checkPassword(b.password, r.password_hash))) throw new Fail(403, 'sandi_salah', 'Kata sandi salah.')
     await db.q('update sessions set confirmed_at = now() where id = $1', [u.sessionId])
@@ -128,6 +131,33 @@ export const authRoutes = (db: Db) => new Hono<Env>()
       await q('update users set password_hash = $2 where id = $1', [id, hash])
       await q('delete from sessions where user_id = $1', [id])
     })
+    return c.json({ ok: true })
+  })
+  .post('/password', async (c) => {
+    const u = user(c), b = await body(c, z.object({ current: z.string().max(200), password }))
+    await limit(db, 'konfirmasi', u.id, 10, 900)
+    const [r] = await db.q<{ password_hash: string }>('select password_hash from users where id = $1', [u.id])
+    if (!(await checkPassword(b.current, r.password_hash))) throw new Fail(403, 'sandi_salah', 'Kata sandi salah.')
+    const hash = await hashPassword(b.password)
+    await db.tx(async (q) => {
+      await q('update users set password_hash = $2 where id = $1', [u.id, hash])
+      // Semua perangkat keluar, termasuk sesi ini; yang ini langsung mendapat token baru
+      await q('delete from sessions where user_id = $1', [u.id]); await q("delete from email_tokens where user_id = $1 and kind = 'reset'", [u.id])
+      await openSession(q, c, u.id)
+    })
+    return c.json({ ok: true })
+  })
+  /** Hapus akun pemegang. Kredensialnya tetap milik catatan penerbit, tetapi tidak lagi terhubung ke akun mana pun. */
+  .post('/delete', async (c) => {
+    const u = confirmed(c)
+    await db.tx(async (q) => {
+      const used = await q('select 1 as x from memberships where user_id = $1 union all select 1 from orgs where created_by = $1 union all select 1 from templates where created_by = $1 union all select 1 from credentials where issued_by = $1 limit 1', [u.id])
+      if (used.length || u.platformAdmin) throw new Fail(409, 'masih_dipakai', 'Akun ini pernah mengelola organisasi, jadi jejaknya harus tetap ada. Hubungi pengelola situs untuk menutupnya.')
+      await q('delete from presentations where user_id = $1', [u.id]); await q('update credentials set subject_user_id = null where subject_user_id = $1', [u.id])
+      await q('delete from users where id = $1', [u.id])
+      await audit(q, { actorId: u.id, actor: alias('pemegang', u.id), action: 'Menghapus akun', target: u.id, requestId: c.get('rid') })
+    })
+    deleteCookie(c, COOKIE, { path: '/', secure: PROD })
     return c.json({ ok: true })
   })
   // Bahasa antarmuka yang terakhir dipakai menentukan bahasa surel berikutnya

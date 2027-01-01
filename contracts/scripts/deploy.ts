@@ -9,6 +9,7 @@ import path from 'node:path'
 import { createInterface } from 'node:readline/promises'
 import { createPublicClient, createWalletClient, defineChain, encodeDeployData, formatEther, type Hex, http, isAddress } from 'viem'
 import { privateKeyToAccount } from 'viem/accounts'
+import { periksaJaringan } from './jaringan.ts'
 
 const env = (k: string) => { const v = process.env[k]?.trim(); if (!v) throw new Error(`Isi ${k} dulu`); return v }
 async function secret(ask: string) {
@@ -22,6 +23,7 @@ async function secret(ask: string) {
 }
 async function main() {
   const rpc = env('RPC_URL'), id = Number(env('CHAIN_ID')), origin = env('APP_ORIGIN').replace(/\/$/, ''), owner = env('OWNER'), writer = env('WRITER')
+  periksaJaringan(id)
   if (!isAddress(owner) || !isAddress(writer)) throw new Error('OWNER atau WRITER bukan alamat yang benar')
   if (owner.toLowerCase() === writer.toLowerCase()) throw new Error('OWNER dan WRITER harus berbeda: pemilik dipakai untuk mengganti penulis jika kuncinya bocor')
   const { abi, bytecode } = JSON.parse(readFileSync(path.join(import.meta.dirname, '../artifacts/src/VerityAnchor.sol/VerityAnchor.json'), 'utf8'))
@@ -38,6 +40,9 @@ async function main() {
   console.log(`Transaksi ${hash}`)
   const r = await pub.waitForTransactionReceipt({ hash })
   if (r.status !== 'success') throw new Error('Pemasangan gagal')
+  // Jangan percaya tanda terima saja: baca ulang kontrak yang benar-benar terpasang
+  const read = (functionName: string) => pub.readContract({ address: r.contractAddress!, abi, functionName }) as Promise<string>, [l, o, w] = await Promise.all([read('logId'), read('owner'), read('writer')])
+  if (l !== logId || o.toLowerCase() !== owner.toLowerCase() || w.toLowerCase() !== writer.toLowerCase()) throw new Error('Kontrak yang terpasang tidak sesuai dengan yang diminta')
   console.log(`\nIsi di server/.env:\nCHAIN_ID=${id}\nCHAIN_CONTRACT=${r.contractAddress!.toLowerCase()}`)
 }
 main().catch((e) => { console.error('Gagal:', (e as Error).message.split('\n')[0]); process.exitCode = 1 })

@@ -12,12 +12,13 @@
     "admin": "node src/cli.ts",
     "test": "node --test test/*.test.ts",
     "test:chain": "node --test test/rantai.uji.ts",
-    "check": "tsc --noEmit"
+    "check": "tsc --noEmit",
+    "bench": "node bench/merkle.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.4",
     "@hono/node-server": "^2.2.0",
-    "hono": "^5.0.7",
+    "hono": "^5.0.8",
     "jose": "^6.3.1",
     "nodemailer": "^11.4.1",
     "pg": "^8.23.1",
@@ -25,6 +26,8 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@sd-jwt/crypto-nodejs": "^0.19.0",
+    "@sd-jwt/sd-jwt-vc": "^0.25.2",
     "@types/node": "^26.6.12",
     "@types/nodemailer": "^8.0.2",
     "@types/pg": "^8.23.1",

@@ -10,7 +10,7 @@ export async function world() {
   const client = () => {
     let cookie = ''
     const call = async (method: string, path: string, body?: unknown, headers: Record<string, string> = {}) => {
-      const r = await app.request(path.startsWith('/') && !path.startsWith('/api') && /^\/(status|log|issuers|\.well-known|healthz|readyz)/.test(path) ? path : '/api' + path, {
+      const r = await app.request(path.startsWith('/') && !path.startsWith('/api') && /^\/(status|log|vct|issuers|\.well-known|healthz|readyz)/.test(path) ? path : '/api' + path, {
         method, headers: { ...(method !== 'GET' && { origin: config.origin, 'content-type': 'application/json' }), ...(cookie && { cookie }), ...headers }, body: body === undefined ? undefined : JSON.stringify(body),
       })
       const set = r.headers.get('set-cookie')

@@ -9,10 +9,11 @@ export const same = (a: Uint8Array, b: Uint8Array) => a.length === b.length && t
 const ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'
 const group = () => Array.from({ length: 4 }, () => ABC[randomInt(ABC.length)]).join('')
 export const credentialCode = () => `VC-${group()}-${group()}`
+export const requestCode = () => `RQ-${group()}-${group()}`
 export const proofCode = () => `PR-${group()}-${group()}-${group()}`
 
 /** Indeks buta untuk mencari nilai terenkripsi dengan kesamaan persis. */
-export const blind = (kind: 'email' | 'proof', value: string) => createHmac('sha256', config.indexKey).update(kind + '\0' + value).digest()
+export const blind = (kind: 'email' | 'proof' | 'request' | 'pop', value: string) => createHmac('sha256', config.indexKey).update(kind + '\0' + value).digest()
 
 /*
  * Enkripsi amplop AES-256-GCM: [versi 1][panjang id][id kunci induk][iv 12][tag 16][kunci data 32][iv 12][tag 16][isi]
@@ -39,9 +40,23 @@ export function unseal(data: Uint8Array, aad: string): string {
   return ungcm(ungcm(master, b.subarray(n, n + 60), 'dek:' + aad), b.subarray(n + 60), aad).toString()
 }
 
+/** Segel ulang dengan kunci induk terbaru. Null jika sudah memakai kunci itu. */
+export function rewrap(data: Uint8Array, aad: string): Buffer | null {
+  const b = Buffer.from(data)
+  return b.subarray(2, 2 + b[1]).toString() === config.masterKeys.keys().next().value ? null : seal(unseal(b, aad), aad)
+}
+
 /* Kata sandi */
 const N = process.env.NODE_TEST_CONTEXT ? 2 ** 12 : 2 ** 17
-const derive = (pw: string, salt: Uint8Array, n: number) => new Promise<Buffer>((ok, no) => scrypt(pw.normalize('NFKC'), salt, 32, { N: n, r: 8, p: 1, maxmem: 256 * n * 8 }, (e, k) => (e ? no(e) : ok(k))))
+/** Satu hitungan memakai sekitar 128 MB. Tanpa batas, banyak percobaan masuk sekaligus bisa menghabiskan memori server kecil. */
+export class Busy extends Error {}
+const LANES = 2, WAITING = 40, line: (() => void)[] = []
+let active = 0
+async function derive(pw: string, salt: Uint8Array, n: number) {
+  if (active >= LANES) { if (line.length >= WAITING) throw new Busy('antrean kata sandi penuh'); await new Promise<void>((go) => line.push(go)) } else active++
+  try { return await compute(pw, salt, n) } finally { const next = line.shift(); if (next) next(); else active-- }
+}
+const compute = (pw: string, salt: Uint8Array, n: number) => new Promise<Buffer>((ok, no) => scrypt(pw.normalize('NFKC'), salt, 32, { N: n, r: 8, p: 1, maxmem: 256 * n * 8 }, (e, k) => (e ? no(e) : ok(k))))
 export async function hashPassword(pw: string) { const salt = randomBytes(16); return `scrypt$${N}$${salt.toString('base64')}$${(await derive(pw, salt, N)).toString('base64')}` }
 const dummy = hashPassword(newToken())
 /** Tanpa hash (akun tidak ada) tetap menghitung, supaya waktu jawabnya sama. */

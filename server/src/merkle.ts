@@ -31,31 +31,38 @@ export function checkProof(data: Uint8Array, i: number, size: number, proof: Uin
   return s === 0 && same(r, root)
 }
 
-/** Pohon yang menyimpan semua subpohon penuh, jadi akar dan bukti dihitung dalam O(log² n). Hanya bisa ditambah. */
+/** Simpul lengkap: `level` 0 adalah daun, dan simpul `idx` mencakup 2^level daun mulai dari idx * 2^level. */
+export type Spot = [level: number, idx: number]
+type Get = (level: number, idx: number) => Uint8Array
+const whole = (a: number, b: number): Spot | null => { const n = b - a, k = Math.log2(n); return Number.isInteger(k) && a % n === 0 ? [k, a / n] : null }
+/** Simpul lengkap yang dibutuhkan untuk menghitung subpohon [a, b). Paling banyak O(log n). */
+export function cover(a: number, b: number): Spot[] { const w = whole(a, b); if (w) return [w]; const m = a + cut(b - a); return [...cover(a, m), ...cover(m, b)] }
+export function fold(get: Get, a: number, b: number): Uint8Array { const w = whole(a, b); if (w) return get(...w); const m = a + cut(b - a); return node(fold(get, a, m), fold(get, m, b)) }
+/** Rentang daun untuk tiap langkah bukti inklusi, dari bawah ke atas. */
+export function path(i: number, size: number): [number, number][] {
+  const out: [number, number][] = []
+  let a = 0, b = size
+  while (b - a > 1) { const m = a + cut(b - a); if (i < m) { out.push([m, b]); b = m } else { out.push([a, m]); a = m } }
+  return out.reverse()
+}
+/** Simpul baru yang menjadi lengkap setelah daun `idx` ditambahkan. `left` mengambil saudara kirinya. */
+export function grow(idx: number, data: Uint8Array, left: Get): { level: number; idx: number; hash: Uint8Array }[] {
+  const out = [{ level: 0, idx, hash: leafHash(data) as Uint8Array }]
+  for (let k = 0, i = idx; i & 1; k++, i >>= 1) out.push({ level: k + 1, idx: i >> 1, hash: node(left(k, i - 1), out[k].hash) })
+  return out
+}
+export const siblings = (idx: number): Spot[] => { const out: Spot[] = []; for (let k = 0, i = idx; i & 1; k++, i >>= 1) out.push([k, i - 1]); return out }
+
+/** Pohon di memori untuk pemeriksaan menyeluruh. Hanya bisa ditambah. */
 export class Tree {
   private levels: Uint8Array[][] = [[]]
+  private get = (k: number, i: number) => this.levels[k][i]
   get size() { return this.levels[0].length }
-  add(data: Uint8Array) {
-    let h: Uint8Array = leafHash(data)
-    for (let k = 0; ; k++) {
-      const row = (this.levels[k] ??= [])
-      row.push(h)
-      if (row.length % 2) return
-      h = node(row[row.length - 2], h)
-    }
-  }
-  private range(a: number, b: number): Uint8Array {
-    const n = b - a, k = Math.log2(n)
-    if (Number.isInteger(k) && a % n === 0) return this.levels[k][a / n]
-    const m = cut(n)
-    return node(this.range(a, a + m), this.range(a + m, b))
-  }
-  root(size: number) { if (size < 1 || size > this.size) throw new Error('ukuran pohon salah'); return this.range(0, size) }
+  at(level: number, idx: number) { return this.levels[level][idx] }
+  add(data: Uint8Array) { for (const n of grow(this.size, data, this.get)) (this.levels[n.level] ??= [])[n.idx] = n.hash }
+  root(size: number) { if (size < 1 || size > this.size) throw new Error('ukuran pohon salah'); return fold(this.get, 0, size) }
   proof(i: number, size: number) {
     if (size > this.size || i < 0 || i >= size) throw new Error('posisi salah')
-    const out: Uint8Array[] = []
-    let a = 0, b = size
-    while (b - a > 1) { const m = a + cut(b - a); if (i < m) { out.push(this.range(m, b)); b = m } else { out.push(this.range(a, m)); a = m } }
-    return out.reverse()
+    return path(i, size).map(([a, b]) => fold(this.get, a, b))
   }
 }

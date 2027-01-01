@@ -5,6 +5,7 @@ import { serveStatic } from '@hono/node-server/serve-static'
 import { Hono } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
 import { config, PROD, TEST } from './config.ts'
+import { Busy } from './crypto.ts'
 import type { Db } from './db.ts'
 import { type Env, Fail } from './http.ts'
 import { adminRoutes } from './routes/admin.ts'
@@ -12,6 +13,7 @@ import { authRoutes, loadUser } from './routes/auth.ts'
 import { orgRoutes } from './routes/orgs.ts'
 import { publicRoutes, verifyRoute } from './routes/public.ts'
 import { walletRoutes } from './routes/wallet.ts'
+import { securityTxt, site } from './situs.ts'
 
 const log = (o: Record<string, unknown>) => { if (!TEST) console.log(JSON.stringify({ at: new Date().toISOString(), ...o })) }
 const DIST = path.resolve(import.meta.dirname, '../../web/dist')
@@ -27,7 +29,7 @@ export function createApp(db: Db) {
     c.header('content-security-policy', "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'")
     if (PROD) c.header('strict-transport-security', 'max-age=31536000; includeSubDomains')
     // Hanya pola rute yang dicatat: alamat asli bisa memuat kode kredensial
-    if (c.req.path.startsWith('/api')) log({ level: c.res.status >= 500 ? 'error' : 'info', rid, method: c.req.method, route: c.req.path.replace(/(VC|PR)-[\w-]+/g, ':kode').replace(/[0-9a-f]{8}-[0-9a-f-]{27}/g, ':id'), status: c.res.status, ms: Math.round(performance.now() - t) })
+    if (c.req.path.startsWith('/api')) log({ level: c.res.status >= 500 ? 'error' : 'info', rid, method: c.req.method, route: c.req.path.replace(/(VC|PR|RQ)-[\w-]+/g, ':kode').replace(/[0-9a-f]{8}-[0-9a-f-]{27}/g, ':id'), status: c.res.status, ms: Math.round(performance.now() - t) })
   })
   app.get('/healthz', (c) => c.json({ ok: true }))
   app.get('/readyz', async (c) => { await db.q('select 1'); return c.json({ ok: true }) })
@@ -43,7 +45,9 @@ export function createApp(db: Db) {
     await next()
     c.header('cache-control', 'no-store')
   })
+  api.get('/site', (c) => c.json(site))
   api.route('/auth', authRoutes(db)); api.route('/wallet', walletRoutes(db)); api.route('/verify', verifyRoute(db)); api.route('/admin', adminRoutes(db)); api.route('/', orgRoutes(db))
+  app.get('/.well-known/security.txt', (c) => { const s = securityTxt(); return s ? c.text(s) : c.notFound() })
   app.route('/api', api); app.route('/', publicRoutes(db))
   app.all('/api/*', () => { throw new Fail(404, 'tidak_ada', 'Alamat API tidak ditemukan.') })
   if (existsSync(DIST)) {
@@ -51,7 +55,8 @@ export function createApp(db: Db) {
     app.use('/*', serveStatic({ root, onFound: (p, c) => { c.header('cache-control', p.includes('assets') ? 'public, max-age=31536000, immutable' : 'no-cache') } }))
   }
   app.notFound((c) => c.json({ error: { code: 'tidak_ada', message: 'Halaman tidak ditemukan.' }, id: c.get('rid') }, 404))
-  app.onError((e, c) => {
+  app.onError((err, c) => {
+    const e = err instanceof Busy ? new Fail(503, 'sibuk', 'Server sedang sibuk. Coba lagi sebentar lagi.') : err
     if (e instanceof Fail) return c.json({ error: { code: e.code, message: e.message, ...(e.fields && { fields: e.fields }) }, id: c.get('rid') }, e.status)
     console.error(JSON.stringify({ at: new Date().toISOString(), level: 'error', rid: c.get('rid'), msg: e.message, stack: PROD ? undefined : e.stack }))
     return c.json({ error: { code: 'galat_server', message: 'Ada gangguan di server. Coba lagi sebentar lagi.' }, id: c.get('rid') }, 500)

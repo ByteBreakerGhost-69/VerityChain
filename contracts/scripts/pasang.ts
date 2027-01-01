@@ -10,10 +10,12 @@ import { createServer } from 'node:http'
 import path from 'node:path'
 import { createPublicClient, encodeDeployData, formatEther, type Hex, http, isHash, parseAbi, parseEther, toHex, TransactionReceiptNotFoundError } from 'viem'
 import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts'
+import { periksaJaringan } from './jaringan.ts'
 
 const E = process.env, NET = { id: Number(E.CHAIN_ID || 84532), name: E.CHAIN_NAME || 'Base Sepolia', rpc: E.RPC_URL || 'https://sepolia.base.org', explorer: E.CHAIN_EXPLORER ?? 'https://sepolia.basescan.org' }
 const SERVER = path.resolve(E.SERVER_DIR || path.join(import.meta.dirname, '../../server')), PORT = Number(E.PORT || 4321), ORIGIN = `http://127.0.0.1:${PORT}`
 const ENV = path.join(SERVER, '.env'), DRAFT = path.join(SERVER, `data/pemasangan-${NET.id}.json`), FUND = parseEther('0.0005')
+try { periksaJaringan(NET.id) } catch (e) { console.error((e as Error).message); process.exit(1) }
 const artifact = path.join(import.meta.dirname, '../artifacts/src/VerityAnchor.sol/VerityAnchor.json')
 if (!existsSync(artifact)) { console.error('Kontrak belum dibangun. Jalankan: npm run build'); process.exit(1) }
 const { abi, bytecode } = JSON.parse(readFileSync(artifact, 'utf8'))

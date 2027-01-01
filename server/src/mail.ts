@@ -17,9 +17,17 @@ export async function queueMail(q: Q, m: Mail) {
 /** Hanya terisi saat pengujian. */
 export const testInbox: Mail[] = []
 const smtp = config.smtp ? nodemailer.createTransport(config.smtp) : null
+/** Lewat HTTPS: hosting gratis seperti Render menutup port SMTP. */
+async function brevo(m: Mail, text: string) {
+  const [, name, mail] = config.mailFrom.match(/^(.*?)\s*<(.+)>$/) ?? [, '', config.mailFrom]
+  const r = await fetch('https://api.brevo.com/v3/smtp/email', { method: 'POST', signal: AbortSignal.timeout(15_000), headers: { 'api-key': config.brevo, 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify({ sender: { ...(name && { name }), email: mail }, to: [{ email: m.to }], subject: m.subject, textContent: text }) })
+  await r.body?.cancel()
+  if (!r.ok) throw Object.assign(new Error('Brevo menolak surel'), { code: 'BREVO_' + r.status })
+}
 async function deliver(m: Mail, id: string) {
   const text = `${m.text}\n\n${SURAT[m.lang ?? 'id'].footer}`
   if (TEST) testInbox.push(m)
+  else if (config.brevo) await brevo(m, text)
   else if (smtp) await smtp.sendMail({ from: config.mailFrom, to: m.to, subject: m.subject, text })
   else {
     const dir = path.join(DATA, 'surel'); mkdirSync(dir, { recursive: true })

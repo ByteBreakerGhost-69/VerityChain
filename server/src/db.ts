@@ -17,7 +17,7 @@ export async function openDb(mode: 'auto' | 'memory' = 'auto'): Promise<Db> {
 }
 
 function server(): Db {
-  const pool = new pg.Pool({ connectionString: config.databaseUrl, max: 12, statement_timeout: 15_000, idle_in_transaction_session_timeout: 20_000 })
+  const pool = new pg.Pool({ connectionString: config.databaseUrl, max: config.poolMax, connectionTimeoutMillis: 15_000, statement_timeout: 15_000, idle_in_transaction_session_timeout: 20_000 })
   pool.on('error', (e) => console.error(JSON.stringify({ level: 'error', msg: 'koneksi database', error: e.message })))
   return {
     q: async (sql, params) => (await pool.query(sql, params)).rows,

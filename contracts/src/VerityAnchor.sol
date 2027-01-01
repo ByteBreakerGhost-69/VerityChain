@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: UNLICENSED
 pragma solidity 0.8.28;
 
 /// @title VerityAnchor
@@ -12,12 +12,15 @@ contract VerityAnchor {
         uint64 time;
     }
 
+    /// @notice Lonjakan ukuran terbesar dalam satu catatan. Tanpa batas ini, kunci penulis yang bocor bisa mencatat
+    ///         ukuran maksimum sekali saja dan membuat kontrak tidak bisa dipakai lagi.
+    uint64 public constant MAX_GROWTH = 1_000_000;
     /// @notice SHA-256 alamat log yang dicatat kontrak ini.
     bytes32 public immutable logId;
     /// @notice Pemilik mengganti penulis dan menjeda. Di produksi gunakan dompet multisig.
     address public owner;
     address public pendingOwner;
-    /// @notice Satu-satunya alamat yang boleh menambah catatan.
+    /// @notice Satu-satunya alamat yang boleh menambah catatan. Selalu berbeda dari pemilik.
     address public writer;
     bool public paused;
     uint64 public latestSize;
@@ -35,6 +38,8 @@ contract VerityAnchor {
     error Paused();
     error ZeroValue();
     error SizeNotIncreasing(uint64 latest, uint64 given);
+    error GrowthTooLarge(uint64 latest, uint64 given);
+    error RolesMustDiffer();
 
     modifier onlyOwner() {
         if (msg.sender != owner) revert NotOwner();
@@ -43,6 +48,7 @@ contract VerityAnchor {
 
     constructor(bytes32 logId_, address owner_, address writer_) {
         if (logId_ == 0 || owner_ == address(0) || writer_ == address(0)) revert ZeroValue();
+        if (owner_ == writer_) revert RolesMustDiffer();
         logId = logId_;
         owner = owner_;
         writer = writer_;
@@ -57,6 +63,7 @@ contract VerityAnchor {
         if (root == 0) revert ZeroValue();
         uint64 previous = latestSize;
         if (size <= previous) revert SizeNotIncreasing(previous, size);
+        if (size - previous > MAX_GROWTH) revert GrowthTooLarge(previous, size);
         anchors[size] = Anchor(root, uint64(block.timestamp));
         latestSize = size;
         emit Anchored(size, root, previous);
@@ -90,6 +97,7 @@ contract VerityAnchor {
     /// @notice Ganti penulis, misalnya saat kuncinya bocor. Catatan lama tidak terpengaruh.
     function setWriter(address next) external onlyOwner {
         if (next == address(0)) revert ZeroValue();
+        if (next == owner) revert RolesMustDiffer();
         emit WriterChanged(writer, next);
         writer = next;
     }
@@ -107,6 +115,7 @@ contract VerityAnchor {
 
     function acceptOwnership() external {
         if (msg.sender != pendingOwner) revert NotCandidate();
+        if (msg.sender == writer) revert RolesMustDiffer();
         emit OwnershipTransferred(owner, msg.sender);
         owner = msg.sender;
         pendingOwner = address(0);

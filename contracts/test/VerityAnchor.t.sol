@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: UNLICENSED
 pragma solidity 0.8.28;
 
 import {VerityAnchor} from "../src/VerityAnchor.sol";
@@ -47,13 +47,41 @@ contract VerityAnchorTest {
         (bytes32 r, uint64 t) = a.anchors(5);
         require(r == bytes32(uint256(9)) && t == 1_800_000_000 && a.latestSize() == 5);
     }
+    function test_LonjakanUkuranDibatasi() public {
+        uint64 max = a.MAX_GROWTH();
+        vm.expectRevert(abi.encodeWithSelector(VerityAnchor.GrowthTooLarge.selector, uint64(0), type(uint64).max));
+        put(type(uint64).max, bytes32(uint256(1)));
+        put(max, bytes32(uint256(1)));
+        vm.expectRevert(abi.encodeWithSelector(VerityAnchor.GrowthTooLarge.selector, max, 2 * max + 1));
+        put(2 * max + 1, bytes32(uint256(1)));
+        put(2 * max, bytes32(uint256(1)));
+    }
+    function test_PemilikDanPenulisSelaluBerbeda() public {
+        bytes memory e = abi.encodeWithSelector(VerityAnchor.RolesMustDiffer.selector);
+        vm.expectRevert(e); new VerityAnchor(bytes32(uint256(1)), OWNER, OWNER);
+        vm.expectRevert(e); vm.prank(OWNER); a.setWriter(OWNER);
+        vm.prank(OWNER); a.offerOwnership(WRITER);
+        vm.expectRevert(e); vm.prank(WRITER); a.acceptOwnership();
+        require(a.owner() == OWNER && a.writer() == WRITER);
+    }
+    function test_PenulisDicabutLangsungTidakBisaMencatat() public {
+        address next = address(0xCAFE);
+        put(1, bytes32(uint256(1)));
+        vm.prank(OWNER); a.setWriter(next);
+        vm.expectRevert(abi.encodeWithSelector(VerityAnchor.NotWriter.selector));
+        put(2, bytes32(uint256(2)));
+        vm.prank(next); a.anchor(2, bytes32(uint256(2)));
+        vm.expectRevert(abi.encodeWithSelector(VerityAnchor.NotOwner.selector)); vm.prank(next); a.setWriter(WRITER);
+        vm.expectRevert(abi.encodeWithSelector(VerityAnchor.NotOwner.selector)); vm.prank(next); a.setPaused(true);
+    }
     function testFuzz_HanyaPenulis(address x) public {
         vm.assume(x != WRITER);
         vm.expectRevert(abi.encodeWithSelector(VerityAnchor.NotWriter.selector));
         vm.prank(x); a.anchor(1, bytes32(uint256(1)));
     }
     function testFuzz_UkuranHarusNaik(uint64 first, uint64 second) public {
-        vm.assume(first > 0 && second <= first);
+        first = first % a.MAX_GROWTH() + 1;
+        second = second % (first + 1);
         put(first, bytes32(uint256(1)));
         vm.expectRevert(abi.encodeWithSelector(VerityAnchor.SizeNotIncreasing.selector, first, second));
         put(second, bytes32(uint256(2)));
@@ -127,7 +155,7 @@ contract VerityAnchorInvariants {
     Handler h;
     function setUp() public {
         // Handler menjadi penulis: alamatnya dihitung dulu karena penulis ditetapkan saat kontrak dibuat
-        VerityAnchor a = new VerityAnchor(bytes32(uint256(1)), address(this), address(this));
+        VerityAnchor a = new VerityAnchor(bytes32(uint256(1)), address(this), address(0xDEAD));
         h = new Handler(a); a.setWriter(address(h));
     }
     function targetContracts() public view returns (address[] memory t) { t = new address[](1); t[0] = address(h); }
