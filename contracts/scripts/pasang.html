@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Pasang kontrak VerityChain</title>
+<style nonce="{{nonce}}">
+:root{--ink:#1b1036;--muted:#625a78;--rule:#e3dfec;--ok:#12694a;--bad:#a8243c;color-scheme:light}*{box-sizing:border-box}
+body{margin:0;background:#ff7a59;color:var(--ink);font:17px/1.5 "Segoe UI",system-ui,sans-serif;padding:clamp(16px,5vw,64px)}
+main{max-width:680px;margin:0 auto;background:#fff;border-radius:32px;padding:clamp(24px,5vw,48px)}
+h1{font-size:clamp(34px,6vw,52px);line-height:1;letter-spacing:-.04em;margin:0 0 14px}p{margin:0 0 12px}.m{color:var(--muted)}
+ol{list-style:none;padding:0;margin:28px 0 0}li{border-top:1px solid var(--rule);padding:22px 0;opacity:.45}li.on,li.done{opacity:1}h2{font-size:21px;margin:0 0 6px}li.done h2::after{content:" ✓";color:var(--ok)}
+button{font-family:inherit;font-size:17px;font-weight:600;line-height:1;min-height:48px;padding:0 24px;border:0;border-radius:99px;background:var(--ink);color:#fff;cursor:pointer;margin-top:8px}button:disabled{opacity:.4;cursor:default}button:focus-visible,a:focus-visible{outline:3px solid #5b34d6;outline-offset:3px}
+code{font-weight:600;overflow-wrap:anywhere}#err{color:var(--bad);font-weight:600;min-height:1.5em;margin-top:20px}a{color:#5b34d6}
+</style></head><body><main>
+<h1>Pasang kontrak.</h1><p class="m">Semua transaksi kamu setujui sendiri di MetaMask. Halaman ini tidak pernah meminta kunci privat atau frasa pemulihan.</p>
+<p class="m">Jaringan: <b id="net">memuat</b>. Log: <code id="origin"></code></p>
+<ol>
+<li id="s1"><h2>Hubungkan dompet</h2><p>Akun yang kamu pilih menjadi pemilik kontrak.</p><p id="acc" class="m"></p><button id="b1" disabled>Hubungkan MetaMask</button></li>
+<li id="s2"><h2>Pasang kontrak</h2><p id="cost" class="m">Perkiraan biaya muncul setelah dompet terhubung.</p><p id="ctr"></p><button id="b2" disabled>Pasang kontrak</button></li>
+<li id="s3"><h2>Isi saldo penulis</h2><p>Server memakai dompet ini untuk membayar biaya pencatatan: <code id="wr"></code></p><p id="bal" class="m"></p><button id="b3" disabled>Kirim 0,0005 ETH uji</button></li>
+<li id="s4"><h2>Selesai</h2><p id="end">Pengaturan disimpan otomatis ke server/.env.</p></li></ol>
+<p id="err" role="alert"></p></main>
+<script nonce="{{nonce}}">
+const $=i=>document.getElementById(i),T=location.hash.slice(1),eth=window.ethereum;let I,acc,plan
+const api=async(p,b)=>{let r;try{r=await fetch(p,{method:'POST',headers:{'x-token':T},body:JSON.stringify(b||{})})}catch{throw Error('Jendela terminal sudah tertutup. Jalankan lagi npm run pasang.')}const d=await r.json();if(!r.ok)throw Error(d.error);return d}
+const say=e=>{$('err').textContent=!e?'':e.code===4001?'Dibatalkan di dompet. Tidak ada yang dikirim.':(e.message||String(e))}
+const act=(b,f)=>$(b).onclick=async()=>{say();$(b).disabled=true;try{await f()}catch(e){say(e);$(b).disabled=false}}
+const mark=(i,c)=>{$('s'+i).className=c},link=(t,x)=>{const a=document.createElement('a');a.href=I.net.explorer+t+x;a.target='_blank';a.rel='noreferrer noopener';a.textContent=x;return a}
+async function network(){const n=I.net;try{await eth.request({method:'wallet_switchEthereumChain',params:[{chainId:n.hex}]})}catch(e){if(e.code===4001)throw e;await eth.request({method:'wallet_addEthereumChain',params:[{chainId:n.hex,chainName:n.name,rpcUrls:[n.rpc],nativeCurrency:{name:'Ether',symbol:'ETH',decimals:18},...(n.explorer&&{blockExplorerUrls:[n.explorer]})}]})}
+if(parseInt(await eth.request({method:'eth_chainId'}),16)!==n.id)throw Error('Dompet belum berada di '+n.name)}
+async function prepare(){plan=await api('/rencana',{owner:acc});$('cost').textContent=`Saldo ${(+plan.balance).toFixed(6)} ETH. Pemasangan sekitar ${(+plan.cost).toFixed(7)} ETH.`+(plan.enough?'':` Kamu perlu sekitar ${(+plan.need).toFixed(4)} ETH uji dari faucet dulu, lalu tekan Periksa lagi.`);$('b2').textContent=plan.enough?'Pasang kontrak':'Periksa lagi';$('b2').disabled=false}
+act('b1',async()=>{acc=(await eth.request({method:'eth_requestAccounts'}))[0];await network();$('acc').textContent=acc;mark(1,'done');if(!I.tx){mark(2,'on');await prepare()}else await poll()})
+act('b2',async()=>{if(!plan.enough)return prepare();await network();const tx=await eth.request({method:'eth_sendTransaction',params:[{from:acc,data:plan.data,gas:plan.gas}]});await api('/terkirim',{tx});I.tx=tx;$('ctr').textContent='Menunggu jaringan mengonfirmasi.';await poll()})
+act('b3',async()=>{await network();await eth.request({method:'eth_sendTransaction',params:[{from:acc,to:I.writer,value:I.fund}]});$('bal').textContent='Menunggu saldo masuk.'})
+async function poll(){for(;;){let s;try{s=await api('/status')}catch(e){say(e);if(/gagal di jaringan|bukan kontrak/.test(e.message)){I.tx=null;$('ctr').textContent='';$('b2').disabled=false;return}await new Promise(r=>setTimeout(r,4000));continue}
+if(s.contract){$('ctr').replaceChildren('Terpasang di ',link('/address/',s.contract));mark(2,'done');if(!s.funded&&$('s3').className!=='on'){mark(3,'on');$('b3').disabled=false}}
+if(s.finished){mark(3,'done');$('bal').textContent='Saldo '+(+s.balance).toFixed(6)+' ETH';$('b3').disabled=true;mark(4,'done');$('end').textContent='Tersimpan di server/.env. Nyalakan ulang server API, lalu lihat bagian Blockchain di halaman Pengelolaan.';return}
+await new Promise(r=>setTimeout(r,2500))}}
+(async()=>{try{I=await api('/info');$('net').textContent=I.net.name;$('origin').textContent=I.origin;$('wr').textContent=I.writer;if(!eth)throw Error('MetaMask tidak ditemukan. Salin alamat halaman ini dan buka di peramban yang memasang MetaMask.');mark(1,'on');$('b1').disabled=false}catch(e){say(e)}})()
+</script></body></html>

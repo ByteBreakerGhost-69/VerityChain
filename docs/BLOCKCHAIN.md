@@ -53,21 +53,24 @@ Di L2, konfirmasi blok berarti "sudah diterima L2", belum tentu sudah final di E
 
 Nilai jaringan berikut dari [dokumentasi Base](https://docs.base.org/get-started/connect-to-base): chain ID `84532`, RPC publik `https://sepolia.base.org` (gratis tetapi dibatasi lajunya), penjelajah `https://sepolia.basescan.org`.
 
-1. Siapkan tiga alamat di dompetmu: **pemasang**, **pemilik**, dan **penulis**. Gunakan dompet baru khusus proyek ini, jangan dompet yang menyimpan aset. Penulis cukup diisi saldo kecil untuk biaya.
-2. Ambil ETH uji dari faucet untuk pemasang dan penulis.
-3. Bangun dan pasang:
+### Lewat MetaMask (disarankan)
+
+1. Buat akun baru di MetaMask khusus proyek ini, jangan akun yang menyimpan aset.
+2. Ambil ETH uji dari salah satu [faucet di daftar resmi Base](https://docs.base.org/base-chain/tools/network-faucets.md). Kebutuhannya sekitar 0,001 ETH.
+3. Jalankan, lalu buka tautan yang muncul di peramban yang memasang MetaMask:
 
    ```powershell
-   cd contracts
-   npm install
-   npm run build
-   $env:RPC_URL="https://sepolia.base.org"; $env:CHAIN_ID="84532"; $env:APP_ORIGIN="http://localhost:5173"; $env:OWNER="0x..."; $env:WRITER="0x..."
-   node scripts/deploy.ts
+   npm --prefix contracts run pasang
    ```
 
-   Kunci pemasang diminta secara tersembunyi dan tidak disimpan. Di node lokal pemasangan memakai sekitar 760 ribu gas.
-4. Isi `server/.env` dengan hasilnya (contoh ada di `server/.env.example`), termasuk kunci **penulis**, lalu nyalakan ulang server.
-5. Buka halaman Pengelolaan. Bagian Blockchain menampilkan saldo, catatan terakhir, dan galat jika ada.
+4. Setujui dua transaksi: memasang kontrak dan mengisi saldo dompet penulis.
+5. Nyalakan ulang server API. Bagian Blockchain di halaman Pengelolaan menampilkan saldo dan catatan terakhir.
+
+Kunci MetaMask tidak pernah dibaca. Dompet **penulis** dibuat di laptop dan langsung ditulis ke `server/.env`. Jika terminal tertutup di tengah jalan, jalankan lagi; prosesnya dilanjutkan.
+
+### Lewat baris perintah
+
+Untuk pemilik multisig atau pemasangan terpisah, pakai `contracts/scripts/deploy.ts` dengan `RPC_URL`, `CHAIN_ID`, `APP_ORIGIN`, `OWNER`, dan `WRITER`. Kunci pemasang diminta secara tersembunyi.
 
 `APP_ORIGIN` ikut menentukan identitas log di kontrak. Kontrak yang dipasang untuk `localhost` tidak bisa dipakai untuk domain asli; pasang kontrak baru saat rilis.
 
