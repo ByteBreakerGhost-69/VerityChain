@@ -6,7 +6,6 @@
 
 | Berkas | Isi |
 |---|---|
-| [veritychain-tutorial.mp4](veritychain-tutorial.mp4) | Video kualitas penuh, 41 MB, untuk diunduh |
 | [veritychain-tutorial-ringan.mp4](veritychain-tutorial-ringan.mp4) | Video ringan, 17 MB, yang diputar lewat jsDelivr |
 | [veritychain-tutorial.srt](veritychain-tutorial.srt) | Subtitle terpisah |
 | [VIDEO_CHAPTERS.md](VIDEO_CHAPTERS.md) | Bab, waktunya, dan bagian yang dipercepat |

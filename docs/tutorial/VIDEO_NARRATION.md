@@ -1,6 +1,6 @@
 # Naskah narasi
 
-Teks yang diucapkan di [video](veritychain-tutorial.mp4), sesuai urutan. Versi dengan waktu ada di [veritychain-tutorial.srt](veritychain-tutorial.srt).
+Teks yang diucapkan di [video](veritychain-tutorial-ringan.mp4), sesuai urutan. Versi dengan waktu ada di [veritychain-tutorial.srt](veritychain-tutorial.srt).
 
 ## 1. Pembuka (00:00)
 

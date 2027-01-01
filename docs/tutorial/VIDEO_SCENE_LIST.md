@@ -1,6 +1,6 @@
 # Daftar adegan
 
-Di [video](veritychain-tutorial.mp4), perintah dan halamannya berjalan seperti tabel ini, dengan waktu di [VIDEO_CHAPTERS.md](VIDEO_CHAPTERS.md). Langkah rinci di bawah ditulis untuk kamu yang ingin mengikutinya dengan tangan.
+Di [video](veritychain-tutorial-ringan.mp4), perintah dan halamannya berjalan seperti tabel ini, dengan waktu di [VIDEO_CHAPTERS.md](VIDEO_CHAPTERS.md). Langkah rinci di bawah ditulis untuk kamu yang ingin mengikutinya dengan tangan.
 
 Tiga terminal Ubuntu dipakai: **T1** backend, **T2** frontend, **T3** perintah lain. Dua jendela Edge: **biasa** untuk Admin Lembaga, **InPrivate** untuk Pengelola lalu Nara. Semua perintah dijalankan dari `~/belajar/VerityChain` kecuali disebut lain.
 

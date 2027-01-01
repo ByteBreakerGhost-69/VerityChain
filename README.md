@@ -1,18 +1,29 @@
-<p align="center"><img src="docs/gambar/beranda.png" alt="Beranda VerityChain: Buktikan yang perlu saja" width="100%"></p>
+<img src="docs/gambar/hantu.png" alt="" width="64" align="left">
 
 # VerityChain
 
 **Kredensial digital yang bisa diperiksa siapa pun, tanpa membuka data yang tidak diminta.**
 
+<table>
+<tr>
+<td width="330" valign="top">
+<a href="https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@8ee9a94/docs/tutorial/veritychain-tutorial-ringan.mp4"><img src="docs/gambar/cuplikan.webp" alt="Cuplikan video tutorial. Klik untuk memutar" width="320"></a>
+</td>
+<td valign="top">
+
+**[Tonton video tutorial](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@8ee9a94/docs/tutorial/veritychain-tutorial-ringan.mp4)**
+
+Dari GitHub sampai semua pengujian selesai, langkah demi langkah. Berbahasa Indonesia dengan subtitle.
+
+[Daftar bab](docs/tutorial/VIDEO_CHAPTERS.md) · [Naskah](docs/tutorial/VIDEO_NARRATION.md)
+
+</td>
+</tr>
+</table>
+
 Lembaga menerbitkan sertifikat yang ditandatangani. Pemiliknya memilih bagian mana yang diperlihatkan. Pemeriksa langsung tahu apakah sertifikat itu asli dan masih berlaku.
 
-[Video](#video-tutorial) · [Cara menjalankan](#menjalankan-di-laptop) · [Fitur](#fitur) · [Pengujian](#pengujian) · [Status](#status-project) · [Dokumentasi](#dokumentasi)
-
-## Video tutorial
-
-<p align="center"><a href="https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@8ee9a94/docs/tutorial/veritychain-tutorial-ringan.mp4"><img src="docs/gambar/cuplikan.webp" alt="Cuplikan video tutorial VerityChain. Klik untuk membuka video" width="100%"></a></p>
-
-**[Tonton tutorial lengkap (16 menit)](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@8ee9a94/docs/tutorial/veritychain-tutorial-ringan.mp4)**: dari GitHub, memasang, menjalankan, mencoba fiturnya, sampai semua pengujian selesai. Berbahasa Indonesia dengan subtitle. Lihat juga [daftar bab](docs/tutorial/VIDEO_CHAPTERS.md) atau [unduh kualitas penuh](docs/tutorial/veritychain-tutorial.mp4) (41 MB).
+[Fitur](#fitur) · [Cara kerja](#cara-kerja) · [Menjalankan](#menjalankan-di-laptop) · [Pengujian](#pengujian) · [Status](#status-project) · [Dokumentasi](#dokumentasi)
 
 ## Fitur
 
@@ -25,11 +36,14 @@ Lembaga menerbitkan sertifikat yang ditandatangani. Pemiliknya memilih bagian ma
 
 Tampilannya punya dua gaya, **Biasa** dan **Pixel**, dengan tema terang dan gelap.
 
-| Menerbitkan | Memeriksa |
-|---|---|
-| ![Kredensial selesai diterbitkan](docs/gambar/terbit.png) | ![Hasil pemeriksaan: bukti cocok dan masih berlaku](docs/gambar/verifikasi.png) |
-
-<p align="center"><img src="docs/gambar/hp.png" alt="Dompet, berbagi bukti, dan riwayat blockchain di ukuran HP" width="85%"></p>
+<table>
+<tr>
+<td align="center"><a href="docs/gambar/beranda.png"><img src="docs/gambar/beranda.png" width="200" alt="Beranda"></a><br><sub>Beranda</sub></td>
+<td align="center"><a href="docs/gambar/terbit.png"><img src="docs/gambar/terbit.png" width="200" alt="Kredensial selesai diterbitkan"></a><br><sub>Menerbitkan</sub></td>
+<td align="center"><a href="docs/gambar/verifikasi.png"><img src="docs/gambar/verifikasi.png" width="200" alt="Hasil pemeriksaan: cocok dan masih berlaku"></a><br><sub>Memeriksa</sub></td>
+<td align="center"><a href="docs/gambar/hp.png"><img src="docs/gambar/hp.png" width="177" alt="Dompet, berbagi bukti, dan riwayat di ukuran HP"></a><br><sub>Di HP</sub></td>
+</tr>
+</table>
 
 ## Cara kerja
 

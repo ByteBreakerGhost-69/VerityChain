@@ -2,7 +2,7 @@
 
 Dijalankan 1 Januari 2027 dari clone baru di Ubuntu 26.04.1 (WSL 2), Node.js 24.24.0, npm 11.21.3. Kode: commit `4cd40c2` ditambah folder `e2e/` dan perbaikan perpindahan halaman di `web/src/router.tsx`.
 
-Semua uji di tabel, kecuali mode jendela terlihat, dijalankan lagi saat merekam [video](veritychain-tutorial.mp4) dari commit `a1895ca`, dengan hasil yang sama: 29, 12, 12, dan 23 lolos, tanpa kegagalan. Lama pengujian di tabel berasal dari persiapan.
+Semua uji di tabel, kecuali mode jendela terlihat, dijalankan lagi saat merekam [video](veritychain-tutorial-ringan.mp4) dari commit `a1895ca`, dengan hasil yang sama: 29, 12, 12, dan 23 lolos, tanpa kegagalan. Lama pengujian di tabel berasal dari persiapan.
 
 ## Ringkasan
 
