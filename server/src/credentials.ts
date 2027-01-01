@@ -88,8 +88,6 @@ export async function setStatus(db: Db, o: Org, actor: { id: string; alias: stri
   })
 }
 
-/** Waktu blok dibulatkan ke bawah per detik, jadi digeser sedetik agar tidak mendahului pencatatan log. */
-const order = (e: { at: Date; kind: string }) => +new Date(e.at) + (e.kind === 'anchored' ? 1000 : 0)
 /** Bentuk untuk tampilan. `full` hanya untuk pemegangnya; penerbit tidak melihat nilai sensitif lagi setelah terbit. */
 export async function present(q: Q, rows: Row[], full: boolean) {
   const cp = await latest(q), ids = rows.map((r) => r.id)
@@ -105,6 +103,8 @@ export async function present(q: Q, rows: Row[], full: boolean) {
     if (logged) events.push({ at: logged.at, kind: 'logged', reason: '', ref: `${r.leaf_idx}` })
     const block = chained.find((a) => a.size > r.leaf_idx)
     if (block) events.push({ at: block.block_time!, kind: 'anchored', reason: '', ref: txUrl(block.tx_hash) ?? block.tx_hash })
+    // Jam rantai bisa tertinggal dari jam server, padahal blok selalu menyusul log. Nilai sama: urutan push dipertahankan.
+    const order = (e: { at: Date; kind: string }) => Math.max(+new Date(e.at), e.kind === 'anchored' && logged ? +new Date(logged.at) : 0)
     return {
       id: r.id, title: r.title, issuer: r.issuer, subject: sub.name, ...(full ? {} : { email: sub.email }), templateId: r.template_id, issuedAt: r.issued_at, expiresAt: r.expires_at, status: r.status, anchored: !!logged,
       claims: r.fields.filter((f) => f.key in claims).map((f) => ({ key: f.key, label: f.label, sensitive: f.sensitive, value: full || !f.sensitive ? claims[f.key] : null })),

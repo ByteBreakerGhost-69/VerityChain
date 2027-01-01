@@ -45,7 +45,10 @@ test('menunggu konfirmasi, lalu bukti bisa diperiksa langsung di kontrak', async
   const p = v.chain.proof, call = (entry: string) => pub.readContract({ address, abi: ABI, functionName: 'verify', args: [entry as `0x${string}`, BigInt(p.index), BigInt(p.size), p.proof] })
   assert.equal(await call(p.entry), true); assert.equal(await call('0x' + '11'.repeat(32)), false); assert.match(v.chain.url, /^https:\/\/penjelajah\.uji\/tx\/0x/)
   const t = await pub.getTransaction({ hash: p.tx }); assert.equal(t.input.length, 2 + 8 + 128, 'hanya ukuran dan akar yang masuk ke rantai')
-  const ev = (await nara.get('/wallet')).data.credentials[0].events.at(-1); assert.equal(ev.kind, 'anchored')
+  const kinds = async () => (await nara.get('/wallet')).data.credentials[0].events.map((e: any) => e.kind)
+  assert.deepEqual(await kinds(), ['issued', 'logged', 'anchored'])
+  await w.db.q("update chain_anchors set block_time = block_time - interval '1 hour'"); assert.deepEqual(await kinds(), ['issued', 'logged', 'anchored'], 'jam rantai tertinggal dari jam server')
+  await w.db.q("update chain_anchors set block_time = block_time + interval '1 hour'")
 })
 test('kode bukti tidak membocorkan sidik yang bisa dipakai melacak pemegang', async () => {
   const id = (await nara.get('/wallet')).data.credentials[0].id, { data } = await nara.post('/wallet/presentations', { credentialId: id, audience: 'Siapa pun', purpose: 'Uji', keys: [], days: 1 })
