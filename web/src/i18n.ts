@@ -3,10 +3,12 @@ import type { ReactNode } from 'react'
 /** Teks sumber berbahasa Indonesia sekaligus menjadi kunci terjemahan. `npm run check:bahasa` memastikan tidak ada yang terlewat. */
 export type Lang = 'id' | 'en' | 'zh'
 export const LANGS: [Lang, string, string][] = [['id', 'ID', 'Bahasa Indonesia'], ['en', 'EN', 'English'], ['zh', '中', '简体中文']]
+/** Lokasi dibaca dari zona waktu perangkat: tanpa melacak IP, tanpa izin lokasi, dan tanpa pihak ketiga. */
+const TEMPAT: Record<string, Lang> = { 'Asia/Jakarta': 'id', 'Asia/Pontianak': 'id', 'Asia/Makassar': 'id', 'Asia/Ujung_Pandang': 'id', 'Asia/Jayapura': 'id', 'Asia/Shanghai': 'zh', 'Asia/Chongqing': 'zh', 'Asia/Chungking': 'zh', 'Asia/Harbin': 'zh', 'Asia/Urumqi': 'zh', 'Asia/Kashgar': 'zh', PRC: 'zh' }
+/** Indonesia memakai bahasa Indonesia, Tiongkok memakai Mandarin, selain itu Inggris. Pilihan orangnya sendiri selalu menang. */
 const pick = (): Lang => {
   try { const v = localStorage.getItem('vc.lang'); if (v === 'id' || v === 'en' || v === 'zh') return v } catch { /* penyimpanan diblokir */ }
-  for (const l of navigator.languages) { const x = l.toLowerCase(); if (/^(id|ms|jv|su)\b/.test(x)) return 'id'; if (x.startsWith('zh')) return 'zh'; if (x.startsWith('en')) return 'en' }
-  return 'en'
+  return TEMPAT[Intl.DateTimeFormat().resolvedOptions().timeZone] ?? 'en'
 }
 export const lang = pick()
 export const LOCALE = { id: 'id-ID', en: 'en-GB', zh: 'zh-CN' }[lang]

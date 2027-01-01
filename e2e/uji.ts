@@ -42,7 +42,7 @@ async function tautan(kepada: string, pola: RegExp) {
 
 const browser = await chromium.launch({ headless: !TAMPIL, slowMo: TAMPIL ? 250 : 0 }), galat = new Set<string>()
 const buka = async (o: BrowserContextOptions = {}) => {
-  const p = await (await browser.newContext({ viewport: { width: 1280, height: 800 }, locale: 'id-ID', ...o })).newPage(); p.setDefaultTimeout(20_000)
+  const p = await (await browser.newContext({ viewport: { width: 1280, height: 800 }, locale: 'id-ID', timezoneId: 'Asia/Jakarta', ...o })).newPage(); p.setDefaultTimeout(20_000)
   p.on('pageerror', (e) => galat.add(e.message)); p.on('console', (m) => { if (m.type() === 'error' && !/status of 4\d\d/.test(m.text()) && !(sengajaMati && /ERR_CONNECTION_REFUSED/.test(m.text()))) galat.add(m.text()) })
   return p
 }
@@ -108,6 +108,13 @@ try {
   const meluber: string[] = []
   for (const w of [320, 390, 768, 1366]) for (const r of ['/', '/masuk', '/penerbit', '/terbitkan', '/templat', '/organisasi', '/akun', '/audit']) { await admin.setViewportSize({ width: w, height: 800 }); await ke(admin, r); await admin.waitForTimeout(160); if (await admin.evaluate(() => document.documentElement.scrollWidth - innerWidth > 1)) meluber.push(w + r) }
   ok('tampilan pas di layar 320 sampai 1366 piksel ' + meluber, !meluber.length); ok('tidak ada galat JavaScript ' + [...galat], !galat.size)
+  const salah: string[] = []
+  for (const [zona, peramban, harus] of [['Asia/Jakarta', 'en-US', 'id'], ['Asia/Jayapura', 'zh-CN', 'id'], ['Asia/Shanghai', 'en-US', 'zh-CN'], ['Asia/Urumqi', 'id-ID', 'zh-CN'], ['Europe/London', 'id-ID', 'en'], ['America/New_York', 'zh-CN', 'en'], ['Asia/Tokyo', 'ja-JP', 'en']] as const) {
+    const p = await buka({ timezoneId: zona, locale: peramban }); await ke(p, '/'); await lihat(p, '.hero'); const dapat = await p.evaluate(() => document.documentElement.lang); if (dapat !== harus) salah.push(`${zona}: ${dapat}`)
+    if (zona === 'Asia/Tokyo') { await p.selectOption('.lang select', 'id'); await p.waitForFunction(() => document.documentElement.lang === 'id'); await p.reload(); if (await p.evaluate(() => document.documentElement.lang) !== 'id') salah.push('pilihan sendiri tidak diingat') }
+    await p.context().close()
+  }
+  ok('bahasa mengikuti lokasi, dan pilihan sendiri diutamakan ' + salah, !salah.length)
   const sesi = await admin.context().storageState(), DATA_UJI = new Set(['Nama lengkap', 'Bidang keahlian', 'Skor ujian', 'Pelabuhan Uji'])
   for (const [kode, nama, judul] of [['en', 'Inggris', 'Overview'], ['zh', 'Mandarin', '概览']] as const) {
     const kamus = (await import(`../web/src/bahasa/${kode}.ts`)).default as Record<string, string>, kalimat = Object.keys(kamus).filter((k) => k.length > 7 && !/[{|]/.test(k) && kamus[k] !== k && !DATA_UJI.has(k))
