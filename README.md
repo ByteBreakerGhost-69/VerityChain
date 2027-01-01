@@ -6,7 +6,13 @@
 
 Lembaga menerbitkan sertifikat yang ditandatangani. Pemiliknya memilih bagian mana yang diperlihatkan. Pemeriksa langsung tahu apakah sertifikat itu asli dan masih berlaku.
 
-[Cara menjalankan](#menjalankan-di-laptop) · [Fitur](#fitur) · [Pengujian](#pengujian) · [Status](#status-project) · [Dokumentasi](#dokumentasi)
+[Video](#video-tutorial) · [Cara menjalankan](#menjalankan-di-laptop) · [Fitur](#fitur) · [Pengujian](#pengujian) · [Status](#status-project) · [Dokumentasi](#dokumentasi)
+
+## Video tutorial
+
+<p align="center"><a href="docs/tutorial/veritychain-tutorial.mp4"><img src="docs/gambar/cuplikan.webp" alt="Cuplikan video tutorial VerityChain. Klik untuk membuka video" width="100%"></a></p>
+
+**[Tonton tutorial lengkap (16 menit)](docs/tutorial/veritychain-tutorial.mp4)**: dari GitHub, memasang, menjalankan, mencoba fiturnya, sampai semua pengujian selesai. Berbahasa Indonesia dengan subtitle. Lihat juga [daftar bab](docs/tutorial/VIDEO_CHAPTERS.md).
 
 ## Fitur
 

@@ -1,330 +1,214 @@
 # Naskah narasi
 
-Teks biasa dibacakan. Blok kode diketik **setelah** penjelasannya dibacakan. Baris [miring] adalah petunjuk, tidak dibaca. Nomor adegan sama dengan [VIDEO_SCENE_LIST.md](VIDEO_SCENE_LIST.md).
+Teks yang diucapkan di [video](veritychain-tutorial.mp4), sesuai urutan. Versi dengan waktu ada di [veritychain-tutorial.srt](veritychain-tutorial.srt).
 
-## 1. Pembuka
+## 1. Pembuka (00:00)
 
-Halo. Di video ini kita akan mengambil project VerityChain dari GitHub, menjalankannya di komputer sendiri, mencoba fiturnya, lalu mengujinya sampai selesai.
+Halo. Di video ini kita mengambil project VerityChain dari GitHub, menjalankannya di komputer sendiri, mencoba fiturnya, lalu mengujinya sampai selesai.
 
-VerityChain adalah platform kredensial digital. Lembaga bisa menerbitkan sertifikat, pemiliknya memilih bagian mana yang mau diperlihatkan, dan siapa pun bisa memeriksa keasliannya.
+VerityChain adalah platform kredensial digital. Lembaga menerbitkan sertifikat, pemiliknya memilih bagian mana yang diperlihatkan, dan siapa pun bisa memeriksa keasliannya.
 
-Kamu tidak perlu mahir. Setiap perintah akan saya jelaskan sebelum dijalankan. Kalau ada yang gagal, kita lihat bersama alasannya.
+Setiap perintah akan dijelaskan sebelum dijalankan. Kalau ada yang ditolak atau belum bisa dilakukan, kita lihat alasannya bersama.
 
-## 2. Repository di GitHub
+## 2. Mengenal repository di GitHub (00:33)
 
-Ini halaman project VerityChain di GitHub. Halaman seperti ini disebut repository, yaitu tempat menyimpan semua file project beserta riwayat perubahannya.
+Ini halaman VerityChain di GitHub. Halaman seperti ini disebut repository, yaitu tempat menyimpan semua file project beserta riwayat perubahannya.
 
-Di bagian bawah ada README. Isinya penjelasan singkat dan cara menjalankan project. Biasakan membaca README lebih dulu.
+Di bagian bawah ada README, yang berisi penjelasan singkat dan cara menjalankan project. Biasakan membacanya lebih dulu.
 
-## 3. Struktur file, branch, dan commit
+## 3. Struktur, branch, dan commit (00:54)
 
-Mari lihat folder utamanya. Folder web berisi tampilan yang dilihat pengguna. Folder server berisi backend, yaitu bagian yang menyimpan data dan menjalankan aturan. Folder contracts berisi smart contract. Folder e2e berisi pengujian otomatis lewat browser. Folder docs berisi dokumentasi, dan PRD Bundle berisi rancangan produknya.
+Sekarang lihat foldernya. Folder web berisi tampilan. Folder server berisi backend, yang menyimpan data dan menjalankan aturan. Folder contracts berisi smart contract.
 
-Tulisan main ini adalah nama branch. Branch itu jalur kerja. Project ini memakai satu jalur utama bernama main.
+Folder e2e berisi pengujian otomatis lewat browser, folder docs berisi dokumentasi, dan PRD Bundle berisi rancangan produknya.
 
-Sekarang kita buka Commits. Satu commit adalah satu catatan perubahan. Di sini terlihat apa yang diubah dan kapan. [Buka satu commit.] Warna hijau berarti baris ditambah, merah berarti dihapus.
+Tulisan main ini adalah nama branch, yaitu jalur kerja. Project ini memakai satu jalur utama.
 
-## 4. Alamat source code
+Ini daftar commit. Satu commit adalah satu catatan perubahan, jadi kita bisa tahu apa yang berubah dan kapan.
 
-Untuk menyalin project ke komputer, klik tombol Code, pilih HTTPS, lalu salin alamatnya. Ada juga pilihan Download ZIP, tetapi kita pakai Git supaya riwayatnya ikut dan mudah diperbarui.
+Kalau satu commit dibuka, warna hijau berarti baris yang ditambah, dan merah berarti baris yang dihapus.
 
-## 5. Ubuntu WSL
+## 4. Mengambil alamat source code (01:50)
 
-Sekarang buka Windows Terminal. Saya memakai Ubuntu di dalam Windows lewat WSL. Perintah pertama, wsl, untuk masuk ke Ubuntu.
+Untuk menyalin project ke komputer, klik tombol Code, pilih HTTPS, lalu salin alamatnya.
 
-```bash
-wsl
-```
+## 5. Masuk ke Ubuntu WSL (01:59)
 
-Supaya layar lebih rapi, saya pendekkan tulisan di depan kursor. Ini hanya tampilan dan hilang setelah terminal ditutup.
+Sekarang kita ke terminal. Ini PowerShell di Windows. Perintah wsl dipakai untuk masuk ke Ubuntu.
 
-```bash
-PS1='\w$ '
-```
+Supaya layar lebih rapi, tulisan di depan kursor dipendekkan. Ini hanya tampilan, dan hilang setelah terminal ditutup.
 
-Kita pastikan benar sudah di Ubuntu dengan membaca keterangan sistemnya.
+Kita pastikan sudah berada di Ubuntu dengan membaca keterangan sistemnya.
 
-```bash
-cat /etc/os-release
-```
+## 6. Clone dan pemeriksaan Git (02:29)
 
-## 6. Clone dan pemeriksaan Git
+Berikutnya, buat folder bernama belajar lalu masuk ke dalamnya. Mkdir artinya membuat folder, dan cd artinya berpindah folder.
 
-Kita buat folder bernama belajar, lalu masuk ke dalamnya. mkdir artinya membuat folder, cd artinya berpindah folder.
+Perintah git clone menyalin seluruh repository dari GitHub ke komputer.
 
-```bash
-mkdir -p ~/belajar && cd ~/belajar
-```
+Kita masuk ke folder project, lalu melihat lokasi dan isinya. Isinya sama dengan yang tadi terlihat di GitHub.
 
-Berikutnya git clone. Perintah ini menyalin seluruh repository dari GitHub.
+Git status memberi tahu apakah ada file yang berubah. Working tree clean artinya belum ada perubahan.
 
-```bash
-git clone https://github.com/ByteBreakerGhost-69/VerityChain.git
-```
+Lalu kita lihat branch dan lima commit terakhir. Tanda bintang menunjukkan branch yang sedang dipakai.
 
-Masuk ke folder project, lalu pwd untuk melihat kita sedang ada di mana, dan ls untuk melihat isinya.
+## 7. Memeriksa Node.js dan npm (03:30)
 
-```bash
-cd VerityChain
-pwd
-ls
-```
+Project ini berjalan dengan Node.js, dan npm dipakai untuk memasang pustaka. Kita periksa versinya. Yang dibutuhkan adalah Node.js versi 24 atau lebih baru.
 
-Isinya sama dengan yang tadi kita lihat di GitHub. Sekarang git status, untuk mengetahui apakah ada file yang berubah.
+Daftar perintah dan pustaka ditulis di file package.json. Ini milik backend. Bagian scripts berisi perintah, dan dependencies berisi pustaka yang dibutuhkan.
 
-```bash
-git status
-```
+## 8. Memasang dependency (04:06)
 
-Working tree clean artinya belum ada perubahan. Lalu kita lihat branch dan lima commit terakhir.
+Sekarang pasang pustakanya. Npm ci memasang versi yang persis sama dengan catatan project. Prefix server artinya perintah ini untuk folder server.
 
-```bash
-git branch -a
-git log --oneline -5
-```
-
-Tanda bintang menunjukkan branch yang sedang dipakai.
-
-## 7. Node.js dan npm
-
-Project ini berjalan dengan Node.js, dan npm dipakai untuk memasang pustaka. Kita periksa versinya. Project ini membutuhkan Node.js 24 atau lebih baru.
-
-```bash
-node --version
-npm --version
-```
-
-Daftar pustaka dan perintah setiap bagian ditulis di file package.json. Kita lihat milik backend.
-
-```bash
-cat server/package.json
-```
-
-Bagian scripts adalah perintah yang bisa dijalankan. Bagian dependencies adalah pustaka yang dibutuhkan.
-
-## 8. Memasang dependency
-
-Dependency adalah kode buatan orang lain yang dipakai project ini. Kita memakai npm ci, yang memasang versi persis seperti yang tercatat. Tulisan prefix server artinya perintah dijalankan untuk folder server.
-
-```bash
-npm --prefix server ci
-```
-
-Lanjut tampilan web.
-
-```bash
-npm --prefix web ci
-```
+Lanjut ke tampilan web.
 
 Lalu smart contract.
 
-```bash
-npm --prefix contracts ci
-```
+Di sini npm melaporkan kerentanan. Jangan diabaikan, tetapi pahami asalnya. Ini berasal dari pustaka zod versi lama yang dibawa Hardhat, alat untuk membangun dan menguji kontrak. Alat ini tidak ikut ke server.
 
-Di sini npm melaporkan tiga kerentanan tingkat tinggi. Jangan diabaikan, tetapi pahami dulu asalnya. Peringatan ini berasal dari zod versi lama yang dibawa Hardhat, alat untuk membangun dan menguji kontrak. Alat ini tidak ikut ke server. Perbaikan yang ditawarkan npm akan menurunkan Hardhat ke versi dua dan merusak project, jadi kita tidak menjalankan audit fix force. Backend dan web sendiri tidak memiliki kerentanan yang diketahui saat diperiksa.
+Perbaikan paksa dari npm akan menurunkan versi Hardhat dan merusak project, jadi tidak kita jalankan.
 
-[Kalau angka di layar berbeda, bacakan angka yang tampil.]
+Terakhir, pustaka untuk pengujian browser.
 
-Terakhir, alat pengujian browser.
+## 9. Menjalankan backend (05:19)
 
-```bash
-npm --prefix e2e ci
-```
+Sekarang kita jalankan backend di tab terminal kedua. Databasenya dibuat otomatis, jadi tidak perlu memasang apa pun.
 
-## 9. Menjalankan backend
+Server siap di port 8787. Port itu seperti nomor pintu. Terminal ini harus tetap terbuka.
 
-Sekarang backend. Saya buka tab terminal baru, masuk ke folder yang sama, lalu menjalankan server dalam mode pengembangan. Databasenya dibuat otomatis, jadi tidak perlu memasang apa-apa.
+Dari terminal lain, kita tanya apakah server benar-benar siap. Jawabannya, ok, true.
 
-```bash
-cd ~/belajar/VerityChain
-npm --prefix server run dev
-```
+## 10. Menjalankan frontend (06:01)
 
-Muncul tulisan server siap di port 8787. Port itu seperti nomor pintu. Terminal ini harus tetap terbuka.
+Berikutnya frontend, di tab ketiga.
 
-Dari terminal lain, kita tanya apakah server benar-benar siap.
+Alamatnya localhost, port 5173. Localhost artinya hanya ada di komputer ini, belum di internet.
 
-```bash
-curl http://localhost:8787/readyz
-```
+## 11. Membuka VerityChain (06:14)
 
-Jawabannya ok true. Backend berjalan.
+Kita buka alamat itu di browser. Inilah VerityChain, dan hantu kecil ini maskotnya.
 
-## 10. Menjalankan frontend
+Halaman depannya menjelaskan cara kerja, privasi, dan apa yang bisa serta tidak bisa dibuktikan. Nama di halaman ini hanya ilustrasi.
 
-Buka satu tab lagi untuk tampilannya.
+Ada dua gaya tampilan, Biasa dan Pixel. Isinya sama, hanya gayanya yang berbeda.
 
-```bash
-cd ~/belajar/VerityChain
-npm --prefix web run dev
-```
+Tersedia juga tema gelap.
 
-Alamatnya localhost port 5173. Localhost artinya hanya ada di komputer ini, belum di internet.
+## 12. Membuat akun (06:54)
 
-## 11. Membuka VerityChain
+Kita akan memainkan tiga peran: admin lembaga, pengelola situs, dan Nara sebagai penerima sertifikat. Semua datanya contoh. Pertama, daftar sebagai admin.
 
-Kita buka alamat itu di browser. Inilah VerityChain. Hantu kecil ini maskotnya.
+Aplikasi meminta kita memeriksa kotak masuk. Di mode pengembangan, surel tidak dikirim ke internet, tetapi disimpan sebagai file di folder server, data, surel.
 
-Ada dua gaya tampilan, Biasa dan Pixel. [Klik Pixel.] Isinya sama, hanya gayanya yang berbeda. Ada juga tema terang dan gelap, dan tombol untuk mengurangi animasi.
+Surel itu berisi tautan rahasia sekali pakai, jadi langkah membukanya tidak diperlihatkan. Kalau kamu mengikuti, buka file terbaru di folder itu, klik tautannya, lalu masukkan kata sandi.
 
-Nara dan Akademi Teluk Senja di halaman ini hanya ilustrasi. Setelah ini kita memakai data yang kita buat sendiri.
+Akun sudah aktif dan dompetnya masih kosong. Dua akun lain dibuat dengan cara yang sama.
 
-## 12. Membuat akun
+## 13. Mengajukan dan menyetujui organisasi (07:48)
 
-Kita akan memainkan tiga peran: admin lembaga, pengelola situs, dan Nara sebagai penerima sertifikat. Semua data ini contoh.
+Tidak semua orang boleh langsung menerbitkan sertifikat. Lembaga harus diajukan dan ditinjau dulu.
 
-Kita daftar sebagai admin lembaga. [Isi form, klik Buat akun.] Kita diminta memeriksa kotak masuk. Di mode pengembangan, surel tidak dikirim ke internet, tetapi disimpan sebagai file di komputer.
+Statusnya sedang ditinjau. Peninjauan dilakukan pengelola situs, dan hak itu diberikan lewat terminal oleh pemilik server.
 
-File itu berisi tautan rahasia sekali pakai. Karena itu rekaman saya jeda saat membukanya. Kalau kamu mengikuti, buka file terbaru di folder server, data, surel, lalu klik tautannya.
+Perintahnya ditolak. Ini pengaman, bukan kerusakan. Database sedang dipakai server, dan dua program tidak boleh menulis bersamaan.
 
-[JEDA REKAMAN. Ikuti langkah adegan 12, lalu lanjutkan.]
+Jadi kita hentikan server dengan Control C, ulangi perintahnya, lalu nyalakan lagi servernya.
 
-Ketiga akun sudah aktif. Dompet admin masih kosong, dan itu wajar.
+Sekarang sebagai pengelola, kita setujui lembaga tadi dan menuliskan alasannya.
 
-## 13. Organisasi
+Statusnya menjadi terverifikasi, dan kunci tanda tangannya dibuat otomatis. Pengelola tidak bisa melihat isi sertifikat siapa pun.
 
-Tidak semua orang boleh langsung menerbitkan sertifikat. Lembaga harus diajukan dan ditinjau dulu. [Ajukan organisasi.] Statusnya Sedang ditinjau.
+Di bagian blockchain tertulis belum dihubungkan. Itu benar, karena di mode ini aplikasi belum tersambung ke blockchain. Bagian itu kita uji nanti.
 
-Peninjauan dilakukan pengelola situs. Hak itu diberikan lewat terminal oleh pemilik server. Mari kita coba.
+## 14. Membuat templat dan menerbitkan (09:27)
 
-```bash
-npm --prefix server run admin -- platform:grant pengelola@contoh.id
-```
+Kembali sebagai admin lembaga. Kita buat templat, yaitu bentuk sertifikatnya.
 
-Perintahnya ditolak. Ini bukan kerusakan. Database sedang dipakai server, dan dua program tidak boleh menulis bersamaan. Jadi kita hentikan server dengan Control C, lalu ulangi.
+Ada nama lengkap, bidang keahlian, dan skor ujian. Skor ditandai sensitif supaya tertutup sejak awal.
 
-```bash
-npm --prefix server run admin -- platform:grant pengelola@contoh.id
-```
+Sekarang terbitkan. Kalau isiannya kosong, aplikasi menolak dan menunjukkan kolom yang salah.
 
-Berhasil. Nyalakan lagi servernya.
-
-```bash
-npm --prefix server run dev
-```
-
-Sekarang sebagai pengelola, saya buka ruang Pengelolaan platform dan menyetujui lembaga tadi beserta alasannya. Statusnya menjadi Terverifikasi, dan kunci tanda tangannya dibuat otomatis. Pengelola tidak bisa melihat isi sertifikat siapa pun.
-
-Di bagian Blockchain tertulis belum dihubungkan. Benar, di mode ini aplikasi belum tersambung ke blockchain. Bagian itu kita uji nanti.
-
-## 14. Templat dan penerbitan
-
-Kembali sebagai admin lembaga. Kita buat templat, yaitu bentuk sertifikatnya. Ada nama lengkap, bidang keahlian, dan skor ujian. Skor saya tandai sensitif, supaya tertutup sejak awal.
-
-Sekarang terbitkan. Kalau isian dikosongkan, aplikasi menolak dan menunjukkan kolom yang salah. Kita isi datanya, tinjau sekali lagi, lalu tanda tangani.
+Kita isi datanya, tinjau sekali lagi, lalu tanda tangani.
 
 Sertifikat terbit dengan kode berawalan VC. Kode ini hanya menunjukkan status, bukan isinya.
 
-## 15. Dompet dan berbagi sebagian
+## 15. Dompet dan berbagi sebagian (10:28)
 
 Sekarang kita masuk sebagai Nara. Sertifikatnya sudah ada di dompet.
 
-Di Riwayat terlihat sertifikat ditandatangani, lalu sidiknya dicatat di log. Sidik adalah kode pendek dari isi sertifikat. Kalau satu huruf berubah, sidiknya ikut berubah.
+Nara ingin menunjukkan keahliannya kepada Pelabuhan Uji, tanpa membuka nama dan skornya. Kita pilih bagikan bukti, dan biarkan keduanya tertutup.
 
-Nara ingin menunjukkan keahliannya ke Pelabuhan Uji tanpa membuka nama dan skor. Kita pilih Bagikan bukti dan biarkan keduanya tertutup. Hasilnya kode berawalan PR dan kode QR.
+Hasilnya kode berawalan PR dan kode QR yang bisa dipindai.
 
-## 16. Memeriksa kredensial
+## 16. Memeriksa kredensial (10:59)
 
-Sekarang kita menjadi pemeriksa. Hasilnya: bukti cocok dan masih berlaku. Bidang keahlian terlihat, tetapi nama dan skor tidak.
+Sekarang kita menjadi pemeriksa. Hasilnya, bukti cocok dan masih berlaku.
 
-Perhatikan juga yang tidak dijamin. Aplikasi memeriksa tanda tangan dan status, bukan siapa orang yang membawanya.
+Bidang keahlian terlihat, tetapi nama dan skor tidak. Aplikasi memeriksa tanda tangan dan status, bukan siapa orang yang membawanya.
 
-Kalau kodenya asal, hasilnya kode tidak ditemukan. Terakhir, Nara bisa menarik akses kapan saja, dan kode tadi langsung tidak berlaku.
+Kalau kodenya asal, hasilnya kode tidak ditemukan.
 
-## 17. Mencabut dan jejak audit
+Nara juga bisa menarik akses kapan saja. Kode yang tadi terlihat sekarang tidak berlaku lagi.
 
-Misalkan ada data yang keliru. Admin mencabut sertifikat dan menuliskan alasannya. Saat kode VC diperiksa lagi, hasilnya langsung berubah menjadi dicabut oleh penerbit.
+## 17. Mencabut dan jejak audit (11:34)
 
-Semua tindakan tercatat di Jejak audit. Pelakunya ditulis dengan kode, dan isi sertifikat tidak masuk ke sini.
+Misalkan ada data yang keliru. Admin mencabut sertifikat dan menuliskan alasannya.
 
-Isi khusus untuk ijazah dan transkrip nilai belum dibuat. Saat ini templatnya bisa disusun bebas seperti tadi.
+Saat kode sertifikat diperiksa lagi, hasilnya langsung berubah menjadi dicabut oleh penerbit.
 
-Demonstrasi selesai. Kita hentikan kedua server dengan Control C.
+Semua tindakan tercatat di jejak audit. Pelakunya ditulis dengan kode, dan isi sertifikat tidak masuk ke sini.
 
-## 18. Uji backend
+Templat khusus ijazah dan transkrip nilai belum dibuat. Saat ini bentuk sertifikat disusun bebas seperti tadi. Demonstrasi selesai, jadi kedua server kita hentikan.
 
-Mencoba dengan tangan saja tidak cukup. Sekarang komputer yang memeriksa. Pertama, pemeriksaan tipe, yaitu mencari kesalahan penulisan kode tanpa menjalankannya.
+## 18. Uji backend (12:22)
 
-```bash
-npm --prefix server run check
-```
+Mencoba dengan tangan saja tidak cukup. Sekarang komputer yang memeriksa. Pertama, cari kesalahan penulisan kode backend tanpa menjalankannya.
 
-Tidak ada pesan kesalahan berarti lolos. Berikutnya uji backend. Uji ini memakai database sementara, jadi data kita aman.
+Berikutnya uji backend. Uji ini memakai database sementara, jadi data kita aman. Centang berarti lolos.
 
-```bash
-npm --prefix server test
-```
+Uji terakhir memang lama, karena server sengaja dimatikan paksa untuk memastikan database tetap bisa dibuka.
 
-Centang berarti lolos. Uji terakhir memang lama, karena server sengaja dimatikan paksa untuk memastikan database tetap bisa dibuka.
+Dua puluh sembilan uji lolos, dan tidak ada yang gagal.
 
-Kita lihat ringkasannya. Pass adalah yang lolos, fail yang gagal. [Bacakan angka di layar. Saat disiapkan: 29 lolos, 0 gagal.]
+## 19. Uji frontend (13:11)
 
-## 19. Uji frontend
+Untuk frontend, perintah build memeriksa kode lalu membuat versi siap pakai. Bagian ini belum punya uji komponen terpisah, jadi perilakunya diuji lewat browser sebentar lagi.
 
-Untuk tampilan, langkah pertama adalah memeriksa tipe dan membangun versi siap pakai. Perintah build melakukan keduanya.
+## 20. Uji smart contract (13:33)
 
-```bash
-npm --prefix web run build
-```
+Sekarang smart contract, yaitu program kecil di blockchain. Kontrak ini hanya menyimpan ringkasan log yang disebut Merkle root. Tidak ada nama atau nilai yang masuk.
 
-Tulisan built berarti berhasil. Bagian web belum punya uji komponen terpisah. Perilakunya kita uji lewat browser sungguhan sebentar lagi.
+Kontraknya dibangun dulu. Saat pertama kali, kompilernya ikut diunduh.
 
-## 20. Uji smart contract
+Lalu diuji. Tulisan runs 256 artinya uji itu diulang 256 kali dengan angka acak.
 
-Smart contract adalah program kecil di blockchain. Kontrak VerityChain hanya menyimpan ringkasan log, yang disebut Merkle root. Tidak ada nama atau nilai yang masuk.
+Dua belas uji lolos. Di antaranya, hanya penulis resmi yang boleh mencatat, dan catatan lama tidak bisa ditimpa.
 
-Kita bangun dulu kontraknya. Saat pertama kali, kompilernya diunduh.
+## 21. Uji blockchain lokal Hardhat (14:18)
 
-```bash
-npm --prefix contracts run build
-```
+Sekarang server dan kontrak diuji bersama. Blockchain yang dipakai adalah Hardhat, jaringan lokal yang hanya hidup di komputer ini. Tidak ada uang sungguhan dan tidak ada transaksi publik.
 
-Lalu kita uji.
+Uji ini juga meniru keadaan buruk, misalnya jaringan mati, transaksi macet, dan data di database diubah diam-diam.
 
-```bash
-npm --prefix contracts test
-```
+Dua belas uji lolos. Tetapi ingat, ini blockchain lokal. Pemasangan di jaringan publik Base Sepolia belum dilakukan, karena ETH uji belum tersedia.
 
-Tulisan runs 256 artinya uji itu diulang 256 kali dengan angka acak. Yang diperiksa antara lain: hanya penulis resmi yang boleh mencatat, catatan lama tidak bisa ditimpa, dan kontrak menolak kiriman dana. [Bacakan hasilnya. Saat disiapkan: 12 lolos.]
+## 22. Automation testing di browser (14:59)
 
-## 21. Uji blockchain lokal
+Terakhir, automation testing. Komputer membuka browser sendiri dan mengulang hampir semua yang tadi kita lakukan. Pertama, pastikan browser pengujinya terpasang.
 
-Sekarang server dan kontrak diuji bersama. Ini penting: blockchain yang dipakai adalah Hardhat, jaringan tiruan yang hidup di komputer ini saja. Tidak ada uang sungguhan, dan tidak ada transaksi ke jaringan publik.
+Lalu jalankan ujinya. Uji ini memasang kontrak di Hardhat lokal, menyalakan server sementara, dan memainkan semua peran.
 
-```bash
-npm --prefix server run test:chain
-```
+Bagian blockchain paling lama, karena pencatatan dilakukan berkala. Ujinya tidak macet.
 
-Uji ini juga meniru keadaan buruk: jaringan mati, transaksi macet, dan data di database diubah diam-diam. Semuanya harus ditangani dengan benar. [Bacakan hasilnya. Saat disiapkan: 12 lolos.]
+Dua puluh tiga pemeriksaan lolos, dan tidak ada yang gagal.
 
-Lalu apakah kontraknya sudah ada di jaringan publik? Belum. Pemasangan di Base Sepolia masih tertahan karena ETH uji belum tersedia. Jadi yang kita buktikan di video ini adalah blockchain lokal, bukan deployment publik.
+Uji tadi juga menyimpan gambar layar. Ini riwayat sertifikat yang sudah tercatat di blockchain lokal.
 
-## 22. Automation testing
+## 23. Laporan akhir dan penutup (16:03)
 
-Ini bagian yang paling menarik. Komputer akan membuka browser dan mengulang hampir semua yang tadi kita lakukan dengan tangan. Pertama, unduh browser khusus pengujian.
-
-```bash
-npm --prefix e2e run browser
-```
-
-Lalu jalankan ujinya dengan jendela terlihat. Jangan sentuh jendelanya. Uji ini memasang kontrak di Hardhat lokal, menyalakan server sementara, lalu memainkan semua peran.
-
-```bash
-npm --prefix e2e run test:tampil
-```
-
-Lihat, akun dibuat, lembaga disetujui, sertifikat terbit, lalu dibagikan. Setelah itu uji menunggu catatan blockchain. Bagian ini bisa memakan waktu lebih dari satu menit karena pencatatan dan tampilan diperbarui berkala. Uji belum macet.
-
-Di sini riwayatnya memuat sidik tercatat di blockchain. Keterangan di aplikasi menyebut kontrak publik, tetapi di uji ini kontraknya ada di rantai lokal.
-
-Terakhir, sertifikat dicabut, tampilan diperiksa di beberapa ukuran layar, dan server sengaja dimatikan. Hasilnya harus belum bisa dipastikan, bukan palsu. [Bacakan hasilnya. Saat disiapkan: 23 lolos, 0 gagal.]
-
-## 23. Laporan akhir dan penutup
-
-Semua hasil dirangkum di Test Report. Di sini ada yang lolos, kesalahan yang ditemukan, dan yang belum diuji.
-
-Uji otomatis ini sudah terbukti berguna. Saat disiapkan, ia menemukan halaman yang tidak sesuai alamatnya kalau pengguna berpindah terlalu cepat. Kesalahan itu sudah diperbaiki, dan sekarang selalu ikut diuji.
+Semua hasil dirangkum di laporan pengujian di GitHub. Di sini ada yang lolos, kesalahan yang pernah ditemukan, dan yang belum diuji.
 
 Yang belum: pemasangan di jaringan publik, percobaan dengan MetaMask asli, dan audit keamanan oleh pihak lain. Jadi project ini belum siap dipakai umum.
 

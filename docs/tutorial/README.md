@@ -1,52 +1,29 @@
-# Bahan video tutorial VerityChain
+# Tutorial VerityChain
 
-Satu video utuh: dari repository GitHub, menjalankan project di Ubuntu WSL, memakai aplikasinya, sampai semua pengujian selesai.
+[![Cuplikan video tutorial](../gambar/cuplikan.webp)](veritychain-tutorial.mp4)
 
-**Status: bahan siap, video belum direkam.** Perekaman dilakukan manual dengan perekam layar Windows.
+**[Buka video tutorial](veritychain-tutorial.mp4)** (16:35, 1080p, bahasa Indonesia dengan subtitle). Isinya dari repository GitHub, menjalankan project di Ubuntu WSL, memakai aplikasinya, sampai semua pengujian selesai.
 
 | Berkas | Isi |
 |---|---|
-| [VIDEO_SCENE_LIST.md](VIDEO_SCENE_LIST.md) | Urutan adegan, perintah, screenshot, dan hal yang harus disembunyikan |
-| [VIDEO_NARRATION.md](VIDEO_NARRATION.md) | Naskah yang dibacakan, per adegan |
-| [VIDEO_CHAPTERS.md](VIDEO_CHAPTERS.md) | Judul bab dan timestamp |
-| [TEST_REPORT.md](TEST_REPORT.md) | Hasil pengujian yang sebenarnya |
+| [veritychain-tutorial.mp4](veritychain-tutorial.mp4) | Video |
+| [veritychain-tutorial.srt](veritychain-tutorial.srt) | Subtitle terpisah |
+| [VIDEO_CHAPTERS.md](VIDEO_CHAPTERS.md) | Bab, waktunya, dan bagian yang dipercepat |
+| [VIDEO_NARRATION.md](VIDEO_NARRATION.md) | Naskah yang diucapkan |
+| [VIDEO_SCENE_LIST.md](VIDEO_SCENE_LIST.md) | Urutan adegan dan langkah untuk mengikutinya sendiri |
+| [TEST_REPORT.md](TEST_REPORT.md) | Hasil pengujian |
 
-## Sebelum merekam
+## Cara video ini dibuat
 
-1. Pastikan commit terbaru sudah ada di GitHub. Folder `e2e/` harus terlihat di halaman repository, karena video dimulai dari clone.
-2. Matikan server lama. Perintah ini harus tidak menampilkan apa pun. Kalau ada hasil, tutup terminal yang menjalankannya dengan Ctrl+C.
+- Perintah dijalankan sungguhan di Ubuntu WSL, dari clone baru. Terminalnya ditampilkan lewat xterm.js yang tersambung ke bash, bukan rekaman jendela Windows Terminal.
+- GitHub dan aplikasinya dibuka di Chromium sungguhan dan dikendalikan skrip. Kursornya digambar supaya klik mudah diikuti.
+- Dua langkah tidak diperlihatkan: membuka tautan konfirmasi, karena berisi token, serta pembuatan dua akun contoh lainnya.
+- Nama perangkat diganti menjadi `laptop`.
+- Suaranya suara komputer: [Piper](https://github.com/OHF-Voice/piper1-gpl), model `id_ID-news_tts-medium`, dilatih dari [dataset INDspeech NEWS TTS](https://github.com/s-sakti/data_indsp_news_tts) berlisensi [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Video ini untuk dokumentasi nonkomersial. Ganti suaranya sebelum dipakai untuk iklan atau keperluan komersial.
 
-   ```bash
-   ss -ltn | grep -E ':(5173|8787|8899|18545|18546|18555)'
-   ```
+## Mengikuti sendiri
 
-3. Pastikan `~/belajar/VerityChain` belum ada, supaya proses clone bisa diperlihatkan.
-4. Unduh browser uji lebih dulu jika internet lambat. Langkahnya tetap ditunjukkan di video, hanya jadi lebih cepat.
-5. Matikan notifikasi Windows (Jangan Ganggu), sembunyikan bookmark, dan perbesar huruf terminal sampai terbaca di HP (Ctrl dan tombol tambah).
-6. Di GitHub, pakai jendela InPrivate tanpa login supaya akun dan notifikasimu tidak tampil. Repository ini publik.
-
-## Merekam
-
-Pakai **Snipping Tool** (Win+Shift+R), pilih seluruh layar, dan nyalakan mikrofon. Hasilnya MP4 dan rekamannya bisa dijeda. Xbox Game Bar kurang cocok karena merekam satu aplikasi, sedangkan tutorial ini berpindah antara browser dan terminal.
-
-- Rekam per bab, lalu gabungkan di Clipchamp. Salah ucap cukup mengulang satu bab.
-- Ketik perintah langsung, jangan hanya menempel.
-- Kalau muncul error, biarkan terlihat dan jelaskan. Jangan dipotong.
-- Saat menunggu instalasi yang lama, bagian tunggunya boleh dipercepat asalkan awal dan hasil akhirnya terlihat dan ada tulisan "dipercepat".
-- Setelah selesai, catat waktu sebenarnya di `VIDEO_CHAPTERS.md`, lalu buat subtitle otomatis di Clipchamp dan periksa ejaannya dengan naskah.
-
-## Jangan sampai terekam
-
-| Yang dilarang | Kapan bisa muncul |
-|---|---|
-| Token konfirmasi | Saat membuka berkas di `server/data/surel/` dan di kolom alamat. **Jeda rekaman**, lihat adegan 12 |
-| Isi `.env` | Jangan membuka `server/.env` atau `server/data/` di layar. Clone baru tidak punya `.env` |
-| Private key | Jangan menjalankan `npm run node` di `contracts/`: Hardhat mencetak kunci akun uji. Semua uji di video tidak mencetak kunci |
-| Seed phrase dan MetaMask | Jangan membuka MetaMask. Video ini tidak membutuhkannya |
-| Password | Kolom password sudah tertutup titik. Pakai password contoh, bukan password aslimu |
-| Nama berkas pribadi | Jangan menjalankan `ls` di folder home |
-
-Periksa ulang video dari awal sampai akhir sebelum diunggah.
+Jangan perlihatkan isi `server/data/surel/`, `.env`, atau keluaran `npm run node` di `contracts/` saat berbagi layar: isinya token dan kunci.
 
 ## Kalau ada kendala
 
@@ -55,5 +32,5 @@ Periksa ulang video dari awal sampai akhir sebelum diunggah.
 | `Port 5173 is already in use` | Server lama masih hidup. Hentikan dengan Ctrl+C di terminalnya |
 | Browser menampilkan versi lama | Ada server kedua di Windows atau salinan lain. Hanya satu yang boleh menyala |
 | `Belum dibangun. Jalankan dulu: ...` | Jalankan perintah build yang disebut di pesan itu |
-| Browser uji tidak mau terbuka di Ubuntu | Jalankan `npx playwright install-deps chromium` dari folder `e2e`, di luar rekaman karena meminta password Ubuntu |
+| Browser uji tidak mau terbuka di Ubuntu | Jalankan `npx playwright install-deps chromium` dari folder `e2e` (meminta password Ubuntu) |
 | `database sedang dipakai` saat memberi akses pengelola | Server backend masih menyala. Hentikan dulu. Ini pengaman, bukan kerusakan |
