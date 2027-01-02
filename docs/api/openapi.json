@@ -1622,6 +1622,14 @@
          "note": {
           "type": "string"
          },
+         "kind": {
+          "type": "string",
+          "enum": [
+           "",
+           "ijazah",
+           "transkrip"
+          ]
+         },
          "months": {
           "type": [
            "integer",
@@ -1781,7 +1789,18 @@
          "values": {
           "type": "object",
           "additionalProperties": {
-           "type": "string"
+           "oneOf": [
+            {
+             "type": "string"
+            },
+            {
+             "type": "array",
+             "items": {
+              "type": "object"
+             },
+             "maxItems": 120
+            }
+           ]
           }
          }
         },
@@ -3016,6 +3035,15 @@
      },
      "sample": {
       "type": "string"
+     },
+     "type": {
+      "type": "string",
+      "enum": [
+       "text",
+       "date",
+       "courses",
+       "subjects"
+      ]
      }
     },
     "required": [

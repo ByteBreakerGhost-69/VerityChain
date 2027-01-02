@@ -60,11 +60,11 @@ export const publicRoutes = (db: Db) => new Hono<Env>()
   .get('/vct/:id/:version', async (c) => {
     const version = Number(c.req.param('version'))
     if (!/^[1-9]\d{0,8}$/.test(c.req.param('version'))) throw notFound('Jenis kredensial')
-    const [t] = await db.q<{ id: string; name: string; fields: Field[]; issuer: string }>("select t.id, t.name, t.fields, o.name as issuer from templates t join orgs o on o.id = t.org_id where t.id = $1 and t.version = $2 and o.state = 'terverifikasi'", [uuid(c.req.param('id')), version])
+    const [t] = await db.q<{ id: string; name: string; fields: Field[]; kind: string; issuer: string }>("select t.id, t.name, t.fields, t.kind, o.name as issuer from templates t join orgs o on o.id = t.org_id where t.id = $1 and t.version = $2 and o.state = 'terverifikasi'", [uuid(c.req.param('id')), version])
     if (!t) throw notFound('Jenis kredensial')
     // Penerbit menulis nama dan label dalam bahasanya sendiri, yang tidak kami ketahui: 'und' (RFC 5646)
     return c.json({
-      vct: vctUrl(t.id, version), name: t.name, description: `${t.name}, ${t.issuer}`, display: [{ locale: 'und', name: t.name }],
+      vct: vctUrl(t.id, version), name: t.name, description: `${t.name}, ${t.issuer}${t.kind ? '. Salinan digital pendamping; dokumen resminya tetap yang diterbitkan dan ditandatangani menurut peraturan.' : ''}`, display: [{ locale: 'und', name: t.name }],
       claims: t.fields.map((f) => ({ path: [f.key], display: [{ locale: 'und', label: f.label }], mandatory: f.required, sd: 'always' })),
     }, 200, { 'cache-control': 'public, max-age=3600' })
   })

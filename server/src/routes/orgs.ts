@@ -8,6 +8,7 @@ import { newToken, seal, sha256 } from '../crypto.ts'
 import { type CredentialRow, FieldSchema, issue, present, SELECT, setStatus } from '../credentials.ts'
 import type { Db, Q } from '../db.ts'
 import { alias, body, confirmed, type Ctx, type Env, Fail, limit, notFound, type Org, org, user, uuid } from '../http.ts'
+import { isList } from '../klaim.ts'
 import { newKey } from '../log.ts'
 import { needMail, queueMail } from '../mail.ts'
 import { type Lang, langOf, SURAT } from '../surat.ts'
@@ -16,9 +17,11 @@ import { email } from './auth.ts'
 const ANY = ['admin', 'petugas', 'auditor'] as const, STAFF = ['admin', 'petugas'] as const, ADMIN = ['admin'] as const
 const TemplateBody = z.object({
   id: z.uuid().optional(), name: z.string().trim().min(2, 'Nama templat wajib diisi.').max(120, 'Nama terlalu panjang.'), note: z.string().trim().max(300).default(''),
-  months: z.number().int().min(1).max(1200).nullable(), fields: z.array(FieldSchema).min(1, 'Tambahkan setidaknya satu klaim.').max(60, 'Maksimal 60 klaim.'),
+  kind: z.enum(['', 'ijazah', 'transkrip']).default(''), months: z.number().int().min(1).max(1200).nullable(), fields: z.array(FieldSchema).min(1, 'Tambahkan setidaknya satu klaim.').max(60, 'Maksimal 60 klaim.'),
 }).superRefine((t, x) => {
   if (new Set(t.fields.map((f) => f.key)).size !== t.fields.length) x.addIssue({ code: 'custom', path: ['fields'], message: 'Ada klaim dengan kunci yang sama.' })
+  if (t.fields.some((f) => f.key === 'nama' && f.type && f.type !== 'text')) x.addIssue({ code: 'custom', path: ['fields'], message: 'Klaim nama harus berupa teks.' })
+  if (t.fields.filter((f) => isList(f.type)).length > 1) x.addIssue({ code: 'custom', path: ['fields'], message: 'Satu templat hanya bisa memuat satu daftar nilai.' })
   if (!t.fields.some((f) => f.key === 'nama' && f.required)) x.addIssue({ code: 'custom', path: ['fields'], message: 'Klaim nama penerima harus ada dan wajib.' })
 })
 export async function createKey(q: Q, orgId: string, slug: string) {
@@ -28,7 +31,7 @@ export async function createKey(q: Q, orgId: string, slug: string) {
 }
 const me = (c: Ctx, o: Org) => ({ id: user(c).id, alias: alias(o.role, user(c).id) })
 const mustKeepAdmin = async (q: Q, orgId: string) => { if (!(await q("select 1 from memberships where org_id = $1 and role = 'admin'", [orgId])).length) throw new Fail(409, 'admin_terakhir', 'Organisasi harus punya setidaknya satu admin.') }
-const template = (t: Record<string, unknown>) => ({ id: t.id, version: t.version, name: t.name, note: t.note, months: t.months, fields: t.fields })
+const template = (t: Record<string, unknown>) => ({ id: t.id, version: t.version, name: t.name, note: t.note, months: t.months, fields: t.fields, kind: t.kind })
 
 export const orgRoutes = (db: Db) => new Hono<Env>()
   .post('/orgs', async (c) => {
@@ -55,7 +58,7 @@ export const orgRoutes = (db: Db) => new Hono<Env>()
       await q('select pg_advisory_xact_lock(7005, hashtext($1))', [o.id])
       const [old] = b.id ? await q<{ version: number }>('select max(version)::int as version from templates where id = $1 and org_id = $2 having count(*) > 0', [b.id, o.id]) : []
       if (b.id && !old) throw notFound('Templat')
-      const [row] = await q('insert into templates (id, version, org_id, name, note, months, fields, created_by) values ($1,$2,$3,$4,$5,$6,$7::jsonb,$8) returning *', [b.id ?? randomUUID(), (old?.version ?? 0) + 1, o.id, b.name, b.note, b.months, JSON.stringify(b.fields), m.id])
+      const [row] = await q('insert into templates (id, version, org_id, name, note, months, fields, created_by, kind) values ($1,$2,$3,$4,$5,$6,$7::jsonb,$8,$9) returning *', [b.id ?? randomUUID(), (old?.version ?? 0) + 1, o.id, b.name, b.note, b.months, JSON.stringify(b.fields), m.id, b.kind])
       await audit(q, { orgId: o.id, actorId: m.id, actor: m.alias, action: old ? 'Mengubah templat' : 'Membuat templat', target: b.name, requestId: c.get('rid') })
       return row
     })
@@ -72,7 +75,7 @@ export const orgRoutes = (db: Db) => new Hono<Env>()
     // Kredensial palsu dari sesi yang dicuri tidak bisa ditarik dari ingatan orang, jadi kata sandinya diminta lagi tiap jam
     confirmed(c, 60)
     if (!/^[\w-]{16,80}$/.test(idem)) throw new Fail(400, 'perlu_kunci', 'Header Idempotency-Key wajib diisi.')
-    const b = await body(c, z.object({ templateId: z.uuid(), email, values: z.record(z.string().max(60), z.string().max(2000)) }))
+    const b = await body(c, z.object({ templateId: z.uuid(), email, values: z.record(z.string().max(60), z.union([z.string().max(2000), z.array(z.unknown()).max(120)])) }))
     await limit(db, 'terbit', o.id, 600, 3600)
     const r = await issue(db, o, me(c, o), b, idem, c.get('rid'), langOf(c))
     const [row] = await db.q<CredentialRow>(`${SELECT} where c.id = $1`, [r.id])
