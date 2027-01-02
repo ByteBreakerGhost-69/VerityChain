@@ -7,14 +7,14 @@
 <table>
 <tr>
 <td width="300" valign="middle">
-<a href="docs/media/veritychain-product-walkthrough.mp4"><img src="docs/gambar/cuplikan-tur.webp" alt="Product tour preview. Click to play" width="290"></a>
+<a href="https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@c55701963d6f/docs/media/veritychain-product-walkthrough.mp4"><img src="docs/gambar/cuplikan-tur.webp" alt="Product tour preview. Click to play" width="290"></a>
 </td>
 <td valign="middle">
 
 Organizations issue signed digital credentials. Owners choose which parts to show. Verifiers see right away whether a credential is genuine and still valid, with no account needed.
 
-**[Open Public Beta](https://verity-chain.vercel.app)** · **[Watch the product tour](docs/media/veritychain-product-walkthrough.mp4)**<br>
-3 minutes 26 seconds, no audio. On-screen text is in Indonesian.
+**[Open Public Beta](https://verity-chain.vercel.app)** · **[Watch the product tour](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@c55701963d6f/docs/media/veritychain-product-walkthrough.mp4)**<br>
+3 minutes 26 seconds, no audio. On-screen text is in Indonesian. [MP4 file](docs/media/veritychain-product-walkthrough.mp4) · [SRT subtitles](docs/media/veritychain-product-walkthrough.srt)
 
 [Tutorial: run it on your computer](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@5137b0f22d8a/veritychain-tutorial-en.mp4)<br>
 15 minutes, from GitHub to finished tests. Recorded with the previous design; the steps are the same.<br>

@@ -7,14 +7,14 @@
 <table>
 <tr>
 <td width="300" valign="middle">
-<a href="docs/media/veritychain-product-walkthrough.mp4"><img src="docs/gambar/cuplikan-tur.webp" alt="产品导览预览，点击播放" width="290"></a>
+<a href="https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@c55701963d6f/docs/media/veritychain-product-walkthrough.mp4"><img src="docs/gambar/cuplikan-tur.webp" alt="产品导览预览，点击播放" width="290"></a>
 </td>
 <td valign="middle">
 
 机构颁发经过签名的数字凭证，持有者决定公开哪些内容，验证方无需账户即可立即得知凭证是否真实有效。
 
-**[在线体验](https://verity-chain.vercel.app)** · **[观看产品导览](docs/media/veritychain-product-walkthrough.mp4)**<br>
-3 分 26 秒，没有声音，画面文字为印尼语。
+**[在线体验](https://verity-chain.vercel.app)** · **[观看产品导览](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@c55701963d6f/docs/media/veritychain-product-walkthrough.mp4)**<br>
+3 分 26 秒，没有声音，画面文字为印尼语。[MP4 文件](docs/media/veritychain-product-walkthrough.mp4) · [SRT 字幕](docs/media/veritychain-product-walkthrough.srt)
 
 [教程：在电脑上运行](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@ef0d77d7f9da/veritychain-tutorial-zh.mp4)<br>
 共 14 分钟，从 GitHub 到完成全部测试。使用旧版界面录制，步骤相同。<br>

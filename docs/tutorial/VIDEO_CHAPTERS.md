@@ -2,7 +2,7 @@
 
 ## Tur produk, Bahasa Indonesia
 
-[Video](../media/veritychain-product-walkthrough.mp4), 03:26
+[Video](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@c55701963d6f/docs/media/veritychain-product-walkthrough.mp4), 03:26
 
 ```
 00:00 Pembuka
