@@ -3,3 +3,13 @@
 server/data
 server/.env
 VerityChain_PRD_Bundle
+.git
+.github
+docs
+e2e
+contracts
+**/*.md
+**/.env*
+server/test
+server/bench
+server/ops

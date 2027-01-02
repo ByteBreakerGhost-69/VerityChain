@@ -5,5 +5,5 @@ const api = 'http://localhost:8787'
 export default defineConfig({
   base: './',
   plugins: [react()],
-  server: { proxy: Object.fromEntries(['/api', '/status', '/log', '/issuers', '/.well-known'].map((p) => [p, api])) },
+  server: { proxy: Object.fromEntries(['/api', '/status', '/log', '/vct', '/issuers', '/.well-known'].map((p) => [p, api])) },
 })

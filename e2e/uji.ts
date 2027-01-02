@@ -1,6 +1,7 @@
 /**
  * Uji seluruh alur lewat browser sungguhan: npm test (tanpa jendela) atau npm run test:tampil (jendela terlihat).
  * Butuh: npm install di server/, contracts/, dan e2e/, serta npm run build di web/ dan contracts/.
+ * Tanpa mengunduh Chromium, peramban yang sudah ada bisa dipakai: UJI_CHANNEL=msedge atau UJI_CHANNEL=chrome.
  * Server, database, dan rantai Hardhat dibuat sementara lalu dihapus. Data di server/data tidak disentuh.
  */
 import { type ChildProcess, spawn, spawnSync } from 'node:child_process'
@@ -8,6 +9,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync }
 import { createRequire } from 'node:module'
 import os from 'node:os'
 import path from 'node:path'
+import axe from 'axe-core'
 import { type BrowserContextOptions, chromium, type Page } from 'playwright'
 
 const ROOT = path.resolve(import.meta.dirname, '..'), SERVER = path.join(ROOT, 'server'), CONTRACTS = path.join(ROOT, 'contracts'), HASIL = path.join(import.meta.dirname, 'hasil')
@@ -29,6 +31,12 @@ async function tunggu(nama: string, cek: () => Promise<boolean>) { for (const ba
 
 const node = spawn(process.execPath, ['node_modules/hardhat/dist/src/cli.js', 'node', '--port', '18555'], { cwd: CONTRACTS, stdio: 'ignore' })
 let env: NodeJS.ProcessEnv = { ...process.env, NODE_ENV: 'development', PORT: String(PORT), APP_ORIGIN: WEB, DATA_DIR: DATA, DATABASE_URL: '', SMTP_URL: '' }
+/** QRIS statis buatan dengan kode pemeriksa yang benar. */
+function qris(nama: string) {
+  const s = Object.entries({ '00': '01', '01': '11', '26': '0016ID.CO.CONTOH.WWW', '52': '8398', '53': '360', '58': 'ID', '59': nama, '60': 'JAKARTA' }).sort(([a], [b]) => +a - +b).map(([t, v]) => t + String(v.length).padStart(2, '0') + v).join('') + '6304'
+  let c = 0xffff; for (const b of Buffer.from(s)) { c ^= b << 8; for (let k = 0; k < 8; k++) c = c & 0x8000 ? ((c << 1) ^ 0x1021) & 0xffff : (c << 1) & 0xffff }
+  return s + c.toString(16).toUpperCase().padStart(4, '0')
+}
 let sengajaMati = false // halaman yang menyegarkan diri saat server dimatikan oleh uji ini bukan galat
 const nyala = async () => { server = spawn(process.execPath, ['src/main.ts'], { cwd: SERVER, env, stdio: ['ignore', 'ignore', 'inherit'] }); await tunggu('Server', async () => (await fetch(WEB + '/readyz')).ok); await jeda(300); sengajaMati = false }
 const mati = async () => { sengajaMati = true; if (server && server.exitCode === null && server.signalCode === null) { const s = server; await new Promise((r) => { s.once('exit', r); s.kill() }) } }
@@ -40,7 +48,7 @@ async function tautan(kepada: string, pola: RegExp) {
   return hasil
 }
 
-const browser = await chromium.launch({ headless: !TAMPIL, slowMo: TAMPIL ? 250 : 0 }), galat = new Set<string>()
+const browser = await chromium.launch({ channel: process.env.UJI_CHANNEL, headless: !TAMPIL, slowMo: TAMPIL ? 250 : 0 }), galat = new Set<string>()
 const buka = async (o: BrowserContextOptions = {}) => {
   const p = await (await browser.newContext({ viewport: { width: 1280, height: 800 }, locale: 'id-ID', timezoneId: 'Asia/Jakarta', ...o })).newPage(); p.setDefaultTimeout(20_000)
   p.on('pageerror', (e) => galat.add(e.message)); p.on('console', (m) => { if (m.type() === 'error' && !/status of 4\d\d/.test(m.text()) && !(sengajaMati && /ERR_CONNECTION_REFUSED/.test(m.text()))) galat.add(m.text()) })
@@ -74,7 +82,13 @@ try {
   await ke(admin, '/'); await lihat(admin, '.hero'); await admin.waitForTimeout(2600); await foto(admin, '01-beranda'); ok('beranda terbuka')
   await daftar(admin, 'Admin Lembaga', 'admin@contoh.id', 'text=Dompetmu masih kosong'); await daftar(pengelola, 'Pengelola Situs', 'pengelola@contoh.id', 'text=Dompetmu masih kosong'); ok('daftar dan konfirmasi surel')
   ok('perintah pengelola ditolak selama server hidup', /sedang dipakai/.test(cli('platform:grant', 'pengelola@contoh.id').stderr))
+  await ke(admin, '/dukung'); await lihat(admin, 'h1:has-text("Dukung VerityChain")'); ok('dukungan tertutup selama pemilik belum mengisi tujuan', (await admin.locator('text=Belum dibuka.').count()) === 2 && !(await admin.locator('.qr').count())); await foto(admin, '13-dukung-tertutup')
+  await ke(admin, '/kontak'); await lihat(admin, '.contacts'); ok('kontak: hanya repositori resmi, tanpa kanal karangan', (await admin.locator('.contacts li').count()) === 1)
+  env = { ...env, CONTACT_WHATSAPP: '+62 812-0000-0000', CONTACT_WECHAT_ID: 'contoh_uji', CONTACT_WECHAT_QR: 'https://u.wechat.com/contoh', CONTACT_TELEGRAM: '@contoh_uji', CONTACT_EMAIL_SECURITY: 'aman@contoh.id', DONATE_CRYPTO_ADDRESS: '0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed', DONATE_CHAIN_ID: '8453', DONATE_ASSET: 'ETH', DONATE_QRIS: qris('CONTOH UJI') }
   await mati(); ok('beri akses pengelola', /Berhasil/.test(cli('platform:grant', 'pengelola@contoh.id').stdout)); await nyala()
+  // Nilai contoh: alamat uji EIP-55 dan QRIS buatan, tidak menuju siapa pun
+  await ke(admin, '/dukung'); await admin.reload(); await lihat(admin, '.qr'); ok('dukungan: jaringan, aset, alamat, dan nama penerima jelas', /Base \(8453\)/.test(await admin.innerText('main')) && /0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed/.test(await admin.innerText('main')) && /CONTOH UJI/.test(await admin.innerText('main')) && !/berhasil|lunas/i.test(await admin.innerText('main'))); await foto(admin, '14-dukung')
+  await ke(admin, '/kontak'); await lihat(admin, '.contacts'); ok('kontak: tautan aman ke tujuan yang benar', (await admin.getAttribute('a[href^="https://wa.me/"]', 'rel'))?.includes('noopener') && (await admin.locator('.contacts li').count()) === 5); await foto(admin, '15-kontak'); await admin.click('text=Lihat'); await lihat(admin, 'dialog[open] .bigcode'); await admin.keyboard.press('Escape')
   await ke(admin, '/organisasi-baru'); await admin.getByLabel('Nama resmi').fill('Lembaga Uji Bahari'); await admin.click('button[type=submit]'); await lihat(admin, 'text=Sedang ditinjau'); ok('ajukan organisasi; sesi bertahan setelah server menyala ulang')
   await pengelola.reload(); await lihat(pengelola, '.who select'); await pengelola.selectOption('.who select', 'platform'); await lihat(pengelola, 'text=Lembaga Uji Bahari'); await pengelola.click('button:has-text("Setujui")'); await pengelola.getByLabel('Alasan').fill('Dokumen lengkap'); await pengelola.click('dialog[open] button[type=submit]'); await lihat(pengelola, 'text=Terverifikasi'); await foto(pengelola, '02-pengelolaan'); ok('pengelola menyetujui organisasi')
 
@@ -91,6 +105,14 @@ try {
   await nara.click('.pass'); await nara.click('text=Bagikan bukti'); await nara.getByLabel('Penerima').fill('Pelabuhan Uji'); await nara.click('text=Setujui dan bagikan'); await lihat(nara, 'dialog .bigcode'); const pr = (await nara.innerText('dialog .bigcode')).trim(); await foto(nara, '06-bagikan')
   const tamu = await buka(); await ke(tamu, '/verifikasi?kode=' + pr); await lihat(tamu, '.res-valid'); const isi = await tamu.innerText('main'); await foto(tamu, '07-verifikasi'); ok('tamu melihat bidang, tetapi tidak melihat nama dan skor', isi.includes('Navigasi pantai') && !isi.includes('Nara') && !isi.includes('91'))
 
+  await ke(tamu, '/verifikasi'); await tamu.getByLabel('Peminta').fill('Galangan Uji'); await tamu.click('text=Buat permintaan'); await lihat(tamu, '.bigcode'); const rq = (await tamu.innerText('.bigcode')).trim(); await foto(tamu, '16-minta-bukti')
+  await nara.keyboard.press('Escape'); const asalNara = nara.url().split('#')[1]; await ke(nara, '/jawab?kode=' + rq); await lihat(nara, 'text=Galangan Uji'); await lihat(nara, 'text=belum diikat ke perangkat ini'); await foto(nara, '17-jawab'); await nara.click('text=Tanda tangani dan jawab'); await lihat(nara, 'h2:has-text("Jawaban terkirim")')
+  await lihat(tamu, '.res-valid'); const langsung = await tamu.innerText('main'); await foto(tamu, '18-bukti-langsung'); ok('bukti langsung: ditandatangani perangkat pemegang, klaim lain tetap tertutup', langsung.includes('Dijawab langsung dari perangkat pemegang') && langsung.includes('Navigasi pantai') && !langsung.includes('Nara') && !langsung.includes('91'))
+  await ke(nara, '/dompet'); await lihat(nara, 'h1:has-text("Dompet")'); await ke(nara, '/jawab?kode=' + rq); await lihat(nara, 'text=sudah dijawab, atau sudah berakhir'); ok('permintaan hanya berlaku sekali')
+  await ke(nara, '/kredensial/' + vc); await lihat(nara, 'text=Terikat ke perangkat ini'); ok('kunci pemegang tidak bisa diambil dari peramban', await nara.evaluate(() => new Promise((ya) => { const r = indexedDB.open('vc-perangkat'); r.onsuccess = () => { const g = r.result.transaction('kunci').objectStore('kunci').getAll(); g.onsuccess = async () => { const k = g.result[0].privateKey as CryptoKey; ya(!k.extractable && (await crypto.subtle.exportKey('jwk', k).then(() => false, () => true))) } } })))
+  const lain = await buka({ storageState: await nara.context().storageState() }); await ke(lain, '/kredensial/' + vc); await lihat(lain, 'text=Terikat ke perangkat lain'); ok('perangkat lain dengan akun yang sama tidak ikut memegang kunci'); await lain.context().close()
+  await ke(nara, asalNara)
+
   bab('5. Bukti di blockchain lokal')
   // Kembali sebelum transisi halaman pertama selesai: layar harus mengikuti alamat terakhir
   await nara.keyboard.press('Escape')
@@ -105,8 +127,16 @@ try {
   await tamu.click('button[type=submit]'); await lihat(tamu, '.res-revoked'); ok('pencabutan langsung terlihat oleh publik')
   await tamu.getByLabel('Kode').fill('pr-aaaa-bbbb-cccc'); await tamu.click('button[type=submit]'); await lihat(tamu, '.res-unknown'); ok('kode asal ditandai tidak dikenal')
   await ke(nara, '/penerbit'); await lihat(nara, 'text=Ruang ini tidak punya'); ok('pemegang tidak bisa membuka ruang penerbit')
+  const pergi = await buka(); await daftar(pergi, 'Akan Pergi', 'pergi@contoh.id', 'text=Dompetmu masih kosong'); await ke(pergi, '/akun'); await pergi.getByLabel('Kata sandi sekarang').fill(SANDI); await pergi.getByLabel('Kata sandi baru').fill('Layar-Baru-7310'); await pergi.click('form button[type=submit]'); await lihat(pergi, 'text=Kata sandi diganti'); await foto(pergi, '19-akun')
+  await pergi.click('.btn-danger'); await pergi.click('text=Ya, hapus akun'); await lihat(pergi, '.hero'); await ke(pergi, '/dompet'); await lihat(pergi, 'text=Masuk untuk melanjutkan'); ok('ganti kata sandi, lalu hapus akun'); await pergi.context().close()
+  const cacat = new Set<string>()
+  for (const tema of ['terang', 'gelap']) for (const [p, r] of [[tamu, '/'], [tamu, '/masuk'], [tamu, '/verifikasi'], [tamu, '/verifikasi?kode=' + vc], [tamu, '/kontak'], [tamu, '/dukung'], [nara, '/dompet'], [nara, '/jawab'], [nara, '/akun'], [nara, '/kredensial/' + vc], [admin, '/penerbit'], [admin, '/terbitkan'], [admin, '/templat'], [admin, '/organisasi'], [admin, '/audit'], [pengelola, '/admin']] as const) {
+    await ke(p, r); await p.evaluate((x) => { document.documentElement.dataset.theme = x }, tema); await p.waitForTimeout(r.includes('kode') ? 2200 : 1100); await p.evaluate(axe.source)
+    for (const v of await p.evaluate(async () => (await (globalThis as any).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] })).violations.map((v: any) => [v.id, v.impact, v.nodes.map((n: any) => n.target.join(' ')).slice(0, 3)]))) cacat.add(`${tema} ${r.split('?')[0]} ${v[0]} (${v[1]}): ${v[2]}`)
+  }
+  ok('aksesibilitas WCAG 2.1 AA di 16 layar, tema terang dan gelap' + [...cacat].map((x) => '\n      ' + x).join(''), !cacat.size); await ke(tamu, '/verifikasi?kode=' + vc)
   const meluber: string[] = []
-  for (const w of [320, 390, 768, 1366]) for (const r of ['/', '/masuk', '/penerbit', '/terbitkan', '/templat', '/organisasi', '/akun', '/audit']) { await admin.setViewportSize({ width: w, height: 800 }); await ke(admin, r); await admin.waitForTimeout(160); if (await admin.evaluate(() => document.documentElement.scrollWidth - innerWidth > 1)) meluber.push(w + r) }
+  for (const w of [320, 390, 768, 1366]) for (const r of ['/', '/masuk', '/penerbit', '/terbitkan', '/templat', '/organisasi', '/akun', '/audit', '/verifikasi', '/kontak', '/dukung', '/jawab', '/dompet']) { await admin.setViewportSize({ width: w, height: 800 }); await ke(admin, r); await admin.waitForTimeout(160); if (await admin.evaluate(() => document.documentElement.scrollWidth - innerWidth > 1)) meluber.push(w + r) }
   ok('tampilan pas di layar 320 sampai 1366 piksel ' + meluber, !meluber.length); ok('tidak ada galat JavaScript ' + [...galat], !galat.size)
   const salah: string[] = []
   for (const [zona, peramban, harus] of [['Asia/Jakarta', 'en-US', 'id'], ['Asia/Jayapura', 'zh-CN', 'id'], ['Asia/Shanghai', 'en-US', 'zh-CN'], ['Asia/Urumqi', 'id-ID', 'zh-CN'], ['Europe/London', 'id-ID', 'en'], ['America/New_York', 'zh-CN', 'en'], ['Asia/Tokyo', 'ja-JP', 'en']] as const) {
@@ -120,7 +150,7 @@ try {
     const kamus = (await import(`../web/src/bahasa/${kode}.ts`)).default as Record<string, string>, kalimat = Object.keys(kamus).filter((k) => k.length > 7 && !/[{|]/.test(k) && kamus[k] !== k && !DATA_UJI.has(k))
     const p = await buka({ storageState: sesi }), sisa = new Set<string>(), lebar: string[] = []; await p.addInitScript((l) => localStorage.setItem('vc.lang', l), kode)
     await ke(p, '/penerbit'); await lihat(p, `h1:has-text("${judul}")`); await foto(p, '10-ringkasan-' + kode)
-    for (const r of ['/', '/masuk', '/masuk?daftar=1', '/konfirmasi-surel', '/organisasi-baru', '/penerbit', '/terbitkan', '/templat', '/organisasi', '/akun', '/audit', '/verifikasi?kode=' + vc, '/kredensial/' + vc, '/tidak-ada']) {
+    for (const r of ['/', '/masuk', '/masuk?daftar=1', '/konfirmasi-surel', '/organisasi-baru', '/penerbit', '/terbitkan', '/templat', '/organisasi', '/akun', '/audit', '/verifikasi', '/kontak', '/dukung', '/jawab', '/verifikasi?kode=' + vc, '/kredensial/' + vc, '/tidak-ada']) {
       await p.setViewportSize({ width: 1280, height: 800 }); await ke(p, r); await p.waitForTimeout(r.includes('kode') ? 1400 : 350); const isi = await p.evaluate(() => document.body.innerText); for (const k of kalimat) if (isi.includes(k)) sisa.add(`${r}: ${k}`); const rusak = isi.match(/.{0,20}(false|undefined|NaN|\{\d\}).{0,10}/); if (rusak) sisa.add(`${r}: teks rusak "${rusak[0]}"`)
       for (const w of [320, 390, 768, 1366]) { await p.setViewportSize({ width: w, height: 800 }); await p.waitForTimeout(60); if (await p.evaluate(() => document.documentElement.scrollWidth - innerWidth > 1)) lebar.push(w + r) }
     }

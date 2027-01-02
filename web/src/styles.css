@@ -195,7 +195,7 @@ html { overflow-x: clip; } body { overscroll-behavior-y: none; }
 /* Kalimat bergulir */
 .statement { height: 230vh; position: relative; } .statement > div { position: sticky; top: 0; height: 100svh; display: grid; align-content: center; max-width: 1320px; margin: 0 auto; padding: 72px 24px 24px; }
 .statement p:not(.sr) { font: var(--hw) clamp(44px, 7.6vw, 124px)/1.02 var(--head); letter-spacing: var(--ht); text-wrap: balance; } [data-style='pixel'] .statement p:not(.sr) { font-size: clamp(56px, 9.6vw, 156px); line-height: .84; }
-.statement p > span { color: var(--rule); transition: color 380ms var(--ease); position: relative; display: inline-block; white-space: pre; } .statement .lit { color: var(--ink); } .statement .secret.lit { color: #ff7a59; }
+.statement p > span { color: color-mix(in srgb, var(--muted) 72%, var(--bg)); transition: color 380ms var(--ease); position: relative; display: inline-block; white-space: pre; } .statement .lit { color: var(--ink); } .statement .secret.lit { color: #dd4f29; } [data-theme='gelap'] .statement .secret.lit { color: #ff7a59; }
 .statement .secret::after { content: ''; position: absolute; inset: .08em .18em .02em -.02em; background: var(--mosaic) 0 0 / auto 100%; image-rendering: pixelated; clip-path: inset(0 100% 0 0); transition: clip-path 620ms steps(12); } .statement .secret.hid::after { clip-path: inset(0); }
 
 /* Tepi bagian yang pecah seperti badan ghost */
@@ -268,3 +268,5 @@ html { overflow-x: clip; } body { overscroll-behavior-y: none; }
 @media (max-width: 400px) { .topbar { padding-inline: 10px; } .shell .topbar .brand { display: none; } .tabbar a span { font-size: 10px; } }
 @media (max-width: 360px) { .topbar { padding-inline: 8px; gap: 5px; } .landing .topbar .tema { display: none; } .topbar .seg button { padding: 0 7px; } }
 :lang(zh) .hero h1 { line-height: 1.22; } :lang(zh) .hero h1 .line { padding-block: .04em; }
+.split-app > .panel + .panel { margin-top: 0; } .sidelinks { display: flex; gap: 20px; padding: 14px 16px; font-size: 15px; } .contacts .node { flex: none; } .contacts a.btn { text-decoration: none; } .panel .qr { margin-bottom: 18px; max-width: 100%; height: auto !important; } .facts li + li { margin: 0; }
+@media (max-width: 620px) { .contacts li { flex-wrap: wrap; gap: 12px; } .contacts .actions { width: 100%; } .contacts .actions .btn { width: 100%; } }
