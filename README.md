@@ -78,7 +78,7 @@ Ada dua gaya, **Biasa** dan **Pixel**, dengan tema terang dan gelap. Tampilannya
 | Kirim ke dompet lain lewat OpenID4VCI | Teruji dengan pustaka pihak lain, mati secara bawaan |
 | Log terbuka dengan bukti Merkle (RFC 6962) dan jejak audit | Jadi dan teruji |
 | Pencatatan Merkle root ke blockchain | Eksperimental, hanya teruji di Hardhat lokal |
-| Templat ijazah dan transkrip nilai | Belum dibuat |
+| Salinan digital ijazah dan transkrip, untuk kampus dan sekolah | Jadi dan teruji. [Mendampingi](docs/features/IJAZAH_DAN_TRANSKRIP.md) dokumen resmi, bukan menggantikannya |
 | Unggah berkas ijazah atau transkrip | Tidak ada. Alasannya ada di [ADR-020](docs/architecture/ADR-020-EDUCATIONAL-DOCUMENT-UPLOADS.md) |
 
 ## Cara kerja

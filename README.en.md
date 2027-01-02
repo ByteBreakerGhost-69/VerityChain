@@ -74,7 +74,7 @@ There are two styles, **Smooth** and **Pixel**, each in light and dark. The inte
 | Send to other wallets through OpenID4VCI | Tested with a third-party library, off by default |
 | Open log with Merkle proofs (RFC 6962) and an audit trail | Built and tested |
 | Recording Merkle roots on a blockchain | Experimental, tested on local Hardhat only |
-| Diploma and transcript templates | Not built yet |
+| Digital copies of diplomas and transcripts, for universities and schools | Built and tested. They [accompany](docs/features/IJAZAH_DAN_TRANSKRIP.md) the official document and do not replace it (Indonesian) |
 | Uploading diploma or transcript files | Not available. See [ADR-020](docs/architecture/ADR-020-EDUCATIONAL-DOCUMENT-UPLOADS.md) for the reasons (Indonesian) |
 
 ## How it works

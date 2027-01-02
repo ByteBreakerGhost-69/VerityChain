@@ -1,3 +1,4 @@
+import { Pendamping } from '../nilai'
 import { useEffect, useRef, useState } from 'react'
 import { api, ApiError, message } from '../api'
 import { CHECKS, RESULTS, date, dateTime, type Result, type Verdict } from '../data'
@@ -62,6 +63,7 @@ export default function Verify({ initial }: { initial: string }) {
           {held && <Button onClick={() => setOut(null)}>{t('Buat permintaan baru')}</Button>}
           {out.result === 'unavailable' && <Button kind="primary" onClick={() => void go(code)}>{t('Periksa lagi')}</Button>}</div>
       </div>}
+      {out?.kind && out.result !== 'tampered' && <Pendamping kind={out.kind} />}
       {out?.title && out.claims && out.claims.length > 0 && <section className="split-app disclosed"><Certificate tilt stamped={out.result !== 'revoked'} c={{ id: proof ? '' : out.code!, title: out.title, issuer: out.issuer!, issuedAt: out.issuedAt!, expiresAt: out.expiresAt ?? null, claims: out.claims, status: out.result === 'valid' ? 'active' : out.result === 'revoked' || out.result === 'expired' ? out.result : 'suspended' }} /><div className="panel"><h2>{proof ? t('{0} dari {1} klaim dibuka', open, out.claims.length) : t('Isi klaim tertutup')}</h2><p>{proof ? t('Pemegang memilih klaim ini untuk keperluan di atas. Nilai lainnya tidak dikirim kepadamu.') : t('Kode kredensial hanya menunjukkan penerbit dan status. Minta pemegang membagikan kode bukti yang diawali PR jika kamu perlu melihat isinya.')}</p><h3>{t('Yang tidak diperiksa di sini')}</h3><ul className="facts"><li>{t('Kebenaran pernyataan yang dibuat penerbit.')}</li><li>{held ? t('Apakah orang di depanmu sama dengan nama di kredensial.') : t('Identitas orang yang memberikan kode ini.')}</li></ul></div></section>}
       {!out && !busy && <Minta onAnswer={(v) => { setOut(v); setTimeout(() => show()) }} />}
       {!busy && <Meanings at={out?.result} />}

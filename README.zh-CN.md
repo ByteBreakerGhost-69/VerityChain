@@ -74,7 +74,7 @@
 | 通过 OpenID4VCI 发送到其他钱包 | 已用第三方库测试，默认关闭 |
 | 带 Merkle 证明的公开日志（RFC 6962）和审计记录 | 已完成并测试 |
 | 将 Merkle 根记录到区块链 | 实验性，仅在本地 Hardhat 测试 |
-| 学历证书和成绩单模板 | 尚未制作 |
+| 毕业证书和成绩单的数字副本（高校与中小学） | 已完成并经过测试。仅作为官方文件的[补充](docs/features/IJAZAH_DAN_TRANSKRIP.md)，不能替代原件（印尼语） |
 | 上传证书或成绩单文件 | 不提供。原因见 [ADR-020](docs/architecture/ADR-020-EDUCATIONAL-DOCUMENT-UPLOADS.md)（印尼语） |
 
 ## 工作原理

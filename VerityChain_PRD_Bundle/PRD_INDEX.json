@@ -643,15 +643,19 @@
     "title": "Credential Templates",
     "path": "05_identity_and_credentials/PRD-046-credential-templates.md",
     "priority": "P1",
-    "status": "partial",
+    "status": "done",
     "code": [
+      "server/src/klaim.ts",
       "server/src/routes/orgs.ts",
-      "web/src/pages/Templates.tsx"
+      "web/src/pages/Templates.tsx",
+      "web/src/ijazah.ts"
     ],
     "tests": [
-      "server/test/kredensial.test.ts"
+      "server/test/ijazah.test.ts",
+      "server/test/kredensial.test.ts",
+      "e2e/uji.ts"
     ],
-    "gap": "Templat ijazah dan transkrip disusun bersama pemilik"
+    "gap": ""
   },
   {
     "id": "PRD-047",
@@ -950,12 +954,13 @@
     "status": "partial",
     "code": [
       "server/ops/cadangan.ts",
+      "server/ops/cadangan-harian.ps1",
       "docs/deployment/BACKUP_AND_RECOVERY.md"
     ],
     "tests": [
       "server/ops/uji-postgres.sh"
     ],
-    "gap": "Alat dan uji pulih ada; jadwal rutin belum"
+    "gap": "Jadwal harian tersedia untuk Windows; pemasangannya dilakukan pemilik, dan latihan pemulihan rutin belum"
   },
   {
     "id": "PRD-068",
