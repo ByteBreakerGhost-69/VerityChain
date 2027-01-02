@@ -15,7 +15,7 @@ curl -fsSI $u/ | grep -i 'strict-transport-security'
 curl -fsSI $u/ | grep -i "content-security-policy"
 [ "$(curl -s -o /dev/null -w '%{http_code}' $u/api/auth/sessions)" = 401 ]
 [ "$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'origin: https://jahat.id' -H 'content-type: application/json' -d '{}' $u/api/auth/login)" = 403 ]
-[ "$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'origin: https://contoh.id' -H 'content-type: application/json' -d '{"email":"uji@contoh.id","name":"Uji Docker","password":"Kapal-Senja-2048"}' $u/api/auth/register)" = 503 ]
+[ "$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'origin: https://contoh.id' -H 'content-type: application/json' -d "$(printf '{"email":"uji@contoh.id","name":"Uji Docker","password":"%s"}' "$(openssl rand -hex 12)")" $u/api/auth/register)" = 503 ]
 [ "$(docker compose exec -T app id -u)" != 0 ]
 [ -z "$(docker compose exec -T app sh -c 'ls -a /app/server | grep -E "^\.env|test|ops" || true')" ]
 awal=$(date +%s); docker compose stop -t 15 app; [ $(( $(date +%s) - awal )) -lt 12 ] || { echo "GAGAL: tidak berhenti dengan rapi"; exit 1; }
