@@ -173,7 +173,7 @@ See the [internal review](docs/security/SECURITY_AUDIT.md), [threat model](docs/
 |---|---|
 | Interface and backend | Running and tested |
 | Public beta | Open at https://verity-chain.vercel.app. It runs on free hosting, so the first request can be slow |
-| Sign-up on the public beta | Closed until email delivery is ready |
+| Sign-up on the public beta | Open. Confirmation emails are sent through Brevo; check your spam folder too |
 | Blockchain | Tested on local Hardhat. **Not deployed to a public network** |
 | Support (donations) | Closed |
 | Independent audit and legal review | Not done, required before public use |

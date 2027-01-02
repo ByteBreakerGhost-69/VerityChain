@@ -177,7 +177,7 @@ Lihat [pemeriksaan internal](docs/security/SECURITY_AUDIT.md), [model ancaman](d
 |---|---|
 | Antarmuka dan backend | Berjalan dan teruji |
 | Beta publik | Terbuka di https://verity-chain.vercel.app. Hosting gratis, jadi permintaan pertama bisa lambat |
-| Pendaftaran di beta publik | Ditutup sampai pengiriman surel siap |
+| Pendaftaran di beta publik | Terbuka. Surel konfirmasi dikirim lewat Brevo, cek juga folder spam |
 | Blockchain | Teruji di Hardhat lokal. **Belum terpasang di jaringan publik** |
 | Dukungan (donasi) | Ditutup |
 | Audit independen dan tinjauan hukum | Belum dilakukan, wajib sebelum dipakai umum |

@@ -44,7 +44,7 @@ Status akhir memakai istilah dari permintaan audit. "Uji" menunjuk berkas di `se
 | N3 | Siapa pun bisa mengunci akun orang dengan 10 kali salah sandi | Sedang | `auth.ts` | Batas ketat per alamat dan akun, longgar per akun | Serangan dari banyak alamat masih bisa mencapai 100 percobaan |
 | N4 | Kunci penulis yang bocor bisa mematikan kontrak selamanya | Sedang | `VerityAnchor.sol` | `MAX_GROWTH` memberi pemilik waktu untuk menjeda | Pemilik harus cepat bertindak |
 | N5 | JWKS dan metadata penerbit yang dibekukan tetap dilayani, jadi pihak ketiga masih menganggapnya sah | Sedang | `public.ts` | Hanya untuk penerbit terverifikasi | Pihak ketiga bisa menyimpan salinan sampai 1 jam |
-| N6 | Surel tidak akan terkirim di Render gratis karena port SMTP ditutup | Sedang | `mail.ts` | Pengiriman lewat HTTPS (Brevo) | Belum dicoba dengan akun Brevo sungguhan |
+| N6 | Surel tidak akan terkirim di Render gratis karena port SMTP ditutup | Sedang | `mail.ts` | Pengiriman lewat HTTPS (Brevo) | Terbukti terkirim dengan akun Brevo di situs publik |
 | N7 | Kunci induk lama tidak bisa dipensiunkan | Sedang | `kunci.ts` | `keys:rewrap` | `INDEX_KEY` tetap tidak bisa diganti |
 | N8 | `verifyLog` menghitung ulang semua daun untuk setiap checkpoint | Sedang | `log.ts` | Satu kali hitung untuk semua checkpoint | Waktu tetap naik sebanding jumlah daun |
 | N9 | Alamat pengirim salah di balik lebih dari satu proxy, sehingga semua orang berbagi batas laju | Rendah | `http.ts` | `TRUST_PROXY` berisi jumlah proxy | Harus dicocokkan setelah dipasang |

@@ -10,19 +10,28 @@ https://verity-chain.vercel.app, 2 Januari 2027, dengan Edge di Windows dan data
 | Bahasa mengikuti lokasi: Jakarta, Shanghai, London | lolos |
 | Kontak: enam tujuan sesuai isian pemilik, ID WeChat bisa disalin | lolos |
 | Dukungan: dua cara tertutup, tanpa alamat atau kode QR | lolos |
-| Pendaftaran dan lupa sandi ditutup terus terang, dijawab 503 | lolos |
+| Pendaftaran dan lupa sandi ditutup terus terang saat belum ada pengirim surel, dijawab 503 | lolos, sebelum Brevo dipasang |
 | Masuk dengan akun yang tidak ada ditolak, permintaan dari situs lain ditolak | lolos |
 | Batas laju tetap berlaku walau alamat internetnya dipalsukan: percobaan ke-11 dijawab 429 | lolos |
 | Kode yang tidak ada tidak disebut sah | lolos |
 | Header keamanan, API tanpa CORS, tanpa permintaan ke pihak lain, tanpa galat di konsol | lolos |
 
+## Alur akun dan kredensial
+
+Dijalankan pemilik project pada 2 Januari 2027 dengan dua akun dan data uji, setelah Brevo dipasang. Hasil di layar dilaporkan pemilik; keadaan di database diperiksa terpisah.
+
+| Diperiksa | Hasil |
+|---|---|
+| Daftar, surel konfirmasi sampai, akun aktif | lolos |
+| Memberi akses pengelola lewat CLI, tercatat di jejak audit | lolos |
+| Ajukan organisasi dengan akun lain, lalu setujui. Kunci penerbit dibuat | lolos |
+| Buat templat dan terbitkan. Sidik masuk log dan checkpoint | lolos |
+| Bagikan bukti dan periksa kodenya | lolos |
+| Cabut, lalu periksa ulang: "Dicabut oleh penerbit" | lolos |
+
 ## Belum diperiksa di situs publik
 
-Semua ini butuh akun, sedangkan pendaftaran ditutup sampai surel siap. Verifikasi surel tidak dilewati hanya supaya ujinya bisa berjalan.
-
-- Daftar, konfirmasi, dan masuk
-- Terbitkan, bagikan, periksa, cabut, dan bukti langsung
-- Bukti Merkle dan jejak audit untuk kredensial sungguhan di situs itu
-- `/api/admin/network`, karena belum ada pengelola
-
-Alur yang sama sudah lolos lewat browser di komputer lokal dan di PostgreSQL 18, lihat [hasil uji](TEST_RESULTS.md).
+- Bukti langsung yang dijawab dari perangkat pemegang
+- Lupa sandi dan undangan anggota organisasi
+- Bukti Merkle dan `audit:verify` terhadap database publik
+- `/api/admin/network`, untuk mencocokkan `TRUST_PROXY`

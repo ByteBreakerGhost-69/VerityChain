@@ -1,6 +1,6 @@
 # Panduan pemasangan beta publik
 
-**Status: terbuka di https://verity-chain.vercel.app sejak 2 Januari 2027.** Siapa pun bisa membuka dan memeriksa kode. Pendaftaran masih ditutup sampai pengiriman surel siap. Lihat [hasil uji asap](../testing/SMOKE_TEST.md).
+**Status: terbuka di https://verity-chain.vercel.app sejak 2 Januari 2027.** Siapa pun bisa membuka dan memeriksa kode. Pendaftaran terbuka, dan surel dikirim lewat Brevo. Lihat [hasil uji asap](../testing/SMOKE_TEST.md).
 
 Dokumentasi resmi dan akunnya diperiksa 2 Januari 2027.
 
@@ -8,7 +8,7 @@ Dokumentasi resmi dan akunnya diperiksa 2 Januari 2027.
 |---|---|---|---|
 | Antarmuka dan backend | [Vercel Container](https://vercel.com/docs/functions/runtimes/container), masih beta di Vercel | 4 jam CPU aktif, 360 GB-jam memori, 1 juta permintaan, dan 100 GB data per bulan. Berhenti setelah 5 menit sepi | Berjalan |
 | PostgreSQL | [Neon](https://neon.com/docs/introduction/plans), Singapore | 1 GB, 100 CU-jam per bulan, tidur setelah 5 menit, pemulihan 6 jam ke belakang | Berjalan, keempat migrasi terpasang |
-| Surel | [Brevo](https://developers.brevo.com/reference/send-transac-email) | 300 surel per hari, alamat pengirim harus diverifikasi | Belum ada akun. Pendaftaran ditutup dengan `MAIL_PAUSED=1` |
+| Surel | [Brevo](https://developers.brevo.com/reference/send-transac-email) | 300 surel per hari, alamat pengirim harus diverifikasi | Berjalan. `MAIL_PAUSED` masih ada di Vercel tetapi tidak berpengaruh selama `BREVO_API_KEY` terisi |
 | Blockchain | dikosongkan | | Menunggu ETH uji |
 
 Kalau jatah Vercel habis, layanannya dijeda dan tidak menyala lagi sendiri. Tidak ada tagihan, tetapi juga tidak ada janji selalu menyala.
@@ -39,8 +39,9 @@ Hanya `main` yang dipasang otomatis, lihat `vercel.json`.
 ## Membuka pendaftaran
 
 1. Buat akun Brevo, verifikasi alamat pengirim, lalu buat API key.
-2. Di Vercel, isi `BREVO_API_KEY` dan `MAIL_FROM`, hapus `MAIL_PAUSED`, lalu pasang ulang.
-3. Daftar dengan akunmu sendiri dan pastikan surelnya sampai.
+2. Di Vercel, isi `BREVO_API_KEY` **dan** `MAIL_FROM` bersamaan, lalu pasang ulang. Kalau `MAIL_FROM` tertinggal, server menolak menyala dan situsnya mati.
+3. Di Brevo, matikan pemblokiran IP tak dikenal untuk API key, karena alamat IP Vercel berubah-ubah.
+4. Daftar dengan akunmu sendiri dan pastikan surelnya sampai.
 
 **Menjadi pengelola.** Jalankan dari komputermu dengan `DATABASE_URL`, `MASTER_KEYS`, `INDEX_KEY`, dan `APP_ORIGIN` yang sama:
 

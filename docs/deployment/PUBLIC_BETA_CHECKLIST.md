@@ -1,6 +1,6 @@
 # Daftar periksa beta publik
 
-Situs sudah terbuka, tetapi alur akun dan kredensial **belum** diperiksa di sana karena pendaftaran ditutup.
+Situs dan pendaftaran sudah terbuka. Alur terbit sampai cabut sudah diperiksa di sana, lihat [uji asap](../testing/SMOKE_TEST.md).
 
 ## Sebelum dipasang
 
@@ -10,7 +10,7 @@ Situs sudah terbuka, tetapi alur akun dan kredensial **belum** diperiksa di sana
 - [x] Variabel yang bukan rahasia dan kontak diisi di Vercel
 - [x] `MASTER_KEYS` dan `INDEX_KEY` dimasukkan pemiliknya di Vercel
 - [ ] Kunci disimpan di dua tempat, terpisah dari database
-- [ ] Alamat pengirim Brevo terverifikasi
+- [x] Alamat pengirim Brevo terverifikasi
 - [ ] Surel untuk laporan keamanan diisi
 - [ ] Lisensi diputuskan
 - [ ] Kebijakan privasi ditulis dan ditinjau
@@ -20,8 +20,8 @@ Situs sudah terbuka, tetapi alur akun dan kredensial **belum** diperiksa di sana
 - [x] `/healthz` dan `/readyz` menjawab `{"ok":true}`
 - [ ] `/api/admin/network` menampilkan alamat internetmu sendiri
 - [x] Kontak tampil sesuai isian dan halaman Dukung tetap tertutup
-- [ ] Daftar akun, surelnya sampai, dan akun aktif
-- [ ] Ajukan organisasi, setujui dengan akun lain, terbitkan, bagikan, periksa, cabut
+- [x] Daftar akun, surelnya sampai, dan akun aktif
+- [x] Ajukan organisasi, setujui dengan akun lain, terbitkan, bagikan, periksa, cabut
 - [ ] Bukti langsung dijawab dari HP sungguhan, termasuk iPhone
 - [ ] Cadangan pertama dibuat dan dicoba dipulihkan
 - [ ] Jejak audit diperiksa dengan `audit:verify`
