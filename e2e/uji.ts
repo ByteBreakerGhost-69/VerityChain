@@ -24,7 +24,7 @@ const akun = (i: number) => mnemonicToAccount('test test test test test test tes
 const kunci = (a: { getHdKey(): { privateKey: Uint8Array } }) => '0x' + Buffer.from(a.getHdKey().privateKey).toString('hex')
 
 let lolos = 0, gagal = 0, server: ChildProcess | undefined
-const ok = (nama: string, hasil: unknown = true) => { hasil ? lolos++ : gagal++; console.log(hasil ? '  LOLOS' : '  GAGAL', nama) }
+const ok = (nama: string, hasil: unknown = true) => { hasil ? lolos++ : gagal++; console.log(hasil ? '  LOLOS' : '  GAGAL', nama); if (!hasil && process.env.GITHUB_ACTIONS) console.log('::error::' + nama.replaceAll('%', '%25').replaceAll('\n', '%0A')) }
 const bab = (judul: string) => console.log(`\n${judul}`)
 const jeda = (ms: number) => new Promise((r) => setTimeout(r, ms))
 async function tunggu(nama: string, cek: () => Promise<boolean>) { for (const batas = Date.now() + 120_000; Date.now() < batas; await jeda(150)) if (await cek().catch(() => false)) return; throw new Error(nama + ' tidak siap') }
