@@ -70,6 +70,8 @@ There are two styles, **Smooth** and **Pixel**, each in light and dark. The inte
 |---|---|
 | Issue, share in part, verify, suspend, revoke | Built and tested |
 | Live proof bound to the holder's device (SD-JWT+KB) | Built and tested |
+| Two-step verification, personal data download, and privacy policy | Built and tested. The legal text has not been reviewed by a lawyer |
+| Send to other wallets through OpenID4VCI | Tested with a third-party library, off by default |
 | Open log with Merkle proofs (RFC 6962) and an audit trail | Built and tested |
 | Recording Merkle roots on a blockchain | Experimental, tested on local Hardhat only |
 | Diploma and transcript templates | Not built yet |

@@ -114,6 +114,18 @@ contract VerityAnchorTest {
     function test_MenolakDana() public { (bool ok,) = address(a).call{value: 1}(""); require(!ok); }
 
     /// Semua posisi untuk ukuran 1 sampai 17, dibandingkan dengan pohon acuan.
+    /// Biaya dijaga supaya perubahan kontrak tidak diam-diam membuat pencatatan jauh lebih mahal.
+    function test_BiayaGas() public {
+        put(1, bytes32(uint256(1)));
+        uint256 g = gasleft(); put(2, bytes32(uint256(2))); uint256 dicatat = g - gasleft();
+        require(dicatat < 70_000, "anchor terlalu mahal");
+        bytes32[] memory l = new bytes32[](64);
+        for (uint256 i; i < 64; ++i) l[i] = keccak256(abi.encode(i));
+        put(64, Ref.root(l, 0, 64));
+        bytes32[] memory p = Ref.proof(l, 37);
+        g = gasleft(); require(a.verify(l[37], 37, 64, p)); uint256 diperiksa = g - gasleft();
+        require(diperiksa < 25_000, "verify terlalu mahal");
+    }
     function test_BuktiSemuaPosisi() public {
         for (uint256 n = 1; n <= 17; ++n) {
             bytes32[] memory l = leaves(n, "a");

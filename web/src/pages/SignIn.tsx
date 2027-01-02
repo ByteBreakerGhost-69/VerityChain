@@ -41,12 +41,12 @@ export function SignIn() {
   const { query } = useRoute(), { reloadMe, setSpace, toast } = useStore()
   const [site] = useSite(), closed = !!site && !site.signup
   const [mode, setMode] = useState<'masuk' | 'daftar' | 'lupa'>(query.get('daftar') ? 'daftar' : 'masuk')
-  const [name, setName] = useState(''), [mail, setMail] = useState(''), [pw, setPw] = useState(''), [sent, setSent] = useState(false)
+  const [name, setName] = useState(''), [mail, setMail] = useState(''), [pw, setPw] = useState(''), [sent, setSent] = useState(false), [code, setCode] = useState<string | null>(null), [agree, setAgree] = useState(false)
   const tabs = useThumb<HTMLDivElement>()
   const f = useForm(async () => {
-    if (mode === 'daftar') { await api('POST', '/auth/register', { name, email: mail, password: pw }); setSent(true); return }
+    if (mode === 'daftar') { await api('POST', '/auth/register', { name, email: mail, password: pw, terms: agree && site ? site.terms : undefined }); setSent(true); return }
     if (mode === 'lupa') { await api('POST', '/auth/forgot', { email: mail }); setSent(true); return }
-    await api('POST', '/auth/login', { email: mail, password: pw })
+    try { await api('POST', '/auth/login', { email: mail, password: pw, ...(code !== null && { code }) }) } catch (e) { if (e instanceof ApiError && e.code === 'perlu_kode') return setCode(''); throw e }
     const me = await reloadMe(), next = query.get('lanjut')
     toast(t('Halo, {0}', me?.name.split(' ')[0] ?? ''))
     if (next?.startsWith('/')) return go(next)
@@ -55,7 +55,7 @@ export function SignIn() {
   })
   const wants = query.get('daftar')
   useEffect(() => { setMode(wants ? 'daftar' : 'masuk'); setSent(false) }, [wants])
-  const swap = (m: typeof mode) => { setMode(m); setSent(false); setPw('') }
+  const swap = (m: typeof mode) => { setMode(m); setSent(false); setPw(''); setCode(null) }
   const text = { masuk: [t('Selamat datang kembali.'), t('Masuk untuk membuka dompet dan organisasimu.')], daftar: [t('Buat akunmu.'), t('Gratis untuk pemegang kredensial. Pakai surel yang dikenal penerbitmu.')], lupa: [t('Lupa kata sandi?'), t('Kami kirim tautan untuk membuat yang baru.')] }[mode]
   return (
     <Frame title={text[0]} lead={text[1]} hue={mode === 'daftar' ? 'sun' : mode === 'lupa' ? 'violet' : 'coral'} pose={sent ? 'celebrate' : mode === 'lupa' ? 'search' : 'wave'}>
@@ -65,6 +65,8 @@ export function SignIn() {
         {mode === 'daftar' && <Field label={t('Nama lengkap')} autoComplete="name" value={name} error={f.fields.name} onChange={(e) => setName(e.target.value)} />}
         <Field label={t('Surel')} type="email" autoComplete="email" inputMode="email" value={mail} error={f.fields.email} onChange={(e) => setMail(e.target.value)} />
         {mode !== 'lupa' && <Field label={t('Kata sandi')} type="password" autoComplete={mode === 'daftar' ? 'new-password' : 'current-password'} hint={mode === 'daftar' ? t('Minimal 10 karakter. Kalimat pendek lebih kuat daripada satu kata.') : undefined} value={pw} error={f.fields.password} onChange={(e) => setPw(e.target.value)} />}
+        {mode === 'masuk' && code !== null && <Field label={t('Kode verifikasi')} autoFocus autoComplete="one-time-code" hint={t('6 angka dari aplikasi autentikator, atau satu kode pemulihan.')} value={code} onChange={(e) => setCode(e.target.value)} />}
+        {mode === 'daftar' && <div className={'agree' + (f.fields.terms ? ' has-error' : '')}><input id="setuju" type="checkbox" checked={agree} aria-invalid={!!f.fields.terms} aria-describedby={f.fields.terms ? 'setuju-h' : undefined} onChange={(e) => setAgree(e.target.checked)} /><label htmlFor="setuju">{tn('Aku sudah membaca {0} dan menyetujui {1}.', <Link to="/privasi" target="_blank" className="textlink">{t('kebijakan privasi')}</Link>, <Link to="/ketentuan" target="_blank" className="textlink">{t('ketentuan layanan')}</Link>)}</label>{f.fields.terms && <p id="setuju-h" className="err">{ts(f.fields.terms)}</p>}</div>}
         <div className="actions"><Button type="submit" kind="primary" busy={f.busy}>{mode === 'masuk' ? t('Masuk') : mode === 'daftar' ? t('Buat akun') : t('Kirim tautan')}</Button>{mode === 'masuk' && <Button kind="ghost" onClick={() => swap('lupa')}>{t('Lupa kata sandi')}</Button>}</div>
       </form>}
       <p className="signin-alt">{tn('Hanya ingin memeriksa kode? {0}.', <Link to="/verifikasi" className="textlink">{t('Buka verifikasi tanpa masuk')}</Link>)}</p>

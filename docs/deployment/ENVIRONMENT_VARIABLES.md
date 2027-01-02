@@ -14,6 +14,7 @@ Contoh kosongnya ada di `server/.env.example`. Tidak ada satu pun yang masuk ke 
 | `MAIL_FROM` | kalau ada pengirim | | `Nama <alamat terverifikasi>` |
 | `PORT` | | | bawaan 8787, isi `8787` juga di Vercel |
 | `INLINE_JOBS` | di Vercel | | `1` menyelesaikan pekerjaan latar di dalam permintaan |
+| `OID4VCI` | | | `1` mengizinkan dompet pihak lain menerima kredensial, lihat [interoperabilitas](../security/INTEROPERABILITY_REPORT.md) |
 | `TRUST_PROXY` | | | jumlah proxy di depan server, bawaan 0, `1` di Vercel |
 | `DB_POOL_MAX` | | | bawaan 12, pakai 5 di Neon gratis |
 | `CHAIN_*` | | `CHAIN_WRITER_KEY` | semua diisi atau semua kosong, lihat [BLOCKCHAIN.md](../BLOCKCHAIN.md) |

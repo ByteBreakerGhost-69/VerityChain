@@ -1,0 +1,16 @@
+{
+  "$schema": "https://raw.githubusercontent.com/oxc-project/oxc/main/npm/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "react", "oxc"],
+  "categories": { "correctness": "error" },
+  "rules": {
+    // Tiga aturan ini untuk React Compiler, yang tidak dipakai di sini. Pola yang ditandainya disengaja: ref "nilai terbaru", dan keadaan yang mengikuti alamat halaman
+    "react/refs": "off", "react/purity": "off", "react/set-state-in-effect": "off",
+    // `lang` variabel modul yang memaksa hitung ulang saat bahasa berganti, jadi memang bukan nilai React
+    "react/exhaustive-deps": "off", "react-hooks/exhaustive-deps": "off",
+    // Salah baca: isinya hanya diisi saat metodenya POST
+    "unicorn/no-invalid-fetch-options": "off",
+    "no-unused-vars": ["error", { "ignoreRestSiblings": true, "varsIgnorePattern": "^_", "argsIgnorePattern": "^_", "destructuredArrayIgnorePattern": "^_" }],
+    "no-unused-expressions": ["error", { "allowTernary": true, "allowShortCircuit": true }]
+  },
+  "ignorePatterns": ["**/dist", "**/node_modules", "contracts/artifacts", "contracts/cache", "docs/media", "server/data"]
+}

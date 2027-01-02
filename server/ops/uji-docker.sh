@@ -15,7 +15,7 @@ curl -fsSI $u/ | grep -i 'strict-transport-security'
 curl -fsSI $u/ | grep -i "content-security-policy"
 [ "$(curl -s -o /dev/null -w '%{http_code}' $u/api/auth/sessions)" = 401 ]
 [ "$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'origin: https://jahat.id' -H 'content-type: application/json' -d '{}' $u/api/auth/login)" = 403 ]
-[ "$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'origin: https://contoh.id' -H 'content-type: application/json' -d "$(printf '{"email":"uji@contoh.id","name":"Uji Docker","password":"%s"}' "$(openssl rand -hex 12)")" $u/api/auth/register)" = 503 ]
+[ "$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'origin: https://contoh.id' -H 'content-type: application/json' -d "$(printf '{"email":"uji@contoh.id","name":"Uji Docker","password":"%s","terms":"%s"}' "$(openssl rand -hex 12)" "$(curl -fsS $u/api/site | grep -oE '"terms":"[^"]+"' | cut -d'"' -f4)")" $u/api/auth/register)" = 503 ]
 [ "$(curl -sI $u/ | grep -ci '^last-modified')" = 0 ]
 [ "$(docker compose exec -T app id -u)" != 0 ]
 [ -z "$(docker compose exec -T app sh -c 'ls -a /app/server | grep -E "^\.env|test|ops" || true')" ]

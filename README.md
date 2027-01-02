@@ -74,6 +74,8 @@ Ada dua gaya, **Biasa** dan **Pixel**, dengan tema terang dan gelap. Tampilannya
 |---|---|
 | Terbitkan, bagikan sebagian, periksa, tangguhkan, cabut | Jadi dan teruji |
 | Bukti langsung yang terikat ke perangkat pemegang (SD-JWT+KB) | Jadi dan teruji |
+| Verifikasi dua langkah, unduh data pribadi, dan kebijakan privasi | Jadi dan teruji. Naskah hukumnya belum ditinjau ahli |
+| Kirim ke dompet lain lewat OpenID4VCI | Teruji dengan pustaka pihak lain, mati secara bawaan |
 | Log terbuka dengan bukti Merkle (RFC 6962) dan jejak audit | Jadi dan teruji |
 | Pencatatan Merkle root ke blockchain | Eksperimental, hanya teruji di Hardhat lokal |
 | Templat ijazah dan transkrip nilai | Belum dibuat |

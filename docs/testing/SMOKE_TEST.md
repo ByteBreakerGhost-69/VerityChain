@@ -29,10 +29,11 @@ Dijalankan pemilik project pada 2 Januari 2027 dengan dua akun dan data uji, set
 | Buat templat dan terbitkan. Sidik masuk log dan checkpoint | lolos |
 | Bagikan bukti dan periksa kodenya | lolos |
 | Cabut, lalu periksa ulang: "Dicabut oleh penerbit" | lolos |
+| Lupa kata sandi: tautan dipakai sekali, semua sesi lama tertutup, masuk lagi | lolos |
+| Undangan anggota: surel sampai, diterima akun yang benar, peran Auditor tercatat | lolos |
 | `audit:verify` terhadap database publik: jejak audit dan log transparansi utuh | lolos |
 
 ## Belum diperiksa di situs publik
 
 - Bukti langsung yang dijawab dari perangkat pemegang
-- Lupa sandi dan undangan anggota organisasi
 - `/api/admin/network`, untuk mencocokkan `TRUST_PROXY`
