@@ -9,14 +9,14 @@ import { Link } from './router'
 import { t, ts } from './i18n'
 
 type Kind = 'primary' | 'plain' | 'danger' | 'ghost'
-type BP = ButtonHTMLAttributes<HTMLButtonElement> & { kind?: Kind; icon?: IconName; busy?: boolean }
-export const Button = ({ kind = 'plain', icon, busy, children, className, ...p }: BP) => (
-  <button type="button" {...p} disabled={p.disabled || busy} aria-busy={busy || undefined} className={`btn btn-${kind} ${className ?? ''}`}>
+type BP = ButtonHTMLAttributes<HTMLButtonElement> & { kind?: Kind; icon?: IconName; busy?: boolean; small?: boolean }
+export const Button = ({ kind = 'plain', icon, busy, small, children, className = '', ...p }: BP) => (
+  <button type="button" {...p} disabled={p.disabled || busy} aria-busy={busy || undefined} className={`btn btn-${kind}${small ? ' btn-sm' : ''} ${className}`}>
     {busy ? <span className="spin" aria-hidden /> : icon && <Icon n={icon} s={18} />}{children}
   </button>
 )
-export const LinkButton = ({ to, kind = 'plain', icon, children }: { to: string; kind?: Kind; icon?: IconName; children: ReactNode }) => (
-  <Link to={to} className={`btn btn-${kind}`}>{icon && <Icon n={icon} s={18} />}{children}</Link>
+export const LinkButton = ({ to, kind = 'plain', icon, small, children }: { to: string; kind?: Kind; icon?: IconName; small?: boolean; children: ReactNode }) => (
+  <Link to={to} className={`btn btn-${kind}${small ? ' btn-sm' : ''}`}>{icon && <Icon n={icon} s={18} />}{children}</Link>
 )
 
 const ST: Record<Status, IconName> = { active: 'check', suspended: 'pauseRound', revoked: 'ban', expired: 'clock' }
@@ -71,9 +71,13 @@ export function Toasts() {
   return <div className="toasts" role="status" aria-live="polite">{toasts.map((t) => <div key={t.id} className={'toast' + (t.bad ? ' bad' : '')}><Icon n={t.bad ? 'x' : 'check'} s={18} />{ts(t.text)}</div>)}</div>
 }
 
+/** Huruf pertama nama, dengan warna yang selalu sama untuk orang yang sama. */
+export const Avatar = ({ name, big }: { name: string; big?: boolean }) => <span className={`avatar hue-${hueOf(name)}${big ? ' big' : ''}`} aria-hidden>{[...name.trim()][0] ?? '?'}</span>
+/** Panel pengaturan: judul dan penjelasan di kiri, kendalinya di kanan. Di layar sempit keduanya bertumpuk. */
+export const Setting = ({ title, note, children }: { title: string; note?: ReactNode; children: ReactNode }) => <section className="panel setting"><header><h2>{title}</h2>{note && <p>{note}</p>}</header><div>{children}</div></section>
 /** `art` mengubah kepala halaman menjadi spanduk warna dengan ghost. */
-export const Page = ({ title, lead, action, children, art }: { title: string; lead: string; action?: ReactNode; children: ReactNode; art?: { hue: string; pose: Pose } }) => (
-  <div className="page"><header className={'page-head' + (art ? ` banner hue-${art.hue}` : '')}>{art && <Ghost bare pose={art.pose} scale={5} className="banner-ghost" />}<div><h1 tabIndex={-1}>{title}</h1><p>{lead}</p></div>{action && <div className="actions">{action}</div>}</header>{children}</div>
+export const Page = ({ title, lead, action, children, art, mark }: { title: string; lead: string; action?: ReactNode; children: ReactNode; mark?: ReactNode; art?: { hue: string; pose: Pose } }) => (
+  <div className="page"><header className={'page-head' + (art ? ` banner hue-${art.hue}` : mark ? ' with-mark' : '')}>{mark}{art && <Ghost bare pose={art.pose} scale={5} className="banner-ghost" />}<div><h1 tabIndex={-1}>{title}</h1><p>{lead}</p></div>{action && <div className="actions">{action}</div>}</header>{children}</div>
 )
 export const Empty = ({ pose = 'search', title, body, action }: { pose?: Pose; title: string; body: string; action?: ReactNode }) => (
   <div className="empty"><Ghost pose={pose} scale={4} /><h2>{title}</h2><p>{body}</p>{action}</div>

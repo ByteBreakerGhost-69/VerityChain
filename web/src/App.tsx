@@ -2,11 +2,11 @@ import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, 
 import { Link, go, scrollTarget, useRoute } from './router'
 import { Bursts, Guard, useThumb, useTilt } from './motion'
 import { useStore } from './store'
-import { ROLE, type OrgRole, type Role } from './data'
+import { ORG_ROLE, ROLE, type OrgRole, type Role } from './data'
 import { Icon, type IconName } from './pixel/icons'
 import { Ghost, type Pose } from './pixel/ghost'
 import { Dissolve } from './pixel/art'
-import { Button, ConfirmPassword, Dialog, Empty, Select, Toasts } from './ui'
+import { Avatar, Button, ConfirmPassword, Dialog, Empty, Select, Toasts } from './ui'
 import { Landing } from './pages/Landing'
 import { AcceptInvite, ConfirmEmail, NewOrg, ResetPassword, SignIn } from './pages/SignIn'
 import { Brand, LangMenu, LookMenu, SiteLayout, isPublic } from './site'
@@ -109,11 +109,12 @@ function Shell({ path, children }: { path: string; children: ReactNode }) {
       </header>
       <aside className={'side' + (menu ? ' open' : '')}>
         <div className="who">
-          {me ? <><Select label={t('Ruang')} value={space!.key} onChange={(v) => go(setSpace(v))} options={spaces.map((x) => [x.key, x.name])} /><Link to="/akun" className="textlink">{me.name}</Link></> : me === null && <><p>{t('Kamu melihat sebagai tamu.')}</p><Link to="/masuk" className="btn btn-primary">{t('Masuk')}</Link></>}
+          {me ? <><Select label={t('Ruang')} value={space!.key} onChange={(v) => go(setSpace(v))} options={spaces.map((x) => [x.key, x.name])} /></> : me === null && <><p>{t('Kamu melihat sebagai tamu.')}</p><Link to="/masuk" className="btn btn-primary">{t('Masuk')}</Link></>}
         </div>
         <nav aria-label={t('Utama')} ref={navRef}>{items.map((n) => <Link key={n.to} to={n.to} className="nav" aria-current={at === n ? 'page' : undefined}><Icon n={n.icon} s={24} />{n.label}</Link>)}</nav>
-        <p className="sidelinks"><Link to="/kontak" className="textlink">{t('Kontak')}</Link><Link to="/dukung" className="textlink">{t('Dukung')}</Link><Link to="/privasi" className="textlink">{t('Privasi')}</Link><Link to="/ketentuan" className="textlink">{t('Ketentuan')}</Link></p>
-        {at && tip && !denied && <div className="tip"><button className="iconbtn sm" aria-label={t('Sembunyikan petunjuk')} onClick={() => setTip(false)}><Icon n="x" s={12} /></button><p>{isCred ? t('Catatan log hanya menyimpan sidik digital, bukan isinya.') : at.tip}</p><Ghost key={at.to} pose={at.pose} scale={2} /></div>}
+        <div className="side-end">{at && tip && !denied && <div className="tip"><button className="iconbtn sm" aria-label={t('Sembunyikan petunjuk')} onClick={() => setTip(false)}><Icon n="x" s={12} /></button><p>{isCred ? t('Catatan log hanya menyimpan sidik digital, bukan isinya.') : at.tip}</p><Ghost key={at.to} pose={at.pose} scale={2} /></div>}
+          {me && <Link to="/akun" className="me" aria-current={path === '/akun' ? 'page' : undefined}><Avatar name={me.name} /><span><strong>{me.name}</strong><small>{orgRole ? ORG_ROLE()[orgRole] : role && ROLE()[role].name}</small></span><Icon n="down" s={14} /></Link>}
+          <nav className="sidelinks" aria-label={t('Bantuan')}><Link to="/kontak">{t('Kontak')}</Link><Link to="/dukung">{t('Dukung')}</Link><Link to="/privasi">{t('Privasi')}</Link><Link to="/ketentuan">{t('Ketentuan')}</Link></nav></div>
       </aside>
       {menu && <div className="scrim" onClick={() => setMenu(false)} />}
       <main id="isi" tabIndex={-1}>

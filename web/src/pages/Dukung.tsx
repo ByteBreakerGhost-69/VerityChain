@@ -1,9 +1,8 @@
 import { safe, useSite } from '../situs'
-import { Button, CopyButton, Empty } from '../ui'
+import { Button, CopyButton, Empty, LinkButton } from '../ui'
 import { PubPage } from '../site'
 import { QR } from '../qr'
 import { Icon } from '../pixel/icons'
-import { Link } from '../router'
 import type { ReactNode } from 'react'
 import { t } from '../i18n'
 
@@ -30,7 +29,7 @@ export default function Dukung() {
         <section className="panel"><h2>GoPay</h2>{qris || gopay ? <>{qris && <><QR text={qris.payload} label={t('Kode QRIS')} /><dl className="meta"><div><dt>{t('Atas nama')}</dt><dd>{qris.merchant}</dd></div>{qris.city && <div><dt>{t('Kota')}</dt><dd>{qris.city}</dd></div>}</dl><p className="hint">{t('Pindai dengan GoPay atau aplikasi lain yang menerima QRIS. Pastikan nama yang muncul sama dengan di atas sebelum membayar.')}</p></>}{gopay && <div className="actions"><a className="btn btn-primary" href={safe(gopay)} target="_blank" rel="noreferrer noopener">{t('Buka GoPay')}</a></div>}</> : closed}</section>
       </div>
       {repo && <section className="panel"><h2>{t('Membantu tanpa uang')}</h2><p>{t('Laporkan yang rusak, usulkan perbaikan, atau koreksi terjemahannya. Semuanya lewat GitHub.')}</p><div className="actions"><a className="btn btn-primary" href={repo + '/issues'} target="_blank" rel="noreferrer noopener">{t('Laporkan masalah')}</a><a className="btn btn-plain" href={repo} target="_blank" rel="noreferrer noopener">{t('Lihat kode sumber')}</a></div></section>}
-      <section className="panel quiet"><h2>{t('Yang perlu kamu tahu')}</h2><ul className="facts"><li><Icon n="lock" s={20} />{t('Kami tidak pernah meminta frasa pemulihan, kunci privat, PIN, atau kode OTP.')}</li><li><Icon n="eye" s={20} />{t('Situs ini tidak memantau pembayaran. Lihat statusnya di aplikasi yang kamu pakai untuk mengirim.')}</li><li><Icon n="scroll" s={20} />{t('Situs ini tidak mencatat siapa yang mendukung atau berapa jumlahnya.')}</li></ul><p className="actions"><Link to="/kontak" className="textlink">{t('Ada pertanyaan? Hubungi kami')}</Link></p></section>
+      <section className="panel quiet"><h2>{t('Yang perlu kamu tahu')}</h2><ul className="facts"><li><Icon n="lock" s={20} />{t('Kami tidak pernah meminta frasa pemulihan, kunci privat, PIN, atau kode OTP.')}</li><li><Icon n="eye" s={20} />{t('Situs ini tidak memantau pembayaran. Lihat statusnya di aplikasi yang kamu pakai untuk mengirim.')}</li><li><Icon n="scroll" s={20} />{t('Situs ini tidak mencatat siapa yang mendukung atau berapa jumlahnya.')}</li></ul><div className="actions"><LinkButton to="/kontak" icon="chat">{t('Ada pertanyaan? Hubungi kami')}</LinkButton></div></section>
     </>,
   )
 }
