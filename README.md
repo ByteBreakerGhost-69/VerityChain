@@ -13,7 +13,7 @@
 
 Lembaga menerbitkan kredensial digital yang ditandatangani. Pemiliknya memilih bagian mana yang diperlihatkan. Pemeriksa langsung tahu apakah kredensial itu asli dan masih berlaku, tanpa perlu akun.
 
-**[Tonton video tutorial](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@3f585f1d1a71/veritychain-tutorial-id.mp4)**<br>
+**[Coba VerityChain](https://verity-chain.vercel.app)** · **[Tonton video tutorial](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@3f585f1d1a71/veritychain-tutorial-id.mp4)**<br>
 Dari GitHub sampai semua pengujian selesai. 15 menit, tanpa audio: semua penjelasan tertulis di layar.<br>
 Video yang sama: [English](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@5137b0f22d8a/veritychain-tutorial-en.mp4) · [简体中文](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@ef0d77d7f9da/veritychain-tutorial-zh.mp4)
 
@@ -172,7 +172,7 @@ Lihat [pemeriksaan internal](docs/security/SECURITY_AUDIT.md), [model ancaman](d
 | Bagian | Status |
 |---|---|
 | Antarmuka dan backend | Berjalan dan teruji |
-| Beta publik | Pemasangan gratis sedang disiapkan, **belum dibuka**. Lihat [panduannya](docs/deployment/DEPLOYMENT_GUIDE.md) |
+| Beta publik | Terbuka di https://verity-chain.vercel.app. Hosting gratis, jadi permintaan pertama bisa lambat |
 | Pendaftaran di beta publik | Ditutup sampai pengiriman surel siap |
 | Blockchain | Teruji di Hardhat lokal. **Belum terpasang di jaringan publik** |
 | Dukungan (donasi) | Ditutup |

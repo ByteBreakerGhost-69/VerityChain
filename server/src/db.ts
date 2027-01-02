@@ -78,7 +78,11 @@ async function lock(dir: string) {
 }
 
 async function migrate(db: Db) {
-  await db.exec('create table if not exists migrations (name text primary key, checksum text not null, at timestamptz not null default now())')
+  // Hosting bisa menyalakan beberapa server sekaligus. `if not exists` saja tidak aman saat bersamaan, jadi ikut memakai kunci
+  await db.tx(async (q) => {
+    await q('select pg_advisory_xact_lock(7001)')
+    await q('create table if not exists migrations (name text primary key, checksum text not null, at timestamptz not null default now())')
+  })
   const dir = path.resolve(import.meta.dirname, '../migrations')
   for (const name of readdirSync(dir).filter((f) => f.endsWith('.sql')).sort()) {
     const sql = readFileSync(path.join(dir, name), 'utf8').replaceAll('\r\n', '\n'), sum = createHash('sha256').update(sql).digest('hex')

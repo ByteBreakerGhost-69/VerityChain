@@ -13,7 +13,7 @@
 
 Organizations issue signed digital credentials. Owners choose which parts to show. Verifiers see right away whether a credential is genuine and still valid, with no account needed.
 
-**[Watch the tutorial](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@5137b0f22d8a/veritychain-tutorial-en.mp4)**<br>
+**[Open Public Beta](https://verity-chain.vercel.app)** · **[Watch the tutorial](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@5137b0f22d8a/veritychain-tutorial-en.mp4)**<br>
 From GitHub to finished tests. 15 minutes, no audio: every explanation is written on screen.<br>
 Same video: [Bahasa Indonesia](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@3f585f1d1a71/veritychain-tutorial-id.mp4) · [简体中文](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@ef0d77d7f9da/veritychain-tutorial-zh.mp4)
 
@@ -168,7 +168,7 @@ See the [internal review](docs/security/SECURITY_AUDIT.md), [threat model](docs/
 | Part | Status |
 |---|---|
 | Interface and backend | Running and tested |
-| Public beta | A free deployment is being prepared and is **not open yet**. See the [guide](docs/deployment/DEPLOYMENT_GUIDE.md) (Indonesian) |
+| Public beta | Open at https://verity-chain.vercel.app. It runs on free hosting, so the first request can be slow |
 | Sign-up on the public beta | Closed until email delivery is ready |
 | Blockchain | Tested on local Hardhat. **Not deployed to a public network** |
 | Support (donations) | Closed |

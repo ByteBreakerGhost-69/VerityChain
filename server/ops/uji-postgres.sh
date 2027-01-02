@@ -10,6 +10,11 @@ for t in akun kredensial pemegang penguatan; do
   UJI_PG=1 DATABASE_URL=$(url "vc_uji_$t") node --test --test-reporter=dot "test/$t.test.ts"
 done
 
+echo "== enam server menyala bersamaan di database kosong"
+baru vc_uji_serentak; p=()
+for i in 1 2 3 4 5 6; do DATABASE_URL=$(url vc_uji_serentak) node --input-type=module -e "const d = await (await import('./src/db.ts')).openDb(); await d.close()" & p+=($!); done
+for i in "${p[@]}"; do wait "$i" || { echo "GAGAL: server berhenti saat migrasi bersamaan"; exit 1; }; done
+
 echo "== cadangan dan pemulihan"
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 eval "export $(node src/cli.ts keys:generate | tr '\n' ' ')"; export "$(node ops/cadangan.ts kunci)"
@@ -29,5 +34,5 @@ DATABASE_URL=$(url vc_uji_pulih) node src/cli.ts audit:verify
 # Isi tetap terbaca, dan penjaga "hanya bisa ditambah" ikut pulih
 DATABASE_URL=$(url vc_uji_pulih) node src/cli.ts keys:rewrap >/dev/null
 if psql -q -d vc_uji_pulih -c "delete from audit" 2>/dev/null; then echo "GAGAL: penjaga audit hilang"; exit 1; fi
-for d in akun kredensial pemegang penguatan asal pulih isi; do dropdb "vc_uji_$d"; done
+for d in akun kredensial pemegang penguatan serentak asal pulih isi; do dropdb "vc_uji_$d"; done
 echo "LOLOS: PostgreSQL asli, cadangan terenkripsi, dan pemulihan"

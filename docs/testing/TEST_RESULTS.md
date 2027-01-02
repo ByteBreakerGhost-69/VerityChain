@@ -35,11 +35,13 @@ Uji PostgreSQL adalah bagian dari uji backend yang sama, dijalankan di database 
 | Uji Docker menolak menyala | `MAIL_FROM` belum diisi setelah aturannya diperketat | cacat uji |
 | Pemindai rahasia berhenti di `7acef1c` | kata sandi contoh ditulis langsung di skrip uji. Sekarang dibuat acak, dan satu temuan lama itu dikecualikan di `.gitleaksignore` | temuan palsu |
 | Uji backend gagal di satu dari dua run CI | lognya tidak bisa dibaca tanpa masuk. Dugaan: dua uji baru yang menuntut selisih waktu sangat sempit, dan keduanya sudah diperkuat | dugaan, belum dipastikan |
+| Situs publik bisa menampilkan versi lama setelah pembaruan | tanggal berkas di image selalu sama, jadi CDN menjawab 304 | cacat aplikasi, ditemukan di situs publik |
+| Satu server berhenti saat pertama menyala | beberapa server membuat tabel migrasi bersamaan. Kode lama gagal 3 dari 24 kali, kode baru 0 dari 24 | cacat aplikasi, ditemukan di situs publik |
 
 ## Belum diuji
 
 - Safari, Firefox, dan HP sungguhan
-- Situs publik di Vercel, karena belum dipasang. Uji asap setelah pemasangan ada di [daftar periksa](../deployment/PUBLIC_BETA_CHECKLIST.md)
+- Alur akun dan kredensial di situs publik, karena pendaftaran masih ditutup. Yang sudah diperiksa di sana ada di [uji asap](SMOKE_TEST.md)
 - Pengiriman surel lewat Brevo
 - Base Sepolia dan MetaMask sungguhan. Pemasangan publik tetap **BLOCKED** karena ETH uji belum tersedia
 - Beban besar dan uji penetrasi dari luar

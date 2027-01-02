@@ -13,7 +13,7 @@
 
 机构颁发经过签名的数字凭证，持有者决定公开哪些内容，验证方无需账户即可立即得知凭证是否真实有效。
 
-**[观看教程视频](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@ef0d77d7f9da/veritychain-tutorial-zh.mp4)**<br>
+**[在线体验](https://verity-chain.vercel.app)** · **[观看教程视频](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@ef0d77d7f9da/veritychain-tutorial-zh.mp4)**<br>
 从 GitHub 到完成全部测试。共 14 分钟，没有声音，所有说明都以文字显示在画面上。<br>
 同一视频: [Bahasa Indonesia](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@3f585f1d1a71/veritychain-tutorial-id.mp4) · [English](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@5137b0f22d8a/veritychain-tutorial-en.mp4)
 
@@ -168,7 +168,7 @@ CI 还会在 PostgreSQL 18 上运行后端测试，并检查备份恢复、Docke
 | 部分 | 状态 |
 |---|---|
 | 界面和后端 | 可运行，已测试 |
-| 公开测试版 | 正在准备免费部署，**尚未开放**。参见[指南](docs/deployment/DEPLOYMENT_GUIDE.md)（印尼语） |
+| 公开测试版 | 已在 https://verity-chain.vercel.app 开放。使用免费托管，首次请求可能较慢 |
 | 公开测试版的注册 | 在邮件发送就绪之前关闭 |
 | 区块链 | 已在本地 Hardhat 测试。**尚未部署到公共网络** |
 | 支持（捐款） | 关闭 |

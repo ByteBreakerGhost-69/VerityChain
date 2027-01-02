@@ -1,13 +1,13 @@
 # Panduan pemasangan beta publik
 
-**Status: belum terbuka.** Project Vercel dan database Neon sudah dibuat. Yang tersisa hanya dua kunci yang harus dimasukkan pemiliknya sendiri, lihat [langkah 3](#langkah).
+**Status: terbuka di https://verity-chain.vercel.app sejak 2 Januari 2027.** Siapa pun bisa membuka dan memeriksa kode. Pendaftaran masih ditutup sampai pengiriman surel siap. Lihat [hasil uji asap](../testing/SMOKE_TEST.md).
 
 Dokumentasi resmi dan akunnya diperiksa 2 Januari 2027.
 
 | Bagian | Pilihan | Batas paket gratis | Keadaan |
 |---|---|---|---|
-| Antarmuka dan backend | [Vercel Container](https://vercel.com/docs/functions/runtimes/container), masih beta di Vercel | 4 jam CPU aktif, 360 GB-jam memori, 1 juta permintaan, dan 100 GB data per bulan. Berhenti setelah 5 menit sepi | Project `verity-chain` ada, belum dipasang |
-| PostgreSQL | [Neon](https://neon.com/docs/introduction/plans), Singapore | 1 GB, 100 CU-jam per bulan, tidur setelah 5 menit, pemulihan 6 jam ke belakang | Database ada, masih kosong |
+| Antarmuka dan backend | [Vercel Container](https://vercel.com/docs/functions/runtimes/container), masih beta di Vercel | 4 jam CPU aktif, 360 GB-jam memori, 1 juta permintaan, dan 100 GB data per bulan. Berhenti setelah 5 menit sepi | Berjalan |
+| PostgreSQL | [Neon](https://neon.com/docs/introduction/plans), Singapore | 1 GB, 100 CU-jam per bulan, tidur setelah 5 menit, pemulihan 6 jam ke belakang | Berjalan, keempat migrasi terpasang |
 | Surel | [Brevo](https://developers.brevo.com/reference/send-transac-email) | 300 surel per hari, alamat pengirim harus diverifikasi | Belum ada akun. Pendaftaran ditutup dengan `MAIL_PAUSED=1` |
 | Blockchain | dikosongkan | | Menunggu ETH uji |
 
@@ -19,7 +19,7 @@ Kalau jatah Vercel habis, layanannya dijeda dan tidak menyala lagi sendiri. Tida
 
 ## Cara kerjanya di Vercel
 
-Vercel membangun `Dockerfile` yang sama dengan yang diuji di CI, lalu membekukannya saat sepi. Karena itu `INLINE_JOBS=1` wajib: surel, checkpoint, dan pembersihan diselesaikan di dalam permintaan, bukan oleh pewaktu. Koneksi database yang lama diam diperiksa dulu sebelum dipakai.
+Vercel membangun `Dockerfile` yang sama dengan yang diuji di CI, lalu membekukannya saat sepi. Karena itu `INLINE_JOBS=1` wajib: surel, checkpoint, dan pembersihan diselesaikan di dalam permintaan, bukan oleh pewaktu. Koneksi database yang lama diam diperiksa dulu sebelum dipakai. Vercel juga bisa menyalakan beberapa server sekaligus, jadi migrasi memakai kunci database.
 
 Hanya `main` yang dipasang otomatis, lihat `vercel.json`.
 
