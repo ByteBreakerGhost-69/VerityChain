@@ -9,8 +9,9 @@ import { ip } from '../src/http.ts'
 import { rewrapAll } from '../src/kunci.ts'
 import { inclusion, verifyLog } from '../src/log.ts'
 import { checkProof, rootOf } from '../src/merkle.ts'
-import { sendQueued } from '../src/mail.ts'
-import { stopWorkers, wake, worker } from '../src/pekerja.ts'
+import { createApp } from '../src/app.ts'
+import { sendQueued, testInbox } from '../src/mail.ts'
+import { inlineJobs, stopWorkers, wake, worker } from '../src/pekerja.ts'
 import { parseQris, readSite } from '../src/situs.ts'
 import { PW, world } from './bantu.ts'
 
@@ -133,4 +134,13 @@ test('kontak resmi pemilik diterima apa adanya', () => {
   const { site, problems } = readSite({ CONTACT_WHATSAPP: '6287724256442', CONTACT_WHATSAPP_TEXT: '', CONTACT_WECHAT_ID: 'wxid_47ixv1adqcc522', CONTACT_WECHAT_QR: '', CONTACT_TELEGRAM: '@Liang_zhe_ming', CONTACT_EMAIL: 'yasyfinance.9@gmail.com', CONTACT_EMAIL_SECURITY: '', CONTACT_GITHUB: 'ByteBreakerGhost-69', CONTACT_LINKEDIN: 'https://www.linkedin.com/in/maulana-yasyfa-u-al-azhiim-yudho-leksono-95649a376' })
   assert.deepEqual(problems, []); assert.deepEqual(site.contact.map((c) => [c.kind, c.url ?? c.value]), [
     ['whatsapp', 'https://wa.me/6287724256442'], ['wechat', 'wxid_47ixv1adqcc522'], ['telegram', 'https://t.me/Liang_zhe_ming'], ['email', 'mailto:yasyfinance.9@gmail.com'], ['repo', 'https://github.com/ByteBreakerGhost-69/VerityChain'], ['github', 'https://github.com/ByteBreakerGhost-69'], ['linkedin', 'https://www.linkedin.com/in/maulana-yasyfa-u-al-azhiim-yudho-leksono-95649a376']])
+})
+test('hosting yang membekukan server: surel dan checkpoint selesai di dalam permintaan, tanpa membocorkan akun', async () => {
+  await sendQueued(w.db); await w.seal(); await reset(); let sent = 0; const settle = inlineJobs({ surel: { every: 1e9, run: async () => { sent++; await wait(300); return sendQueued(w.db) } }, checkpoint: { every: 1e9, run: () => w.seal() } }), wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
+  const app = createApp(w.db, settle), call = async (p: string, b: unknown, cookie = '') => { const t = performance.now(), r = await app.request('/api' + p, { method: 'POST', headers: { origin: config.origin, 'content-type': 'application/json', cookie, 'idempotency-key': 'kunci-inline-00000001' }, body: JSON.stringify(b) }); return { status: r.status, ms: performance.now() - t } }
+  await call('/verify', { code: 'VC-AAAA-BBBB' }); const before = sent, n = testInbox.length
+  const ada = await call('/auth/forgot', { email: 'nara@kuat.id' }), tidak = await call('/auth/forgot', { email: 'tidak-ada@kuat.id' }); assert.equal(ada.status, 202); assert.equal(tidak.status, 202)
+  assert.equal(testInbox.length, n + 1, 'surel sudah terkirim saat jawaban diterima'); assert.equal(sent, before + 1); assert.ok(Math.abs(ada.ms - tidak.ms) < 250 && ada.ms > 2400, `${ada.ms} ${tidak.ms}`)
+  assert.equal((await call(`/orgs/${A.org}/credentials`, { templateId: A.template.id, email: 'nara@kuat.id', values: { nama: 'Nara', bidang: 'Uji' } }, A.c.cookie())).status, 201)
+  const [{ n: leaves }] = await q<{ n: number }>('select count(*)::int as n from log_leaves'), [{ n: cp }] = await q<{ n: number }>('select max(size) as n from log_checkpoints'); assert.equal(cp, leaves, 'langsung tercatat')
 })

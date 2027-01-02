@@ -19,11 +19,25 @@ export async function openDb(mode: 'auto' | 'memory' = 'auto'): Promise<Db> {
 function server(): Db {
   const pool = new pg.Pool({ connectionString: config.databaseUrl, max: config.poolMax, connectionTimeoutMillis: 15_000, statement_timeout: 15_000, idle_in_transaction_session_timeout: 20_000 })
   pool.on('error', (e) => console.error(JSON.stringify({ level: 'error', msg: 'koneksi database', error: e.message })))
+  const used = new WeakMap<pg.PoolClient, number>()
+  /**
+   * Koneksi yang lama diam mungkin sudah diputus: database gratis tertidur, atau server ini dibekukan hosting.
+   * Diperiksa sebelum dipakai, jadi perintah yang mengubah data tidak pernah perlu diulang.
+   */
+  const lease = async () => {
+    for (;;) {
+      const c = await pool.connect(), at = used.get(c)
+      if (at === undefined || Date.now() - at < 5_000) return c
+      try { await Promise.race([c.query('select 1'), new Promise((_, no) => setTimeout(() => no(new Error('koneksi mati')), 3_000).unref())]); return c } catch (e) { c.release(e as Error) }
+    }
+  }
+  const give = (c: pg.PoolClient, broken?: Error) => { used.set(c, Date.now()); c.release(broken) }
+  const once = async (sql: string, params?: unknown[]) => { const c = await lease(); let broken: Error | undefined; try { return await c.query(sql, params) } catch (e) { if (!(e as { code?: string }).code) broken = e as Error; throw e } finally { give(c, broken) } }
   return {
-    q: async (sql, params) => (await pool.query(sql, params)).rows,
-    exec: (sql) => pool.query(sql),
+    q: async (sql, params) => (await once(sql, params)).rows as never,
+    exec: (sql) => once(sql),
     tx: async (fn) => {
-      const c = await pool.connect()
+      const c = await lease()
       let broken: Error | undefined
       try {
         await c.query('begin')
@@ -33,7 +47,7 @@ function server(): Db {
       } catch (e) {
         await c.query('rollback').catch((r: Error) => { broken = r })
         throw e
-      } finally { c.release(broken) }
+      } finally { give(c, broken) }
     },
     close: () => pool.end(),
   }

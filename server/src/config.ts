@@ -17,6 +17,7 @@ const Env = z.object({
   MAIL_FROM: z.string().default('VerityChain <noreply@localhost>'),
   BREVO_API_KEY: z.string().default(''),
   MAIL_PAUSED: z.string().default(''),
+  INLINE_JOBS: z.string().default(''),
   DB_POOL_MAX: z.coerce.number().int().min(1).max(100).default(12),
   TRUST_PROXY: z.coerce.number().int().min(0).max(5).default(0),
   CHAIN_RPC_URL: z.string().default(''),
@@ -75,6 +76,8 @@ export const config = {
   poolMax: env.DB_POOL_MAX,
   smtp: env.SMTP_URL,
   brevo: env.BREVO_API_KEY,
+  /** Selesaikan pekerjaan latar di dalam permintaan, untuk hosting yang membekukan server saat sepi. */
+  inlineJobs: env.INLINE_JOBS === '1',
   /** false hanya di produksi tanpa penyedia surel. Pendaftaran, lupa kata sandi, dan undangan ditutup. */
   mailReady: !PROD || !!env.SMTP_URL || !!env.BREVO_API_KEY,
   mailFrom: env.MAIL_FROM,
