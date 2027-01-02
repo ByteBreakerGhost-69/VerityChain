@@ -58,7 +58,7 @@ const ke = (p: Page, rute: string) => p.goto(`${WEB}/#${rute}`)
 const foto = async (p: Page, nama: string) => { await p.waitForTimeout(900); await p.screenshot({ path: path.join(HASIL, nama + '.png') }) }
 const lihat = (p: Page, s: string, timeout?: number) => p.waitForSelector(s, { timeout })
 async function daftar(p: Page, nama: string, surel: string, akhir: string) {
-  await ke(p, '/masuk?daftar=1'); await p.getByLabel('Nama lengkap').fill(nama); await p.getByLabel('Surel').fill(surel); await p.getByLabel('Kata sandi').fill(SANDI); await p.click('button[type=submit]'); await lihat(p, '.sent')
+  await ke(p, '/masuk?daftar=1'); await lihat(p, '.auth input[type=password]'); await p.getByLabel('Nama lengkap').fill(nama); await p.getByLabel('Surel').fill(surel); await p.getByLabel('Kata sandi').fill(SANDI); await p.click('button[type=submit]'); await lihat(p, '.sent')
   const url = await tautan(surel, /http\S+konfirmasi-surel\?token=\S+/)
   if (TAMPIL) {
     // Jendela terlihat bisa direkam: konfirmasi lewat API supaya token tidak muncul di kolom alamat

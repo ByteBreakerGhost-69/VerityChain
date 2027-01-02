@@ -32,12 +32,12 @@ Lembaga menerbitkan sertifikat yang ditandatangani. Pemiliknya memilih bagian ma
 <tr>
 <td width="52"><img src="docs/gambar/ikon-pemegang.png" width="36" alt=""></td>
 <td width="110"><b>Pemegang</b></td>
-<td>Menyimpan kredensial di dompet, membagikan sebagian isinya lewat kode atau QR, dan menarik akses kapan saja.</td>
+<td>Menyimpan kredensial di dompet, membagikan sebagian isinya lewat kode atau QR, menarik akses kapan saja, atau membuktikan langsung dari perangkatnya.</td>
 </tr>
 <tr>
 <td width="52"><img src="docs/gambar/ikon-pemeriksa.png" width="36" alt=""></td>
 <td width="110"><b>Pemeriksa</b></td>
-<td>Memeriksa kode tanpa akun. Hasilnya menjelaskan apa yang terbukti dan apa yang tidak.</td>
+<td>Memeriksa kode atau meminta bukti langsung, tanpa akun. Hasilnya menjelaskan apa yang terbukti dan apa yang tidak.</td>
 </tr>
 <tr>
 <td width="52"><img src="docs/gambar/ikon-pengelola.png" width="36" alt=""></td>
@@ -125,12 +125,12 @@ npm --prefix web run build
 
 | Uji | Perintah | Hasil terakhir |
 |---|---|---|
-| Backend | `npm --prefix server test` | 30 dari 30 |
-| Smart contract | `npm --prefix contracts test` | 12 dari 12 |
+| Backend | `npm --prefix server test` | 55 dari 55 |
+| Smart contract | `npm --prefix contracts test` | 15 dari 15 |
 | Server dan kontrak di Hardhat lokal | `npm --prefix server run test:chain` | 12 dari 12 |
-| Seluruh alur lewat browser, tiga bahasa | `npm --prefix e2e test` | 28 dari 28 |
+| Seluruh alur lewat browser, tiga bahasa | `npm --prefix e2e test` | 38 dari 38 |
 
-Rincian, kesalahan yang ditemukan, dan yang belum diuji ada di [laporan pengujian](docs/tutorial/TEST_REPORT.md).
+Rincian, kesalahan yang ditemukan, dan yang belum diuji ada di [hasil uji](docs/testing/TEST_RESULTS.md).
 
 ## Status project
 
@@ -138,15 +138,17 @@ Rincian, kesalahan yang ditemukan, dan yang belum diuji ada di [laporan pengujia
 |---|---|
 | Antarmuka dan backend | Berjalan dan teruji di komputer lokal |
 | Blockchain | Teruji di Hardhat lokal. **Belum terpasang di jaringan publik** |
+| Beta publik | Berkas pemasangan gratis sudah siap, belum terpasang. Lihat [panduannya](docs/deployment/DEPLOYMENT_GUIDE.md) |
 | Templat ijazah dan transkrip nilai | Belum dibuat |
 | Audit keamanan independen dan tinjauan hukum | Belum dilakukan, wajib sebelum dipakai umum |
+| Lisensi | Belum dipilih. Kode ini bisa dibaca, tetapi belum ada izin untuk memakai ulang atau menyebarkannya |
 
 <details>
 <summary><b>Memasang untuk produksi</b></summary>
 
 1. Buat kunci: `npm --prefix server run admin -- keys:generate`, simpan di pengelola rahasia, dan cadangkan terpisah dari database.
 2. Salin `server/.env.example` ke `server/.env` lalu isi. Server menolak menyala jika ada yang kurang.
-3. Letakkan di belakang proxy HTTPS, lalu isi `TRUST_PROXY=1`.
+3. Letakkan di belakang proxy HTTPS, lalu isi `TRUST_PROXY` dengan jumlah proxynya.
 4. `docker compose up -d --build`
 5. Jadwalkan pencadangan dan `npm run admin -- audit:verify`.
 
@@ -157,4 +159,7 @@ Rincian, kesalahan yang ditemukan, dan yang belum diuji ada di [laporan pengujia
 - [Rancangan backend dan ancaman](docs/BACKEND.md)
 - [Blockchain dan pemasangan kontrak](docs/BLOCKCHAIN.md)
 - [Panduan tutorial](docs/tutorial/README.md)
-- [Laporan pengujian](docs/tutorial/TEST_REPORT.md)
+- [Hasil uji terbaru](docs/testing/TEST_RESULTS.md) dan [laporan pengujian tutorial](docs/tutorial/TEST_REPORT.md)
+- [Audit keamanan](docs/security/SECURITY_AUDIT.md), [daftar temuan](docs/security/ISSUE_REGISTER.md), dan [model ancaman](docs/security/THREAT_MODEL.md)
+- [Pemasangan gratis](docs/deployment/DEPLOYMENT_GUIDE.md) dan [cadangan](docs/deployment/BACKUP_AND_RECOVERY.md)
+- [Kontak](docs/features/CONTACT_AND_CONNECT.md) dan [dukungan](docs/features/DONATION_SYSTEM.md)

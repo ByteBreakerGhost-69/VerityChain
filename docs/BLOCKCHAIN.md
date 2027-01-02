@@ -17,7 +17,9 @@ Aplikasi tetap bekerja penuh tanpa blockchain. Jika jaringan atau RPC terganggu,
 `contracts/src/VerityAnchor.sol`
 
 - Ukuran harus selalu naik, jadi catatan lama tidak bisa ditimpa.
-- **Penulis** hanya bisa menambah catatan. **Pemilik** hanya bisa mengganti penulis, menjeda, dan memindahkan kepemilikan dalam dua langkah. Keduanya harus alamat berbeda; di produksi pemilik sebaiknya multisig.
+- Satu catatan menaikkan ukuran paling banyak 1.000.000, supaya kunci penulis yang bocor tidak bisa mematikan kontrak sekaligus.
+- Skrip pemasangan menolak jaringan utama kecuali `IZINKAN_JARINGAN_UTAMA` diisi nomor jaringannya.
+- **Penulis** hanya bisa menambah catatan. **Pemilik** hanya bisa mengganti penulis, menjeda, dan memindahkan kepemilikan dalam dua langkah. Kontrak menolak kalau keduanya alamat yang sama; di produksi pemilik sebaiknya multisig.
 - Tidak bisa diperbarui (tanpa proxy) dan tidak bisa menerima dana. Jika perlu versi baru, pasang kontrak baru; yang lama tetap bisa dibaca.
 - `verify(entry, index, size, proof)` memeriksa bukti langsung di kontrak. Berkas dari tombol "Unduh bukti blockchain" berisi semua nilainya.
 

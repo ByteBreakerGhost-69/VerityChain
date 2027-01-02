@@ -124,10 +124,10 @@ npm --prefix web run build
 
 | Test | Command | Last result |
 |---|---|---|
-| Backend | `npm --prefix server test` | 30 of 30 |
-| Smart contract | `npm --prefix contracts test` | 12 of 12 |
+| Backend | `npm --prefix server test` | 55 of 55 |
+| Smart contract | `npm --prefix contracts test` | 15 of 15 |
 | Server and contract on local Hardhat | `npm --prefix server run test:chain` | 12 of 12 |
-| Full flow in a browser, three languages | `npm --prefix e2e test` | 28 of 28 |
+| Full flow in a browser, three languages | `npm --prefix e2e test` | 38 of 38 |
 
 See the [test report](docs/tutorial/TEST_REPORT.en.md) for details, mistakes found, and what hasn't been tested.
 
@@ -137,7 +137,9 @@ See the [test report](docs/tutorial/TEST_REPORT.en.md) for details, mistakes fou
 |---|---|
 | Interface and backend | Running and tested on a local computer |
 | Blockchain | Tested on local Hardhat. **Not deployed to a public network** |
+| Public beta | Free deployment files are ready, not deployed yet. See the [guide](docs/deployment/DEPLOYMENT_GUIDE.md) (Indonesian) |
 | Diploma and transcript templates | Not made yet |
 | Independent security audit and legal review | Not done, and required before public use |
+| License | Not chosen yet. You can read this code, but there is no permission to reuse or redistribute it |
 
-Technical documents are in Indonesian: [backend](docs/BACKEND.md), [blockchain](docs/BLOCKCHAIN.md).
+Technical documents are in Indonesian: [security audit](docs/security/SECURITY_AUDIT.md), [backend](docs/BACKEND.md), [blockchain](docs/BLOCKCHAIN.md).
