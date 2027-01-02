@@ -37,6 +37,7 @@ const I = {
   exit: '#######.....|#.....#.....|#.....#..#..|#........##.|#...########|#...########|#........##.|#.....#..#..|#.....#.....|#######.....|............|............',
   mail: '............|############|##........##|#.##....##.#|#...####...#|#....##....#|#..........#|#..........#|############|............|............|............',
   chat: '............|.##########.|##........##|#..........#|#..#..#..#.#|#..........#|##........##|.####.#####.|....#.#.....|....##......|....#.......|............',
+  globe: '...######...|..#..##..#..|.#...##...#.|#...#..#...#|############|#...#..#...#|#...#..#...#|############|#...#..#...#|.#...##...#.|..#..##..#..|...######...',
   trash: '....####....|.##########.|............|..########..|..#.#..#.#..|..#.#..#.#..|..#.#..#.#..|..#.#..#.#..|..#.#..#.#..|..#......#..|..########..|............',
 } as const
 export type IconName = keyof typeof I
@@ -57,7 +58,7 @@ function path(n: IconName) {
 const SMOOTH: Record<IconName, L.LucideIcon> = {
   home: L.House, wallet: L.Wallet, stamp: L.Stamp, template: L.LayoutTemplate, search: L.Search, scroll: L.ScrollText, tools: L.SlidersHorizontal, sun: L.Sun, moon: L.Moon,
   motion: L.Activity, play: L.Play, pause: L.Pause, check: L.Check, x: L.X, clock: L.Clock, pauseRound: L.CirclePause, ban: L.Ban, question: L.CircleQuestionMark, torn: L.FileX, plug: L.Unplug,
-  lock: L.Lock, copy: L.Copy, share: L.Share2, menu: L.Menu, plus: L.Plus, up: L.ChevronUp, down: L.ChevronDown, chain: L.Link, download: L.Download, building: L.Landmark, eye: L.Eye, exit: L.LogOut, mail: L.Mail, chat: L.MessageCircle, trash: L.Trash2,
+  lock: L.Lock, globe: L.Globe, copy: L.Copy, share: L.Share2, menu: L.Menu, plus: L.Plus, up: L.ChevronUp, down: L.ChevronDown, chain: L.Link, download: L.Download, building: L.Landmark, eye: L.Eye, exit: L.LogOut, mail: L.Mail, chat: L.MessageCircle, trash: L.Trash2,
 }
 export const Icon = memo(({ n, s = 24 }: { n: IconName; s?: number }) => {
   const { pixel } = usePrefs()

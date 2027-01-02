@@ -8,20 +8,42 @@ const TEMPAT: Record<string, Lang> = { 'Asia/Jakarta': 'id', 'Asia/Pontianak': '
 /** Indonesia memakai bahasa Indonesia, Tiongkok memakai Mandarin, selain itu Inggris. Pilihan orangnya sendiri selalu menang. */
 const pick = (): Lang => {
   try { const v = localStorage.getItem('vc.lang'); if (v === 'id' || v === 'en' || v === 'zh') return v } catch { /* penyimpanan diblokir */ }
-  return TEMPAT[Intl.DateTimeFormat().resolvedOptions().timeZone] ?? 'en'
+  const here = TEMPAT[Intl.DateTimeFormat().resolvedOptions().timeZone]; if (here) return here
+  for (const l of navigator.languages ?? [navigator.language]) { const k = l.toLowerCase().slice(0, 2); if (k === 'id' || k === 'en' || k === 'zh') return k }
+  return 'en'
 }
-export const lang = pick()
-export const LOCALE = { id: 'id-ID', en: 'en-GB', zh: 'zh-CN' }[lang]
+export let lang: Lang = pick()
+export const locale = () => ({ id: 'id-ID', en: 'en-GB', zh: 'zh-CN' })[lang]
 let D: Record<string, string> = {}
-/** Dijalankan sebelum modul lain dimuat, supaya konstanta di tingkat modul sudah diterjemahkan. */
-export async function initLang() {
-  if (lang === 'en') D = (await import('./bahasa/en')).default
-  if (lang === 'zh') D = (await import('./bahasa/zh')).default
-  document.documentElement.lang = lang === 'zh' ? 'zh-CN' : lang
+const KAMUS = { id: async () => ({}), en: async () => (await import('./bahasa/en')).default, zh: async () => (await import('./bahasa/zh')).default } satisfies Record<Lang, () => Promise<Record<string, string>>>
+async function use(l: Lang) {
+  const d = await KAMUS[l]()
+  D = d; lang = l
+  document.documentElement.lang = l === 'zh' ? 'zh-CN' : l
   document.querySelector('meta[name=description]')?.setAttribute('content', t('Terbitkan, simpan, dan periksa kredensial digital tanpa membuka data pribadi yang tidak perlu.'))
 }
-/** Ganti bahasa lalu muat ulang; alamat, sesi, dan draf tetap sama. */
-export function setLang(l: Lang) { try { localStorage.setItem('vc.lang', l) } catch { /* penyimpanan diblokir */ } location.reload() }
+export const initLang = () => use(lang)
+let redraw = () => {}
+/** Dipanggil sekali oleh akar aplikasi: seluruh tampilan digambar ulang setiap bahasa berganti. */
+export const onLang = (f: () => void) => { redraw = f }
+let asked = 0
+/** Ganti bahasa di tempat: halaman, isian, dan hasil pemeriksaan tidak hilang. false: kamusnya gagal diunduh. */
+export async function setLang(l: Lang): Promise<boolean> {
+  const mine = ++asked
+  try { await KAMUS[l]() } catch { return false }
+  if (mine !== asked) return true
+  await use(l)
+  try { localStorage.setItem('vc.lang', l) } catch { /* penyimpanan diblokir */ }
+  redraw()
+  return true
+}
+/** Nilai berisi terjemahan di tingkat modul. Dihitung ulang hanya saat bahasa berganti, jadi identitasnya tetap dalam satu bahasa. */
+export function live<T>(make: () => T): () => T {
+  let of: Lang | undefined, v: T
+  return () => { if (of !== lang) { v = make(); of = lang } return v }
+}
+/** Penanda kalimat yang disimpan dalam bahasa sumber dan baru diterjemahkan dengan ts() saat ditampilkan, misalnya pesan kesalahan. */
+export const src = (s: string) => s
 
 const fill = (s: string, a: unknown[]) => s.replace(/\{(\d)\}/g, (_, i) => (a[+i] === false ? '' : String(a[+i] ?? '')))
 export const t = (s: string, ...a: unknown[]) => fill(D[s] ?? s, a)
@@ -31,7 +53,7 @@ export const tn = (s: string, ...a: ReactNode[]): ReactNode[] => (D[s] ?? s).spl
 let patterns: [RegExp, string][] | undefined
 /** Pesan dari server selalu berbahasa Indonesia, kadang dengan isian, misalnya "Nama lengkap wajib diisi." */
 export function ts(s: string): string {
-  if (lang === 'id' || D[s]) return D[s] ?? s
+  if (!s || lang === 'id' || D[s]) return D[s] ?? s
   patterns ??= ['{0} wajib diisi.', '{0} tidak ditemukan.', '{0} terlalu panjang.'].map((k) => [new RegExp('^' + k.replace(/[.]/g, '\\.').replace('{0}', '(.+)') + '$'), k])
   for (const [r, k] of patterns) { const m = s.match(r); if (m) return t(k, D[m[1]] ?? m[1]) }
   return s

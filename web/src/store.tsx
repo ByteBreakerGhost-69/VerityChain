@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { api, ApiError, message } from './api'
 import { ROLE, type Audit, type Credential, type DB, type Issuer, type Me, type OrgRole, type OrgState, type Presentation, type Role, type Status, type Template } from './data'
-import { t } from './i18n'
+import { lang, t } from './i18n'
 
 type Toast = { id: number; text: string; bad?: boolean }
 /** Satu akun bisa punya beberapa ruang: dompet pribadi, tiap organisasi, dan pengelolaan platform. */
@@ -72,7 +72,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [])
   useEffect(() => { void reloadMe() }, [reloadMe])
 
-  const spaces = useMemo(() => spacesOf(me), [me])
+  const spaces = useMemo(() => spacesOf(me), [me, lang])
   const space = spaces.find((s) => s.key === key) ?? spaces.find((s) => s.org) ?? spaces[0] ?? null
   const current = useRef(space); current.current = space
 
@@ -113,7 +113,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }
     return {
       me, offline, spaces, space, role: space?.role ?? null, db, loading, loadError, refresh, reloadMe, act, ask, toast, toasts,
-      setSpace: (k) => { remember(k); setKey(k); return ROLE[spaces.find((s) => s.key === k)?.role ?? 'pemegang'].home },
+      setSpace: (k) => { remember(k); setKey(k); return ROLE()[spaces.find((s) => s.key === k)?.role ?? 'pemegang'].home },
       logout: async () => { try { await api('POST', '/auth/logout'); sessionStorage.clear(); setMe(null) } catch (e) { toast(message(e), true) } },
       setStatus: async (c, s, reason) => {
         const next = await act(() => api<Credential>('POST', `/orgs/${space!.org!.id}/credentials/${c.id}/status`, { status: s, reason }))

@@ -16,7 +16,7 @@
 | Slither | lolos, 3 pemeriksa dikecualikan | | | lokal dan CI |
 | Kerentanan npm | 0 di empat folder | | | lokal dan CI |
 | Rahasia di riwayat Git | tidak ditemukan | | | CI |
-| Terjemahan | 718 kalimat lengkap dalam tiga bahasa | | | saat build |
+| Terjemahan | 807 kalimat lengkap dalam tiga bahasa | | | saat build |
 
 [Semua run CI](https://github.com/ByteBreakerGhost-69/VerityChain/actions/workflows/ci.yml)
 

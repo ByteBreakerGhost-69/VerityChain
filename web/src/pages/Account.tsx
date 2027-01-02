@@ -5,7 +5,7 @@ import { go } from '../router'
 import { useStore } from '../store'
 import { forget } from '../perangkat'
 import { Button, Dialog, Field, Page } from '../ui'
-import { t } from '../i18n'
+import { t, ts } from '../i18n'
 
 type S = { id: string; agent: string; lastSeenAt: string; current: boolean }
 const device = (a: string) => t('{0} di {1}', /Edg\//.test(a) ? 'Edge' : /Firefox\//.test(a) ? 'Firefox' : /Chrome\//.test(a) ? 'Chrome' : /Safari\//.test(a) ? 'Safari' : t('Peramban lain'), /Android/.test(a) ? 'Android' : /iPhone|iPad/.test(a) ? 'iOS' : /Windows/.test(a) ? 'Windows' : /Mac OS/.test(a) ? 'macOS' : /Linux/.test(a) ? 'Linux' : t('perangkat tidak dikenal'))
@@ -32,6 +32,6 @@ function Sandi({ onDone }: { onDone: () => void }) {
 function Hapus() {
   const { me, act, toast, reloadMe } = useStore(), [open, setOpen] = useState(false), [busy, setBusy] = useState(false), [err, setErr] = useState('')
   return <section className="panel"><h2>{t('Hapus akun')}</h2><p>{t('Akun, sesi, dan semua kode yang sedang kamu bagikan dihapus. Kredensial tetap tercatat di penerbitnya.')}</p><div className="actions"><Button kind="danger" onClick={() => setOpen(true)}>{t('Hapus akun')}</Button></div>
-    <Dialog open={open} onClose={() => setOpen(false)} title={t('Hapus akun ini?')}><p>{t('Tindakan ini tidak bisa dibatalkan. Kalau nanti kamu mendaftar lagi dengan surel yang sama, kredensialmu muncul kembali.')}</p>{err && <p className="errbox" role="alert">{err}</p>}
+    <Dialog open={open} onClose={() => setOpen(false)} title={t('Hapus akun ini?')}><p>{t('Tindakan ini tidak bisa dibatalkan. Kalau nanti kamu mendaftar lagi dengan surel yang sama, kredensialmu muncul kembali.')}</p>{err && <p className="errbox" role="alert">{ts(err)}</p>}
       <div className="actions end"><Button onClick={() => setOpen(false)}>{t('Batal')}</Button><Button kind="danger" busy={busy} onClick={async () => { setBusy(true); setErr(''); try { await act(() => api('POST', '/auth/delete')); await forget(me!.id); setOpen(false); go('/'); await reloadMe(); toast(t('Akunmu sudah dihapus')) } catch (e) { setErr(message(e)) } finally { setBusy(false) } }}>{t('Ya, hapus akun')}</Button></div></Dialog></section>
 }

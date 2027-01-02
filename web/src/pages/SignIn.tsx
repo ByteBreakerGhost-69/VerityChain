@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { api, ApiError, message } from '../api'
-import { Brand, PrefButtons } from '../App'
+import { SiteHeader } from '../site'
 import { ROLE } from '../data'
 import { Ghost, type Pose } from '../pixel/ghost'
 import { useThumb } from '../motion'
@@ -9,7 +9,7 @@ import { useSite } from '../situs'
 import { Button, Field } from '../ui'
 import { Icon } from '../pixel/icons'
 import { go, Link, useRoute } from '../router'
-import { t, tn } from '../i18n'
+import { t, tn, ts } from '../i18n'
 
 /** Kerangka halaman akun: formulir di satu sisi, ghost di sisi lain. Ghost menutup mata saat kata sandi diketik. */
 function Frame({ title, lead, pose = 'wave', hue = 'coral', children }: { title: string; lead: string; pose?: Pose; hue?: string; children: ReactNode }) {
@@ -17,7 +17,7 @@ function Frame({ title, lead, pose = 'wave', hue = 'coral', children }: { title:
   const at = (e: React.FocusEvent) => setShy(e.type === 'focus' && (e.target as HTMLInputElement).type === 'password')
   return (
     <div className="signin">
-      <header className="topbar"><Brand /><span className="grow" /><PrefButtons /></header>
+      <SiteHeader />
       <main id="isi" tabIndex={-1} className="auth" onFocus={at} onBlur={() => setShy(false)}>
         <section className="auth-form"><h1 tabIndex={-1}>{title}</h1><p className="lead">{lead}</p>{children}</section>
         <aside className={`auth-art hue-${hue}`} aria-hidden><Ghost bare pose={shy ? 'sleep' : pose} scale={14} /></aside>
@@ -25,7 +25,7 @@ function Frame({ title, lead, pose = 'wave', hue = 'coral', children }: { title:
     </div>
   )
 }
-const ErrBox = ({ text }: { text: string }) => (text ? <p className="errbox" role="alert"><Icon n="x" s={18} />{text}</p> : null)
+const ErrBox = ({ text }: { text: string }) => (text ? <p className="errbox" role="alert"><Icon n="x" s={18} />{ts(text)}</p> : null)
 
 function useForm(send: () => Promise<void>) {
   const [busy, setBusy] = useState(false), [err, setErr] = useState(''), [fields, setFields] = useState<Record<string, string>>({})
@@ -51,7 +51,7 @@ export function SignIn() {
     toast(t('Halo, {0}', me?.name.split(' ')[0] ?? ''))
     if (next?.startsWith('/')) return go(next)
     const org = me?.orgs[0]
-    go(org ? setSpace('org:' + org.id) && ROLE.penerbit.home : ROLE.pemegang.home)
+    go(org ? setSpace('org:' + org.id) && ROLE().penerbit.home : ROLE().pemegang.home)
   })
   const wants = query.get('daftar')
   useEffect(() => { setMode(wants ? 'daftar' : 'masuk'); setSent(false) }, [wants])

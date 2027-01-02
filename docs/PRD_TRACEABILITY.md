@@ -13,7 +13,7 @@ PRD tidak dihapus atau diubah. Kriteria penerimaan di tabel ini berasal dari kod
 | 044, 112 | Profil dan peninjauan penerbit | `routes/admin.ts` | `kredensial.test.ts` | sebagian. Tingkat kepercayaan penerbit belum |
 | 045, 048, 076 | Kendali privasi dan presentasi | `routes/wallet.ts`, `Jawab.tsx` | `pemegang.test.ts`, browser | ada |
 | 051 sampai 060 | Kontrak dan rantai | `VerityAnchor.sol`, `chain.ts` | kontrak, `rantai.uji.ts` | lokal saja. Registri penerbit dan status di rantai sengaja tidak dibuat |
-| 062, 079 | IPFS dan unggah berkas | | | sengaja belum ada, tidak dibutuhkan |
+| 062, 079 | IPFS dan unggah berkas | | | sengaja tidak ada, lihat [ADR-020](architecture/ADR-020-EDUCATIONAL-DOCUMENT-UPLOADS.md) |
 | 063, 077 | Kunci dan rahasia | `crypto.ts`, `kunci.ts`, `config.ts` | `penguatan.test.ts` | sebagian. KMS/HSM belum |
 | 064, 065, 067, 099 | Skema, masa simpan, cadangan | `migrations`, `bersih.ts`, `ops` | `migrasi.test.ts`, `uji-postgres.sh` | ada. Jadwal cadangan belum |
 | 066 | Keutuhan jejak audit | `audit.ts`, `log.ts` | `kredensial.test.ts`, `penguatan.test.ts` | ada |

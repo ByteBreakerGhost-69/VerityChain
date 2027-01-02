@@ -5,7 +5,7 @@ import { type Field as F, type Template } from '../data'
 import { Button, Certificate, Field, Page, Switch } from '../ui'
 import { useThumb } from '../motion'
 import { Icon } from '../pixel/icons'
-import { t } from '../i18n'
+import { t, ts, src } from '../i18n'
 
 const blank = (): Template => ({ id: 'baru', version: 0, name: '', note: '', months: null, fields: [{ key: 'nama', label: t('Nama lengkap'), required: true, sensitive: true, sample: '' }] })
 const same = (a?: Template, b?: Template) => !!a && !!b && JSON.stringify([a.name, a.note, a.months, a.fields]) === JSON.stringify([b.name, b.note, b.months, b.fields])
@@ -33,8 +33,8 @@ export default function Templates() {
   const move = (i: number, d: number) => { setMoved(tpl.fields[i].key); fields((f) => { [f[i], f[i + d]] = [f[i + d], f[i]]; return f }) }
   const patch = (i: number, p: Partial<F>) => fields((f) => { f[i] = { ...f[i], ...p }; return f })
   const save = async () => {
-    if (!tpl.name.trim()) return setErr(t('Nama templat wajib diisi.'))
-    if (tpl.fields.some((f) => !f.label.trim())) return setErr(t('Setiap klaim perlu nama.'))
+    if (!tpl.name.trim()) return setErr(src('Nama templat wajib diisi.'))
+    if (tpl.fields.some((f) => !f.label.trim())) return setErr(src('Setiap klaim perlu nama.'))
     setErr(''); setBusy(true)
     try {
       const r = await act(() => api<Template>('POST', `/orgs/${space!.org!.id}/templates`, { ...(saved && { id }), name: tpl.name, note: tpl.note, months: tpl.months, fields: withKeys(tpl.fields) }))
@@ -56,7 +56,7 @@ export default function Templates() {
             <Switch label={t('{0} wajib', f.label)} on={f.required} onChange={(v) => patch(i, { required: v })}>{t('Wajib')}</Switch><Switch label={t('{0} sensitif', f.label)} on={f.sensitive} onChange={(v) => patch(i, { sensitive: v })}>{t('Sensitif')}</Switch>
             <button className="iconbtn sm" aria-label={t('Hapus {0}', f.label)} disabled={f.key === 'nama'} onClick={() => fields((x) => x.filter((_, k) => k !== i))}><Icon n="trash" s={14} /></button></li>)}</ul>
           <Button icon="plus" onClick={() => fields((x) => [...x, { key: '~' + Date.now(), label: '', required: false, sensitive: false, sample: '' }])}>{t('Tambah klaim')}</Button>
-          {err && <p className="errbox" role="alert"><Icon n="x" s={18} />{err}</p>}
+          {err && <p className="errbox" role="alert"><Icon n="x" s={18} />{ts(err)}</p>}
           <div className="actions end"><Button disabled={!dirty || !saved} onClick={() => saved && setT(saved)}>{t('Batalkan perubahan')}</Button><Button kind="primary" busy={busy} disabled={!dirty || !staff} onClick={() => void save()}>{t('Simpan templat')}</Button></div>
         </section>
         <div className="preview"><Certificate c={{ id: 'VC-XXXX-XXXX', title: tpl.name || t('Tanpa nama'), issuer: space!.name, issuedAt: new Date().toISOString(), expiresAt: until, claims: tpl.fields.map((f) => ({ key: f.key, label: f.label || t('Klaim baru'), value: f.sample || t('Isi klaim'), sensitive: f.sensitive })) }} hidden={tpl.fields.filter((f) => f.sensitive).map((f) => f.key)} /><p className="hint">{t('Mozaik menandai klaim sensitif yang tertutup secara bawaan.')}</p></div>

@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { PixelCanvas, bayer, hashStr, noise } from './engine'
 import { Icon, type IconName } from './icons'
 import { usePrefs } from '../prefs'
+import { t } from '../i18n'
 import type { Result } from '../data'
 
 /** Tanda penerbit: pola simetris 7x7 yang selalu sama untuk nama yang sama. */
@@ -27,7 +28,7 @@ export const StateArt = ({ state, size = 120 }: { state: Result; size?: number }
 /** Nilai klaim yang disembunyikan. */
 export function Mosaic({ seed, w = 40 }: { seed: string; w?: number }) {
   const h = hashStr(seed) % 999
-  return <PixelCanvas w={w} h={6} scale={3} fps={4} className="mosaic" label="Nilai disembunyikan"
+  return <PixelCanvas w={w} h={6} scale={3} fps={4} className="mosaic" label={t('Nilai disembunyikan')}
     draw={(g, f) => { for (let y = 0; y < 6; y++) for (let x = 0; x < w; x++) { const n = noise(x + h, y + (noise(x, y) > 0.8 ? f : 0)); g.fillStyle = n > 0.62 ? '#8a74d8' : n > 0.3 ? '#b9a4ff' : '#dcd1ff'; g.fillRect(x, y, 1, 1) } }} />
 }
 
@@ -37,7 +38,7 @@ export function Fingerprint({ hex, compare, scale = 14 }: { hex: string; compare
   const at = useRef(0)
   useEffect(() => { at.current = 0 }, [hex])
   const bit = (s: string, i: number) => (parseInt(s[i >> 2] || '0', 16) >> (3 - (i & 3))) & 1
-  return <PixelCanvas w={16} h={16} scale={scale} fps={16} className="print" label={`Sidik digital ${hex.slice(0, 8)}`}
+  return <PixelCanvas w={16} h={16} scale={scale} fps={16} className="print" label={t('Sidik digital {0}', hex.slice(0, 8))}
     draw={(g) => {
       const k = reduced ? 99 : at.current++
       for (let i = 0; i < 256; i++) {
