@@ -45,7 +45,7 @@ export function createApp(db: Db) {
     await next()
     c.header('cache-control', 'no-store')
   })
-  api.get('/site', (c) => c.json(site))
+  api.get('/site', (c) => c.json({ ...site, signup: config.mailReady }))
   api.route('/auth', authRoutes(db)); api.route('/wallet', walletRoutes(db)); api.route('/verify', verifyRoute(db)); api.route('/admin', adminRoutes(db)); api.route('/', orgRoutes(db))
   app.get('/.well-known/security.txt', (c) => { const s = securityTxt(); return s ? c.text(s) : c.notFound() })
   app.route('/api', api); app.route('/', publicRoutes(db))

@@ -2,6 +2,7 @@ import { generateKeyPair, exportJWK, importJWK, CompactSign, compactVerify, type
 import { config } from './config.ts'
 import { same, seal, unseal } from './crypto.ts'
 import type { Db, Q } from './db.ts'
+import { wake } from './pekerja.ts'
 import { checkProof, cover, fold, grow, path, siblings, type Spot, Tree } from './merkle.ts'
 
 export async function newKey() {
@@ -15,6 +16,7 @@ export async function appendLeaf(q: Q, hash: Uint8Array): Promise<number> {
   const [r] = await q<{ idx: number }>('insert into log_leaves (idx, hash) select coalesce(max(idx) + 1, 0), $1 from log_leaves returning idx', [hash])
   const have = await nodes(q, siblings(r.idx)), fresh = grow(r.idx, hash, have)
   for (const n of fresh) await q('insert into log_nodes (level, idx, hash) values ($1, $2, $3)', [n.level, n.idx, n.hash])
+  wake('checkpoint')
   return r.idx
 }
 /** Ambil beberapa simpul sekaligus. Simpul yang hilang berarti log rusak, jadi dianggap galat, bukan dilewati. */

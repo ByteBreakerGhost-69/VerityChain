@@ -7,7 +7,7 @@ import { config, PROD } from '../config.ts'
 import { blind, checkPassword, hashPassword, newToken, sha256 } from '../crypto.ts'
 import type { Db, Q } from '../db.ts'
 import { alias, body, confirmed, type Ctx, type Env, Fail, ip, limit, notFound, user, type User, uuid } from '../http.ts'
-import { queueMail } from '../mail.ts'
+import { needMail, queueMail } from '../mail.ts'
 import { type Lang, langOf, SURAT } from '../surat.ts'
 
 const COOKIE = PROD ? '__Host-vc' : 'vc'
@@ -54,7 +54,7 @@ export async function profile(q: Q, u: User) {
 
 export const authRoutes = (db: Db) => new Hono<Env>()
   .post('/register', async (c) => {
-    const b = await body(c, z.object({ email, name, password }))
+    const b = await body(c, z.object({ email, name, password })); needMail()
     await limit(db, 'daftar', ip(c), 10, 3600)
     const hash = await hashPassword(b.password), lang = langOf(c)
     await db.tx(async (q) => {
@@ -92,6 +92,7 @@ export const authRoutes = (db: Db) => new Hono<Env>()
     const [u] = await db.q<{ id: string; password_hash: string; email_verified_at: Date | null; disabled_at: Date | null }>('select id, password_hash, email_verified_at, disabled_at from users where email = $1', [b.email])
     if (!(await checkPassword(b.password, u?.password_hash)) || u.disabled_at) throw new Fail(401, 'salah_masuk', 'Surel atau kata sandi salah.')
     if (!u.email_verified_at) {
+      needMail()
       await limit(db, 'kirim-ulang', b.email, 3, 3600)
       await db.tx(async (q) => queueMail(q, { to: b.email, lang: langOf(c), ...SURAT[langOf(c)].confirm(await emailToken(q, u.id, 'verify', 24)) }))
       throw new Fail(403, 'belum_konfirmasi', 'Surelmu belum dikonfirmasi. Kami sudah mengirim tautan baru.')
@@ -114,7 +115,7 @@ export const authRoutes = (db: Db) => new Hono<Env>()
     return c.json({ ok: true })
   })
   .post('/forgot', async (c) => {
-    const b = await body(c, z.object({ email }))
+    const b = await body(c, z.object({ email })); needMail()
     await limit(db, 'lupa-ip', ip(c), 10, 3600); await limit(db, 'lupa-akun', b.email, 3, 3600)
     await db.tx(async (q) => {
       const [u] = await q<{ id: string; lang: Lang }>('select id, lang from users where email = $1 and email_verified_at is not null and disabled_at is null', [b.email])
