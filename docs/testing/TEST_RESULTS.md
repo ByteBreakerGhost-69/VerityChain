@@ -1,22 +1,25 @@
 # Hasil uji
 
-2 Januari 2027, branch `feat/veritychain-experience-redesign`. Baris backend, kontrak, dan database berasal dari branch `launch/public-beta`; kode servernya tidak berubah sejak itu.
+2 Januari 2027, branch `feat/audit-menyeluruh`. Ringkasan dan tindak lanjutnya ada di [laporan audit](../audit/LAPORAN_AUDIT.md).
 
 | Kelompok | Lolos | Gagal | Dilewati | Di mana |
 |---|---:|---:|---:|---|
-| Backend, database tertanam | 59 | 0 | 0 | lokal dan CI |
+| Backend, database tertanam | 74 | 0 | 0 | lokal dan CI |
 | Backend, PostgreSQL 18 di CI | lolos | 0 | 0 | CI |
 | Backend, PostgreSQL 18 di Neon Singapore | 50 | 0 | 0 | dari laptop, sebelum mode `INLINE_JOBS` ditambahkan |
 | Cadangan dan pemulihan | lolos | | | lokal dan CI |
-| Smart contract | 15 | 0 | 0 | lokal dan CI |
+| Smart contract | 16 | 0 | 0 | lokal dan CI |
 | Penjaga jaringan utama | 1 | 0 | 0 | lokal dan CI |
 | Server dengan Hardhat lokal | 12 | 0 | 0 | lokal dan CI |
-| Seluruh alur lewat browser | 48 | 0 | 0 | Edge di Windows, Chromium di CI |
+| Seluruh alur lewat browser | 56 | 0 | 0 | Edge di Windows, Chromium di CI |
 | Docker Compose mode produksi | lolos | | | CI saja |
 | Slither | lolos, 3 pemeriksa dikecualikan | | | lokal dan CI |
 | Kerentanan npm | 0 di empat folder | | | lokal dan CI |
 | Rahasia di riwayat Git | tidak ditemukan | | | CI |
-| Terjemahan | 807 kalimat lengkap dalam tiga bahasa | | | saat build |
+| Lint (oxlint) | bersih | | | lokal dan CI |
+| Kerentanan di image Docker | 0 tinggi atau kritis yang sudah ada perbaikannya | | | CI |
+| PRD dan OpenAPI cocok dengan kode | lolos | | | lokal dan CI |
+| Terjemahan | 923 kalimat lengkap dalam tiga bahasa | | | saat build |
 
 [Semua run CI](https://github.com/ByteBreakerGhost-69/VerityChain/actions/workflows/ci.yml)
 
@@ -40,12 +43,15 @@ Uji PostgreSQL adalah bagian dari uji backend yang sama, dijalankan di database 
 | Membuka menu bahasa dengan papan ketik memulai dari bahasa pertama, bukan yang sedang dipakai | pencarian elemen mengikuti urutan halaman | cacat aplikasi, ketahuan sebelum digabung |
 | Panduan hijau "Bukti cocok dan masih berlaku" bisa dikira hasil pemeriksaan | tampil di dekat hasil tanpa keterangan | cacat rancangan, ketahuan sebelum digabung |
 | Label mozaik dan sidik untuk pembaca layar selalu berbahasa Indonesia | ditulis langsung di kode | cacat lama |
+| Kode pemulihan dua langkah langsung tertutup sendiri | penutupan jendela sebelumnya ikut mereset | cacat aplikasi, ketahuan sebelum digabung |
+| QR panjang terpotong lingkaran di HP | animasinya sebanding dengan ukuran kode | cacat aplikasi, ketahuan dari gambar, bukan dari uji |
+| Pemindaian image gagal | `npm` bawaan image dasar | celah di dependency |
 | Bilah atas melebar di 390 piksel ke bawah | tombol Masuk tidak muat | cacat aplikasi, ketahuan sebelum digabung |
 
 ## Belum diuji
 
 - HP sungguhan dan aplikasi Safari asli. Mesin WebKit 27.2 (ukuran iPhone dan laptop) dan Firefox 162 sudah lolos untuk halaman publik di [uji asap](SMOKE_TEST.md), bukan untuk alur akun
-- Di situs publik: bukti langsung, lupa sandi, dan undangan. Yang sudah diperiksa di sana ada di [uji asap](SMOKE_TEST.md)
+- Di situs publik: bukti langsung, dan semua yang baru di branch ini. Yang sudah diperiksa di sana ada di [uji asap](SMOKE_TEST.md)
 - Base Sepolia dan MetaMask sungguhan. Pemasangan publik tetap **BLOCKED** karena ETH uji belum tersedia
 - Beban besar dan uji penetrasi dari luar
 - Terjemahan Inggris dan Mandarin oleh penutur asli

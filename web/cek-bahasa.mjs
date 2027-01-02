@@ -4,7 +4,7 @@ const SRC = path.join(import.meta.dirname, 'src'), SERVER = path.join(import.met
 const kamus = Object.fromEntries(await Promise.all(['en', 'zh'].map(async (l) => [l, (await import('./src/bahasa/' + l + '.ts')).default])))
 const kunci = new Map(), S = /(?:'((?:[^'\\]|\\.)*)')/.source, buka = (s) => s.replace(/\\(.)/g, '$1')
 for (const [f, s] of baca(SRC)) for (const m of s.matchAll(new RegExp('\\b(?:tn?|src)\\(' + S, 'g'))) kunci.set(buka(m[1]), 'web/' + f)
-for (const [f, s] of baca(SERVER)) { if (/cli|main|config|chain/.test(f)) continue; for (const m of s.matchAll(new RegExp("(?:new Fail\\(\\d+, '\\w+', |action: (?:\\w+(?: === '\\w+')? \\? )?|message: |min\\(\\d+, |max\\(\\d+, |z\\.email\\()" + S, 'g'))) kunci.set(buka(m[1]), 'server/' + f) }
+for (const [f, s] of baca(SERVER)) { if (/cli|main|config|chain/.test(f)) continue; for (const m of s.matchAll(new RegExp("(?:new Fail\\(\\d+, '\\w+', |action: (?:\\w+(?: === '\\w+')? \\? )?|message: |min\\(\\d+, |max\\(\\d+, |z\\.email\\(|literal\\(\\w+, )" + S, 'g'))) kunci.set(buka(m[1]), 'server/' + f) }
 for (const a of ['Lamaran kerja', 'Pendaftaran studi', 'Akses lokasi kerja']) kunci.set(a, 'web/pages/Detail.tsx')
 let salah = 0; const isian = (s) => (s.match(/\{\d\}/g) ?? []).sort().join()
 for (const [k, f] of kunci) for (const l of ['en', 'zh']) { const v = kamus[l][k]; if (v === undefined || (!v && k)) { salah++; console.log(`BELUM ADA ${l}: ${k}  (${f})`) } else if (isian(v) !== isian(k)) { salah++; console.log(`ISIAN BEDA ${l}: ${k}`) } }

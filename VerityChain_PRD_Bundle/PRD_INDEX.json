@@ -3,720 +3,1698 @@
     "id": "PRD-001",
     "title": "Product Vision and North Star",
     "path": "01_product_strategy/PRD-001-product-vision-and-north-star.md",
-    "priority": "P0"
+    "priority": "P0",
+    "status": "done",
+    "code": [
+      "README.md",
+      "web/src/pages/Landing.tsx"
+    ],
+    "tests": [
+      "e2e/uji.ts"
+    ],
+    "gap": ""
   },
   {
     "id": "PRD-002",
     "title": "Personas and Jobs To Be Done",
     "path": "01_product_strategy/PRD-002-personas-and-jobs-to-be-done.md",
-    "priority": "P0"
+    "priority": "P0",
+    "status": "partial",
+    "code": [
+      "web/src/data.ts",
+      "docs/BACKEND.md"
+    ],
+    "tests": [
+      "e2e/uji.ts"
+    ],
+    "gap": "Peran ada di kode; wawancara dengan pengguna sungguhan belum"
   },
   {
     "id": "PRD-003",
     "title": "MVP Scope and Release Gates",
     "path": "01_product_strategy/PRD-003-mvp-scope-and-release-gates.md",
-    "priority": "P0"
+    "priority": "P0",
+    "status": "done",
+    "code": [
+      "docs/deployment/PUBLIC_BETA_CHECKLIST.md"
+    ],
+    "tests": [
+      "docs/testing/SMOKE_TEST.md"
+    ],
+    "gap": ""
   },
   {
     "id": "PRD-004",
     "title": "Product Requirements Baseline",
     "path": "01_product_strategy/PRD-004-product-requirements-baseline.md",
-    "priority": "P0"
+    "priority": "P0",
+    "status": "done",
+    "code": [
+      "VerityChain_PRD_Bundle/PRD_INDEX.json"
+    ],
+    "tests": [
+      "scripts/cek-prd.mjs"
+    ],
+    "gap": ""
   },
   {
     "id": "PRD-005",
     "title": "Competitive Positioning",
     "path": "01_product_strategy/PRD-005-competitive-positioning.md",
-    "priority": "P0"
+    "priority": "P0",
+    "status": "not-built",
+    "code": [],
+    "tests": [],
+    "gap": "Kajian pesaing belum ditulis"
   },
   {
     "id": "PRD-006",
     "title": "Business Model and Ethical Constraints",
     "path": "01_product_strategy/PRD-006-business-model-and-ethical-constraints.md",
-    "priority": "P0"
+    "priority": "P0",
+    "status": "partial",
+    "code": [
+      "docs/features/DONATION_SYSTEM.md"
+    ],
+    "tests": [
+      "server/test/penguatan.test.ts"
+    ],
+    "gap": "Model harga menunggu keputusan pemilik"
   },
   {
     "id": "PRD-007",
     "title": "Trust and Safety Principles",
     "path": "01_product_strategy/PRD-007-trust-and-safety-principles.md",
-    "priority": "P0"
+    "priority": "P0",
+    "status": "partial",
+    "code": [
+      "web/src/pages/Hukum.tsx",
+      "SECURITY.md",
+      "docs/security/THREAT_MODEL.md"
+    ],
+    "tests": [
+      "server/test/aman.test.ts"
+    ],
+    "gap": "Jalur banding lewat halaman Kontak, belum ada alur di aplikasi"
   },
   {
     "id": "PRD-008",
     "title": "Internationalization Strategy",
     "path": "01_product_strategy/PRD-008-internationalization-strategy.md",
-    "priority": "P0"
+    "priority": "P0",
+    "status": "partial",
+    "code": [
+      "web/src/i18n.ts",
+      "web/cek-bahasa.mjs"
+    ],
+    "tests": [
+      "e2e/uji.ts"
+    ],
+    "gap": "Tiga bahasa lengkap. Tulisan kanan ke kiri belum disiapkan"
   },
   {
     "id": "PRD-009",
     "title": "Roadmap and Dependency Map",
     "path": "01_product_strategy/PRD-009-roadmap-and-dependency-map.md",
-    "priority": "P0"
+    "priority": "P0",
+    "status": "done",
+    "code": [
+      "docs/audit/LAPORAN_AUDIT.md"
+    ],
+    "tests": [],
+    "gap": ""
   },
   {
     "id": "PRD-010",
     "title": "Product Analytics and Success Metrics",
     "path": "01_product_strategy/PRD-010-product-analytics-and-success-metrics.md",
-    "priority": "P0"
+    "priority": "P0",
+    "status": "not-built",
+    "code": [],
+    "tests": [],
+    "gap": "Sengaja tanpa pelacak. Metrik agregat di server belum ada"
   },
   {
     "id": "PRD-011",
     "title": "Information Architecture",
     "path": "02_user_experience/PRD-011-information-architecture.md",
-    "priority": "P0"
+    "priority": "P0",
+    "status": "done",
+    "code": [
+      "web/src/App.tsx",
+      "web/src/router.tsx"
+    ],
+    "tests": [
+      "e2e/uji.ts"
+    ],
+    "gap": ""
   },
   {
     "id": "PRD-012",
     "title": "User Journey Maps",
     "path": "02_user_experience/PRD-012-user-journey-maps.md",
-    "priority": "P0"
+    "priority": "P0",
+    "status": "done",
+    "code": [
+      "web/src/pages/SignIn.tsx",
+      "web/src/pages/Jawab.tsx"
+    ],
+    "tests": [
+      "e2e/uji.ts"
+    ],
+    "gap": ""
   },
   {
     "id": "PRD-013",
     "title": "Design System Foundations",
     "path": "02_user_experience/PRD-013-design-system-foundations.md",
-    "priority": "P0"
+    "priority": "P0",
+    "status": "done",
+    "code": [
+      "web/src/styles.css",
+      "web/src/ui.tsx"
+    ],
+    "tests": [
+      "e2e/uji.ts"
+    ],
+    "gap": ""
   },
   {
     "id": "PRD-014",
     "title": "Visual Identity and Art Direction",
     "path": "02_user_experience/PRD-014-visual-identity-and-art-direction.md",
-    "priority": "P0"
+    "priority": "P0",
+    "status": "done",
+    "code": [
+      "web/src/styles.css"
+    ],
+    "tests": [
+      "e2e/uji.ts"
+    ],
+    "gap": ""
   },
   {
     "id": "PRD-015",
     "title": "Ghost Mascot Character Bible",
     "path": "02_user_experience/PRD-015-ghost-mascot-character-bible.md",
-    "priority": "P0"
+    "priority": "P0",
+    "status": "done",
+    "code": [
+      "web/src/pixel/ghost.tsx"
+    ],
+    "tests": [
+      "e2e/uji.ts"
+    ],
+    "gap": ""
   },
   {
     "id": "PRD-016",
     "title": "Ghost Mascot Motion Library",
     "path": "02_user_experience/PRD-016-ghost-mascot-motion-library.md",
-    "priority": "P0"
+    "priority": "P0",
+    "status": "done",
+    "code": [
+      "web/src/pixel/ghost.tsx",
+      "web/src/motion.tsx"
+    ],
+    "tests": [
+      "e2e/uji.ts"
+    ],
+    "gap": ""
   },
   {
     "id": "PRD-017",
     "title": "Motion Design System",
     "path": "02_user_experience/PRD-017-motion-design-system.md",
-    "priority": "P0"
+    "priority": "P0",
+    "status": "done",
+    "code": [
+      "web/src/motion.tsx",
+      "web/src/styles.css"
+    ],
+    "tests": [
+      "e2e/uji.ts"
+    ],
+    "gap": ""
   },
   {
     "id": "PRD-018",
     "title": "Landing Page Experience",
     "path": "02_user_experience/PRD-018-landing-page-experience.md",
-    "priority": "P0"
+    "priority": "P0",
+    "status": "done",
+    "code": [
+      "web/src/pages/Landing.tsx"
+    ],
+    "tests": [
+      "e2e/uji.ts"
+    ],
+    "gap": ""
   },
   {
     "id": "PRD-019",
     "title": "Dashboard Experience",
     "path": "02_user_experience/PRD-019-dashboard-experience.md",
-    "priority": "P0"
+    "priority": "P0",
+    "status": "done",
+    "code": [
+      "web/src/pages/Issuer.tsx",
+      "web/src/pages/Wallet.tsx",
+      "web/src/pages/Admin.tsx"
+    ],
+    "tests": [
+      "e2e/uji.ts"
+    ],
+    "gap": ""
   },
   {
     "id": "PRD-020",
     "title": "Credential Detail Experience",
     "path": "02_user_experience/PRD-020-credential-detail-experience.md",
-    "priority": "P0"
+    "priority": "P0",
+    "status": "done",
+    "code": [
+      "web/src/pages/Detail.tsx"
+    ],
+    "tests": [
+      "e2e/uji.ts"
+    ],
+    "gap": ""
   },
   {
     "id": "PRD-021",
     "title": "Application Shell and Navigation",
     "path": "03_frontend_ui/PRD-021-application-shell-and-navigation.md",
-    "priority": "P0"
+    "priority": "P0",
+    "status": "done",
+    "code": [
+      "web/src/App.tsx",
+      "web/src/site.tsx"
+    ],
+    "tests": [
+      "e2e/uji.ts"
+    ],
+    "gap": ""
   },
   {
     "id": "PRD-022",
     "title": "Responsive Layout System",
     "path": "03_frontend_ui/PRD-022-responsive-layout-system.md",
-    "priority": "P0"
+    "priority": "P0",
+    "status": "done",
+    "code": [
+      "web/src/styles.css"
+    ],
+    "tests": [
+      "e2e/uji.ts"
+    ],
+    "gap": ""
   },
   {
     "id": "PRD-023",
     "title": "Component Library",
     "path": "03_frontend_ui/PRD-023-component-library.md",
-    "priority": "P0"
+    "priority": "P0",
+    "status": "done",
+    "code": [
+      "web/src/ui.tsx"
+    ],
+    "tests": [
+      "e2e/uji.ts"
+    ],
+    "gap": ""
   },
   {
     "id": "PRD-024",
     "title": "Landing Hero Animation",
     "path": "03_frontend_ui/PRD-024-landing-hero-animation.md",
-    "priority": "P0"
+    "priority": "P0",
+    "status": "done",
+    "code": [
+      "web/src/pages/Landing.tsx"
+    ],
+    "tests": [
+      "e2e/uji.ts"
+    ],
+    "gap": ""
   },
   {
     "id": "PRD-025",
     "title": "Page Transition Choreography",
     "path": "03_frontend_ui/PRD-025-page-transition-choreography.md",
-    "priority": "P0"
+    "priority": "P0",
+    "status": "done",
+    "code": [
+      "web/src/router.tsx",
+      "web/src/App.tsx"
+    ],
+    "tests": [
+      "e2e/uji.ts"
+    ],
+    "gap": ""
   },
   {
     "id": "PRD-026",
     "title": "Dashboard Data Visualization",
     "path": "03_frontend_ui/PRD-026-dashboard-data-visualization.md",
-    "priority": "P0"
+    "priority": "P0",
+    "status": "partial",
+    "code": [
+      "web/src/pages/Issuer.tsx"
+    ],
+    "tests": [
+      "e2e/uji.ts"
+    ],
+    "gap": "Grafik penerbitan ada; pilihan rentang waktu belum"
   },
   {
     "id": "PRD-027",
     "title": "Credential Timeline UI",
     "path": "03_frontend_ui/PRD-027-credential-timeline-ui.md",
-    "priority": "P0"
+    "priority": "P0",
+    "status": "done",
+    "code": [
+      "web/src/pages/Detail.tsx"
+    ],
+    "tests": [
+      "e2e/uji.ts"
+    ],
+    "gap": ""
   },
   {
     "id": "PRD-028",
     "title": "Verification Result States",
     "path": "03_frontend_ui/PRD-028-verification-result-states.md",
-    "priority": "P0"
+    "priority": "P0",
+    "status": "done",
+    "code": [
+      "web/src/pages/Verify.tsx"
+    ],
+    "tests": [
+      "e2e/uji.ts",
+      "server/test/kredensial.test.ts"
+    ],
+    "gap": ""
   },
   {
     "id": "PRD-029",
     "title": "Search and Filtering UI",
     "path": "03_frontend_ui/PRD-029-search-and-filtering-ui.md",
-    "priority": "P0"
+    "priority": "P0",
+    "status": "partial",
+    "code": [
+      "web/src/pages/Issuer.tsx",
+      "server/src/routes/orgs.ts"
+    ],
+    "tests": [
+      "e2e/uji.ts"
+    ],
+    "gap": "Cari dan urut berjalan di peramban; di atas 3.000 kredensial perlu pencarian di server"
   },
   {
     "id": "PRD-030",
     "title": "Form UX and Validation",
     "path": "03_frontend_ui/PRD-030-form-ux-and-validation.md",
-    "priority": "P0"
+    "priority": "P0",
+    "status": "done",
+    "code": [
+      "web/src/ui.tsx",
+      "web/src/pages/Issue.tsx"
+    ],
+    "tests": [
+      "e2e/uji.ts"
+    ],
+    "gap": ""
   },
   {
     "id": "PRD-031",
     "title": "Animation Performance Budget",
     "path": "04_animation_and_mascot/PRD-031-animation-performance-budget.md",
-    "priority": "P1"
+    "priority": "P1",
+    "status": "partial",
+    "code": [
+      "web/src/motion.tsx",
+      "web/src/pixel/engine.tsx"
+    ],
+    "tests": [],
+    "gap": "Jeda di luar layar dan penurunan resolusi ada; anggaran belum diukur otomatis"
   },
   {
     "id": "PRD-032",
     "title": "Reduced Motion and Accessibility",
     "path": "04_animation_and_mascot/PRD-032-reduced-motion-and-accessibility.md",
-    "priority": "P1"
+    "priority": "P1",
+    "status": "done",
+    "code": [
+      "web/src/prefs.tsx",
+      "web/src/styles.css"
+    ],
+    "tests": [
+      "e2e/uji.ts"
+    ],
+    "gap": ""
   },
   {
     "id": "PRD-033",
     "title": "Ghost Mascot States and Context",
     "path": "04_animation_and_mascot/PRD-033-ghost-mascot-states-and-context.md",
-    "priority": "P1"
+    "priority": "P1",
+    "status": "done",
+    "code": [
+      "web/src/pixel/ghost.tsx"
+    ],
+    "tests": [
+      "e2e/uji.ts"
+    ],
+    "gap": ""
   },
   {
     "id": "PRD-034",
     "title": "Ghost Mascot Asset Pipeline",
     "path": "04_animation_and_mascot/PRD-034-ghost-mascot-asset-pipeline.md",
-    "priority": "P1"
+    "priority": "P1",
+    "status": "excluded",
+    "code": [
+      "web/src/pixel/ghost.tsx"
+    ],
+    "tests": [],
+    "gap": "Ghost digambar kode, jadi tidak ada berkas aset yang perlu dikelola"
   },
   {
     "id": "PRD-035",
     "title": "Microinteraction Catalog",
     "path": "04_animation_and_mascot/PRD-035-microinteraction-catalog.md",
-    "priority": "P1"
+    "priority": "P1",
+    "status": "done",
+    "code": [
+      "web/src/styles.css",
+      "web/src/motion.tsx"
+    ],
+    "tests": [
+      "e2e/uji.ts"
+    ],
+    "gap": ""
   },
   {
     "id": "PRD-036",
     "title": "Loading and Progress Animation",
     "path": "04_animation_and_mascot/PRD-036-loading-and-progress-animation.md",
-    "priority": "P1"
+    "priority": "P1",
+    "status": "done",
+    "code": [
+      "web/src/ui.tsx",
+      "web/src/App.tsx"
+    ],
+    "tests": [
+      "e2e/uji.ts"
+    ],
+    "gap": ""
   },
   {
     "id": "PRD-037",
     "title": "Success and Error Motion",
     "path": "04_animation_and_mascot/PRD-037-success-and-error-motion.md",
-    "priority": "P1"
+    "priority": "P1",
+    "status": "done",
+    "code": [
+      "web/src/motion.tsx",
+      "web/src/pages/Verify.tsx"
+    ],
+    "tests": [
+      "e2e/uji.ts"
+    ],
+    "gap": ""
   },
   {
     "id": "PRD-038",
     "title": "3D and WebGL Enhancement Rules",
     "path": "04_animation_and_mascot/PRD-038-3d-and-webgl-enhancement-rules.md",
-    "priority": "P1"
+    "priority": "P1",
+    "status": "excluded",
+    "code": [],
+    "tests": [],
+    "gap": "3D dan WebGL tidak dipakai: canvas 2D sudah cukup dan lebih ringan di HP"
   },
   {
     "id": "PRD-039",
     "title": "Scroll-Driven Storytelling",
     "path": "04_animation_and_mascot/PRD-039-scroll-driven-storytelling.md",
-    "priority": "P1"
+    "priority": "P1",
+    "status": "done",
+    "code": [
+      "web/src/pages/Landing.tsx"
+    ],
+    "tests": [
+      "e2e/uji.ts"
+    ],
+    "gap": ""
   },
   {
     "id": "PRD-040",
     "title": "Animation QA Matrix",
     "path": "04_animation_and_mascot/PRD-040-animation-qa-matrix.md",
-    "priority": "P1"
+    "priority": "P1",
+    "status": "partial",
+    "code": [],
+    "tests": [
+      "e2e/uji.ts"
+    ],
+    "gap": "Gerak dikurangi diuji; perbandingan video antarperangkat belum"
   },
   {
     "id": "PRD-041",
     "title": "Credential Data Model",
     "path": "05_identity_and_credentials/PRD-041-credential-data-model.md",
-    "priority": "P1"
+    "priority": "P1",
+    "status": "done",
+    "code": [
+      "server/migrations/001_awal.sql",
+      "server/src/credentials.ts"
+    ],
+    "tests": [
+      "server/test/kredensial.test.ts"
+    ],
+    "gap": ""
   },
   {
     "id": "PRD-042",
     "title": "Credential Lifecycle",
     "path": "05_identity_and_credentials/PRD-042-credential-lifecycle.md",
-    "priority": "P1"
+    "priority": "P1",
+    "status": "partial",
+    "code": [
+      "server/src/credentials.ts"
+    ],
+    "tests": [
+      "server/test/kredensial.test.ts"
+    ],
+    "gap": "Draf tersimpan di peramban. Status digantikan (superseded) belum ada"
   },
   {
     "id": "PRD-043",
     "title": "Verifiable Credential Compatibility",
     "path": "05_identity_and_credentials/PRD-043-verifiable-credential-compatibility.md",
-    "priority": "P1"
+    "priority": "P1",
+    "status": "partial",
+    "code": [
+      "server/src/sdjwt.ts",
+      "server/src/routes/oid4vci.ts",
+      "server/src/routes/public.ts"
+    ],
+    "tests": [
+      "server/test/pemegang.test.ts",
+      "server/test/aman.test.ts"
+    ],
+    "gap": "SD-JWT VC, Key Binding, dan OpenID4VCI diuji dengan pustaka pihak lain; dompet sungguhan dan OpenID4VP belum"
   },
   {
     "id": "PRD-044",
     "title": "Issuer Organization Profiles",
     "path": "05_identity_and_credentials/PRD-044-issuer-organization-profiles.md",
-    "priority": "P1"
+    "priority": "P1",
+    "status": "partial",
+    "code": [
+      "server/src/routes/orgs.ts",
+      "server/src/routes/admin.ts"
+    ],
+    "tests": [
+      "server/test/kredensial.test.ts"
+    ],
+    "gap": "Halaman profil publik penerbit belum ada"
   },
   {
     "id": "PRD-045",
     "title": "Subject Privacy Controls",
     "path": "05_identity_and_credentials/PRD-045-subject-privacy-controls.md",
-    "priority": "P1"
+    "priority": "P1",
+    "status": "done",
+    "code": [
+      "server/src/routes/wallet.ts",
+      "server/src/sdjwt.ts"
+    ],
+    "tests": [
+      "server/test/pemegang.test.ts",
+      "server/test/kredensial.test.ts"
+    ],
+    "gap": ""
   },
   {
     "id": "PRD-046",
     "title": "Credential Templates",
     "path": "05_identity_and_credentials/PRD-046-credential-templates.md",
-    "priority": "P1"
+    "priority": "P1",
+    "status": "partial",
+    "code": [
+      "server/src/routes/orgs.ts",
+      "web/src/pages/Templates.tsx"
+    ],
+    "tests": [
+      "server/test/kredensial.test.ts"
+    ],
+    "gap": "Templat ijazah dan transkrip disusun bersama pemilik"
   },
   {
     "id": "PRD-047",
     "title": "Credential Issuance Workflow",
     "path": "05_identity_and_credentials/PRD-047-credential-issuance-workflow.md",
-    "priority": "P1"
+    "priority": "P1",
+    "status": "partial",
+    "code": [
+      "server/src/credentials.ts",
+      "web/src/pages/Issue.tsx"
+    ],
+    "tests": [
+      "server/test/kredensial.test.ts",
+      "server/test/aman.test.ts"
+    ],
+    "gap": "Persetujuan dua orang sebelum terbit belum ada"
   },
   {
     "id": "PRD-048",
     "title": "Credential Presentation Workflow",
     "path": "05_identity_and_credentials/PRD-048-credential-presentation-workflow.md",
-    "priority": "P1"
+    "priority": "P1",
+    "status": "done",
+    "code": [
+      "server/src/routes/wallet.ts",
+      "web/src/pages/Jawab.tsx"
+    ],
+    "tests": [
+      "server/test/pemegang.test.ts",
+      "e2e/uji.ts"
+    ],
+    "gap": ""
   },
   {
     "id": "PRD-049",
     "title": "Credential Revocation Registry",
     "path": "05_identity_and_credentials/PRD-049-credential-revocation-registry.md",
-    "priority": "P1"
+    "priority": "P1",
+    "status": "done",
+    "code": [
+      "server/src/routes/public.ts"
+    ],
+    "tests": [
+      "server/test/kredensial.test.ts",
+      "server/test/pemegang.test.ts"
+    ],
+    "gap": ""
   },
   {
     "id": "PRD-050",
     "title": "Credential Expiration and Renewal",
     "path": "05_identity_and_credentials/PRD-050-credential-expiration-and-renewal.md",
-    "priority": "P1"
+    "priority": "P1",
+    "status": "partial",
+    "code": [
+      "server/src/credentials.ts"
+    ],
+    "tests": [
+      "server/test/aman.test.ts",
+      "server/test/pemegang.test.ts"
+    ],
+    "gap": "Pengingat dan perpanjangan belum ada"
   },
   {
     "id": "PRD-051",
     "title": "Chain Selection and Decision Record",
     "path": "06_blockchain_and_smart_contracts/PRD-051-chain-selection-and-decision-record.md",
-    "priority": "P1"
+    "priority": "P1",
+    "status": "done",
+    "code": [
+      "docs/BLOCKCHAIN.md"
+    ],
+    "tests": [],
+    "gap": ""
   },
   {
     "id": "PRD-052",
     "title": "On-Chain Data Minimization",
     "path": "06_blockchain_and_smart_contracts/PRD-052-on-chain-data-minimization.md",
-    "priority": "P1"
+    "priority": "P1",
+    "status": "done",
+    "code": [
+      "contracts/src/VerityAnchor.sol"
+    ],
+    "tests": [
+      "contracts/test/VerityAnchor.t.sol",
+      "server/test/rantai.uji.ts"
+    ],
+    "gap": ""
   },
   {
     "id": "PRD-053",
     "title": "Credential Registry Contract",
     "path": "06_blockchain_and_smart_contracts/PRD-053-credential-registry-contract.md",
-    "priority": "P1"
+    "priority": "P1",
+    "status": "done",
+    "code": [
+      "contracts/src/VerityAnchor.sol"
+    ],
+    "tests": [
+      "contracts/test/VerityAnchor.t.sol"
+    ],
+    "gap": ""
   },
   {
     "id": "PRD-054",
     "title": "Issuer Registry Contract",
     "path": "06_blockchain_and_smart_contracts/PRD-054-issuer-registry-contract.md",
-    "priority": "P1"
+    "priority": "P1",
+    "status": "excluded",
+    "code": [
+      "docs/BLOCKCHAIN.md"
+    ],
+    "tests": [],
+    "gap": "Daftar penerbit di rantai akan membuat identitasnya permanen dan publik. Dipakai JWKS di server"
   },
   {
     "id": "PRD-055",
     "title": "Revocation Status Contract",
     "path": "06_blockchain_and_smart_contracts/PRD-055-revocation-status-contract.md",
-    "priority": "P1"
+    "priority": "P1",
+    "status": "excluded",
+    "code": [
+      "server/src/routes/public.ts"
+    ],
+    "tests": [
+      "server/test/kredensial.test.ts"
+    ],
+    "gap": "Status berubah cepat dan harus bisa dipulihkan; dipakai daftar status bertanda tangan"
   },
   {
     "id": "PRD-056",
     "title": "Contract Access Control",
     "path": "06_blockchain_and_smart_contracts/PRD-056-contract-access-control.md",
-    "priority": "P1"
+    "priority": "P1",
+    "status": "partial",
+    "code": [
+      "contracts/src/VerityAnchor.sol"
+    ],
+    "tests": [
+      "contracts/test/VerityAnchor.t.sol"
+    ],
+    "gap": "Peran terpisah dijaga kontrak; dompet multisig pemilik belum dibuat"
   },
   {
     "id": "PRD-057",
     "title": "Contract Upgradeability Policy",
     "path": "06_blockchain_and_smart_contracts/PRD-057-contract-upgradeability-policy.md",
-    "priority": "P1"
+    "priority": "P1",
+    "status": "done",
+    "code": [
+      "contracts/src/VerityAnchor.sol",
+      "docs/BLOCKCHAIN.md"
+    ],
+    "tests": [
+      "contracts/test/VerityAnchor.t.sol"
+    ],
+    "gap": ""
   },
   {
     "id": "PRD-058",
     "title": "Gas and Transaction UX",
     "path": "06_blockchain_and_smart_contracts/PRD-058-gas-and-transaction-ux.md",
-    "priority": "P1"
+    "priority": "P1",
+    "status": "done",
+    "code": [
+      "server/src/chain.ts"
+    ],
+    "tests": [
+      "server/test/rantai.uji.ts"
+    ],
+    "gap": ""
   },
   {
     "id": "PRD-059",
     "title": "Event Indexing Requirements",
     "path": "06_blockchain_and_smart_contracts/PRD-059-event-indexing-requirements.md",
-    "priority": "P1"
+    "priority": "P1",
+    "status": "done",
+    "code": [
+      "server/src/chain.ts"
+    ],
+    "tests": [
+      "server/test/rantai.uji.ts"
+    ],
+    "gap": ""
   },
   {
     "id": "PRD-060",
     "title": "Smart Contract Security Review",
     "path": "06_blockchain_and_smart_contracts/PRD-060-smart-contract-security-review.md",
-    "priority": "P1"
+    "priority": "P1",
+    "status": "blocked",
+    "code": [
+      "docs/security/SMART_CONTRACT_SECURITY.md"
+    ],
+    "tests": [
+      "contracts/test/VerityAnchor.t.sol"
+    ],
+    "gap": "Slither, fuzz, dan invarian lolos. Audit independen belum dilakukan"
   },
   {
     "id": "PRD-061",
     "title": "Off-Chain Storage Architecture",
     "path": "07_storage_and_data/PRD-061-off-chain-storage-architecture.md",
-    "priority": "P1"
+    "priority": "P1",
+    "status": "done",
+    "code": [
+      "server/src/crypto.ts",
+      "server/migrations/001_awal.sql"
+    ],
+    "tests": [
+      "server/test/kredensial.test.ts"
+    ],
+    "gap": ""
   },
   {
     "id": "PRD-062",
     "title": "IPFS and Content Addressing",
     "path": "07_storage_and_data/PRD-062-ipfs-and-content-addressing.md",
-    "priority": "P1"
+    "priority": "P1",
+    "status": "excluded",
+    "code": [
+      "docs/architecture/ADR-020-EDUCATIONAL-DOCUMENT-UPLOADS.md"
+    ],
+    "tests": [],
+    "gap": "Isi kredensial tidak boleh tersebar di jaringan yang tidak bisa dihapus"
   },
   {
     "id": "PRD-063",
     "title": "Encryption and Key Management",
     "path": "07_storage_and_data/PRD-063-encryption-and-key-management.md",
-    "priority": "P1"
+    "priority": "P1",
+    "status": "partial",
+    "code": [
+      "server/src/crypto.ts",
+      "server/src/kunci.ts",
+      "docs/architecture/ADR-021-KUNCI-KMS-HSM.md"
+    ],
+    "tests": [
+      "server/test/penguatan.test.ts",
+      "server/test/aman.test.ts"
+    ],
+    "gap": "Enkripsi amplop dan pemutaran ada; KMS atau HSM belum"
   },
   {
     "id": "PRD-064",
     "title": "Database Schema and Migrations",
     "path": "07_storage_and_data/PRD-064-database-schema-and-migrations.md",
-    "priority": "P1"
+    "priority": "P1",
+    "status": "done",
+    "code": [
+      "server/migrations/005_dua_langkah_dan_privasi.sql",
+      "server/src/db.ts"
+    ],
+    "tests": [
+      "server/test/migrasi.test.ts"
+    ],
+    "gap": ""
   },
   {
     "id": "PRD-065",
     "title": "Data Retention and Deletion",
     "path": "07_storage_and_data/PRD-065-data-retention-and-deletion.md",
-    "priority": "P1"
+    "priority": "P1",
+    "status": "done",
+    "code": [
+      "server/src/bersih.ts",
+      "docs/legal/MASA_SIMPAN.md"
+    ],
+    "tests": [
+      "server/test/penguatan.test.ts"
+    ],
+    "gap": ""
   },
   {
     "id": "PRD-066",
     "title": "Audit Log Integrity",
     "path": "07_storage_and_data/PRD-066-audit-log-integrity.md",
-    "priority": "P1"
+    "priority": "P1",
+    "status": "done",
+    "code": [
+      "server/src/audit.ts"
+    ],
+    "tests": [
+      "server/test/kredensial.test.ts",
+      "server/test/penguatan.test.ts"
+    ],
+    "gap": ""
   },
   {
     "id": "PRD-067",
     "title": "Backup and Restore",
     "path": "07_storage_and_data/PRD-067-backup-and-restore.md",
-    "priority": "P1"
+    "priority": "P1",
+    "status": "partial",
+    "code": [
+      "server/ops/cadangan.ts",
+      "docs/deployment/BACKUP_AND_RECOVERY.md"
+    ],
+    "tests": [
+      "server/ops/uji-postgres.sh"
+    ],
+    "gap": "Alat dan uji pulih ada; jadwal rutin belum"
   },
   {
     "id": "PRD-068",
     "title": "Data Residency and Tenant Isolation",
     "path": "07_storage_and_data/PRD-068-data-residency-and-tenant-isolation.md",
-    "priority": "P1"
+    "priority": "P1",
+    "status": "partial",
+    "code": [
+      "server/src/http.ts",
+      "docs/legal/KEPATUHAN_PDP.md"
+    ],
+    "tests": [
+      "server/test/kredensial.test.ts"
+    ],
+    "gap": "Isolasi diuji. Data disimpan di Singapura, perlu tinjauan hukum"
   },
   {
     "id": "PRD-069",
     "title": "Search Index Privacy",
     "path": "07_storage_and_data/PRD-069-search-index-privacy.md",
-    "priority": "P1"
+    "priority": "P1",
+    "status": "done",
+    "code": [
+      "server/src/crypto.ts"
+    ],
+    "tests": [
+      "server/test/kredensial.test.ts"
+    ],
+    "gap": ""
   },
   {
     "id": "PRD-070",
     "title": "Data Quality and Validation",
     "path": "07_storage_and_data/PRD-070-data-quality-and-validation.md",
-    "priority": "P1"
+    "priority": "P1",
+    "status": "done",
+    "code": [
+      "server/src/credentials.ts",
+      "server/src/routes/orgs.ts"
+    ],
+    "tests": [
+      "server/test/kredensial.test.ts"
+    ],
+    "gap": ""
   },
   {
     "id": "PRD-071",
     "title": "Threat Model and Trust Boundaries",
     "path": "08_security_privacy_compliance/PRD-071-threat-model-and-trust-boundaries.md",
-    "priority": "P1"
+    "priority": "P1",
+    "status": "done",
+    "code": [
+      "docs/security/THREAT_MODEL.md"
+    ],
+    "tests": [
+      "server/test/pemegang.test.ts"
+    ],
+    "gap": ""
   },
   {
     "id": "PRD-072",
     "title": "Authentication and Session Security",
     "path": "08_security_privacy_compliance/PRD-072-authentication-and-session-security.md",
-    "priority": "P1"
+    "priority": "P1",
+    "status": "partial",
+    "code": [
+      "server/src/routes/auth.ts",
+      "server/src/totp.ts",
+      "web/src/pages/Keamanan.tsx"
+    ],
+    "tests": [
+      "server/test/aman.test.ts",
+      "server/test/akun.test.ts",
+      "e2e/uji.ts"
+    ],
+    "gap": "Verifikasi dua langkah dan kelola perangkat ada; passkey belum"
   },
   {
     "id": "PRD-073",
     "title": "Wallet Connection Security",
     "path": "08_security_privacy_compliance/PRD-073-wallet-connection-security.md",
-    "priority": "P1"
+    "priority": "P1",
+    "status": "excluded",
+    "code": [
+      "contracts/scripts/pasang.html"
+    ],
+    "tests": [],
+    "gap": "Dompet kripto tidak dipakai untuk masuk. Hanya ada di skrip pemasangan kontrak"
   },
   {
     "id": "PRD-074",
     "title": "Authorization and Tenant RBAC",
     "path": "08_security_privacy_compliance/PRD-074-authorization-and-tenant-rbac.md",
-    "priority": "P1"
+    "priority": "P1",
+    "status": "done",
+    "code": [
+      "server/src/http.ts"
+    ],
+    "tests": [
+      "server/test/kredensial.test.ts"
+    ],
+    "gap": ""
   },
   {
     "id": "PRD-075",
     "title": "Privacy Impact Assessment",
     "path": "08_security_privacy_compliance/PRD-075-privacy-impact-assessment.md",
-    "priority": "P1"
+    "priority": "P1",
+    "status": "partial",
+    "code": [
+      "docs/legal/KEPATUHAN_PDP.md"
+    ],
+    "tests": [],
+    "gap": "Draf penilaian dampak ada; tinjauan ahli hukum belum"
   },
   {
     "id": "PRD-076",
     "title": "Consent and Disclosure Records",
     "path": "08_security_privacy_compliance/PRD-076-consent-and-disclosure-records.md",
-    "priority": "P1"
+    "priority": "P1",
+    "status": "done",
+    "code": [
+      "server/src/routes/wallet.ts",
+      "server/src/ketentuan.ts"
+    ],
+    "tests": [
+      "server/test/kredensial.test.ts",
+      "server/test/aman.test.ts"
+    ],
+    "gap": ""
   },
   {
     "id": "PRD-077",
     "title": "Secrets and Environment Management",
     "path": "08_security_privacy_compliance/PRD-077-secrets-and-environment-management.md",
-    "priority": "P1"
+    "priority": "P1",
+    "status": "done",
+    "code": [
+      "server/src/config.ts",
+      "server/src/kunci.ts",
+      ".github/workflows/ci.yml"
+    ],
+    "tests": [
+      "server/test/penguatan.test.ts"
+    ],
+    "gap": ""
   },
   {
     "id": "PRD-078",
     "title": "API Abuse Protection",
     "path": "08_security_privacy_compliance/PRD-078-api-abuse-protection.md",
-    "priority": "P1"
+    "priority": "P1",
+    "status": "done",
+    "code": [
+      "server/src/http.ts",
+      "server/src/routes/auth.ts"
+    ],
+    "tests": [
+      "server/test/aman.test.ts",
+      "server/test/akun.test.ts",
+      "server/test/penguatan.test.ts"
+    ],
+    "gap": ""
   },
   {
     "id": "PRD-079",
     "title": "Secure File Uploads",
     "path": "08_security_privacy_compliance/PRD-079-secure-file-uploads.md",
-    "priority": "P1"
+    "priority": "P1",
+    "status": "excluded",
+    "code": [
+      "docs/architecture/ADR-020-EDUCATIONAL-DOCUMENT-UPLOADS.md"
+    ],
+    "tests": [],
+    "gap": "Unggah berkas sengaja belum dibuka sampai ada pemeriksaan malware dan karantina"
   },
   {
     "id": "PRD-080",
     "title": "Vulnerability Disclosure and Incident Response",
     "path": "08_security_privacy_compliance/PRD-080-vulnerability-disclosure-and-incident-response.md",
-    "priority": "P1"
+    "priority": "P1",
+    "status": "partial",
+    "code": [
+      "SECURITY.md",
+      "docs/operations/TANGGAP_INSIDEN.md",
+      "server/src/situs.ts"
+    ],
+    "tests": [
+      "server/test/penguatan.test.ts"
+    ],
+    "gap": "Surel khusus keamanan menunggu pemilik; latihan insiden belum"
   },
   {
     "id": "PRD-081",
     "title": "Public API Standards",
     "path": "09_api_integrations/PRD-081-public-api-standards.md",
-    "priority": "P2"
+    "priority": "P2",
+    "status": "done",
+    "code": [
+      "docs/api/openapi.json",
+      "server/src/http.ts"
+    ],
+    "tests": [
+      "server/test/kontrak-api.test.ts"
+    ],
+    "gap": ""
   },
   {
     "id": "PRD-082",
     "title": "Credential Issuance API",
     "path": "09_api_integrations/PRD-082-credential-issuance-api.md",
-    "priority": "P2"
+    "priority": "P2",
+    "status": "done",
+    "code": [
+      "server/src/routes/orgs.ts",
+      "docs/api/openapi.json"
+    ],
+    "tests": [
+      "server/test/kredensial.test.ts",
+      "server/test/kontrak-api.test.ts"
+    ],
+    "gap": ""
   },
   {
     "id": "PRD-083",
     "title": "Credential Verification API",
     "path": "09_api_integrations/PRD-083-credential-verification-api.md",
-    "priority": "P2"
+    "priority": "P2",
+    "status": "done",
+    "code": [
+      "server/src/routes/public.ts",
+      "docs/api/openapi.json"
+    ],
+    "tests": [
+      "server/test/kredensial.test.ts",
+      "server/test/kontrak-api.test.ts"
+    ],
+    "gap": ""
   },
   {
     "id": "PRD-084",
     "title": "Issuer Administration API",
     "path": "09_api_integrations/PRD-084-issuer-administration-api.md",
-    "priority": "P2"
+    "priority": "P2",
+    "status": "done",
+    "code": [
+      "server/src/routes/orgs.ts",
+      "server/src/routes/admin.ts"
+    ],
+    "tests": [
+      "server/test/kredensial.test.ts"
+    ],
+    "gap": ""
   },
   {
     "id": "PRD-085",
     "title": "Webhook Delivery System",
     "path": "09_api_integrations/PRD-085-webhook-delivery-system.md",
-    "priority": "P2"
+    "priority": "P2",
+    "status": "not-built",
+    "code": [],
+    "tests": [],
+    "gap": "Webhook belum ada"
   },
   {
     "id": "PRD-086",
     "title": "Wallet Provider Integration",
     "path": "09_api_integrations/PRD-086-wallet-provider-integration.md",
-    "priority": "P2"
+    "priority": "P2",
+    "status": "partial",
+    "code": [
+      "server/src/routes/oid4vci.ts"
+    ],
+    "tests": [
+      "server/test/aman.test.ts"
+    ],
+    "gap": "Lewat OpenID4VCI, mati secara bawaan sampai dicoba dengan dompet sungguhan"
   },
   {
     "id": "PRD-087",
     "title": "Identity Provider Integration",
     "path": "09_api_integrations/PRD-087-identity-provider-integration.md",
-    "priority": "P2"
+    "priority": "P2",
+    "status": "not-built",
+    "code": [],
+    "tests": [],
+    "gap": "SSO perusahaan belum ada"
   },
   {
     "id": "PRD-088",
     "title": "Email Notification Integration",
     "path": "09_api_integrations/PRD-088-email-notification-integration.md",
-    "priority": "P2"
+    "priority": "P2",
+    "status": "partial",
+    "code": [
+      "server/src/mail.ts",
+      "server/src/surat.ts"
+    ],
+    "tests": [
+      "server/test/akun.test.ts",
+      "server/test/aman.test.ts"
+    ],
+    "gap": "Tiga bahasa dan percobaan ulang ada; penanganan surel mental belum"
   },
   {
     "id": "PRD-089",
     "title": "QR and Deep-Link Integration",
     "path": "09_api_integrations/PRD-089-qr-and-deep-link-integration.md",
-    "priority": "P2"
+    "priority": "P2",
+    "status": "done",
+    "code": [
+      "web/src/qr.tsx",
+      "web/src/pages/Jawab.tsx"
+    ],
+    "tests": [
+      "e2e/uji.ts"
+    ],
+    "gap": ""
   },
   {
     "id": "PRD-090",
     "title": "Third-Party Integration Governance",
     "path": "09_api_integrations/PRD-090-third-party-integration-governance.md",
-    "priority": "P2"
+    "priority": "P2",
+    "status": "partial",
+    "code": [
+      "docs/security/DEPENDENCY_AUDIT.md",
+      "docs/legal/KEPATUHAN_PDP.md"
+    ],
+    "tests": [],
+    "gap": "Daftar pemroses ada; perjanjian pemrosesan data belum diperiksa pemilik"
   },
   {
     "id": "PRD-091",
     "title": "Service Architecture",
     "path": "10_backend_operations/PRD-091-service-architecture.md",
-    "priority": "P2"
+    "priority": "P2",
+    "status": "done",
+    "code": [
+      "docs/BACKEND.md",
+      "server/src/app.ts"
+    ],
+    "tests": [
+      "server/test/penguatan.test.ts"
+    ],
+    "gap": ""
   },
   {
     "id": "PRD-092",
     "title": "Queue and Background Jobs",
     "path": "10_backend_operations/PRD-092-queue-and-background-jobs.md",
-    "priority": "P2"
+    "priority": "P2",
+    "status": "done",
+    "code": [
+      "server/src/pekerja.ts",
+      "server/src/mail.ts",
+      "server/src/routes/admin.ts"
+    ],
+    "tests": [
+      "server/test/penguatan.test.ts",
+      "server/test/aman.test.ts"
+    ],
+    "gap": ""
   },
   {
     "id": "PRD-093",
     "title": "Observability and Logging",
     "path": "10_backend_operations/PRD-093-observability-and-logging.md",
-    "priority": "P2"
+    "priority": "P2",
+    "status": "partial",
+    "code": [
+      "server/src/app.ts",
+      "server/src/routes/admin.ts"
+    ],
+    "tests": [
+      "server/test/aman.test.ts"
+    ],
+    "gap": "Log terstruktur dan keadaan server ada; metrik dan peringatan otomatis belum"
   },
   {
     "id": "PRD-094",
     "title": "Service-Level Objectives",
     "path": "10_backend_operations/PRD-094-service-level-objectives.md",
-    "priority": "P2"
+    "priority": "P2",
+    "status": "partial",
+    "code": [
+      "docs/operations/SASARAN_LAYANAN.md"
+    ],
+    "tests": [],
+    "gap": "Sasaran ditulis; pengukuran otomatis belum"
   },
   {
     "id": "PRD-095",
     "title": "Caching Strategy",
     "path": "10_backend_operations/PRD-095-caching-strategy.md",
-    "priority": "P2"
+    "priority": "P2",
+    "status": "done",
+    "code": [
+      "server/src/routes/public.ts",
+      "server/src/app.ts"
+    ],
+    "tests": [
+      "server/test/kredensial.test.ts"
+    ],
+    "gap": ""
   },
   {
     "id": "PRD-096",
     "title": "Feature Flag Governance",
     "path": "10_backend_operations/PRD-096-feature-flag-governance.md",
-    "priority": "P2"
+    "priority": "P2",
+    "status": "partial",
+    "code": [
+      "server/src/config.ts"
+    ],
+    "tests": [
+      "server/test/aman.test.ts"
+    ],
+    "gap": "Saklar lewat variabel lingkungan; tanpa peluncuran bertahap"
   },
   {
     "id": "PRD-097",
     "title": "Configuration Management",
     "path": "10_backend_operations/PRD-097-configuration-management.md",
-    "priority": "P2"
+    "priority": "P2",
+    "status": "done",
+    "code": [
+      "server/src/config.ts",
+      "server/.env.example"
+    ],
+    "tests": [
+      "server/test/penguatan.test.ts"
+    ],
+    "gap": ""
   },
   {
     "id": "PRD-098",
     "title": "Deployment and Rollback",
     "path": "10_backend_operations/PRD-098-deployment-and-rollback.md",
-    "priority": "P2"
+    "priority": "P2",
+    "status": "done",
+    "code": [
+      "docs/deployment/DEPLOYMENT_GUIDE.md",
+      "vercel.json"
+    ],
+    "tests": [
+      "server/ops/uji-docker.sh"
+    ],
+    "gap": ""
   },
   {
     "id": "PRD-099",
     "title": "Disaster Recovery",
     "path": "10_backend_operations/PRD-099-disaster-recovery.md",
-    "priority": "P2"
+    "priority": "P2",
+    "status": "partial",
+    "code": [
+      "docs/deployment/BACKUP_AND_RECOVERY.md",
+      "docs/operations/TANGGAP_INSIDEN.md"
+    ],
+    "tests": [
+      "server/ops/uji-postgres.sh"
+    ],
+    "gap": "Pemulihan pernah dicoba sekali; latihan rutin belum"
   },
   {
     "id": "PRD-100",
     "title": "Capacity and Load Planning",
     "path": "10_backend_operations/PRD-100-capacity-and-load-planning.md",
-    "priority": "P2"
+    "priority": "P2",
+    "status": "partial",
+    "code": [
+      "server/bench/merkle.ts",
+      "docs/testing/PERFORMANCE_BENCHMARKS.md"
+    ],
+    "tests": [],
+    "gap": "Log Merkle diukur; uji beban HTTP belum"
   },
   {
     "id": "PRD-101",
     "title": "Quality Strategy and Test Pyramid",
     "path": "11_testing_quality/PRD-101-quality-strategy-and-test-pyramid.md",
-    "priority": "P2"
+    "priority": "P2",
+    "status": "done",
+    "code": [
+      "docs/testing/TEST_STRATEGY.md"
+    ],
+    "tests": [
+      "server/test/inti.test.ts"
+    ],
+    "gap": ""
   },
   {
     "id": "PRD-102",
     "title": "Credential Lifecycle Test Plan",
     "path": "11_testing_quality/PRD-102-credential-lifecycle-test-plan.md",
-    "priority": "P2"
+    "priority": "P2",
+    "status": "done",
+    "code": [],
+    "tests": [
+      "server/test/kredensial.test.ts",
+      "server/test/aman.test.ts"
+    ],
+    "gap": ""
   },
   {
     "id": "PRD-103",
     "title": "Cryptographic Verification Test Plan",
     "path": "11_testing_quality/PRD-103-cryptographic-verification-test-plan.md",
-    "priority": "P2"
+    "priority": "P2",
+    "status": "done",
+    "code": [],
+    "tests": [
+      "server/test/inti.test.ts",
+      "server/test/pemegang.test.ts"
+    ],
+    "gap": ""
   },
   {
     "id": "PRD-104",
     "title": "Smart Contract Unit and Invariant Tests",
     "path": "11_testing_quality/PRD-104-smart-contract-unit-and-invariant-tests.md",
-    "priority": "P2"
+    "priority": "P2",
+    "status": "done",
+    "code": [
+      "contracts/src/VerityAnchor.sol"
+    ],
+    "tests": [
+      "contracts/test/VerityAnchor.t.sol"
+    ],
+    "gap": ""
   },
   {
     "id": "PRD-105",
     "title": "API Contract Testing",
     "path": "11_testing_quality/PRD-105-api-contract-testing.md",
-    "priority": "P2"
+    "priority": "P2",
+    "status": "done",
+    "code": [
+      "docs/api/openapi.json"
+    ],
+    "tests": [
+      "server/test/kontrak-api.test.ts"
+    ],
+    "gap": ""
   },
   {
     "id": "PRD-106",
     "title": "Visual Regression Testing",
     "path": "11_testing_quality/PRD-106-visual-regression-testing.md",
-    "priority": "P2"
+    "priority": "P2",
+    "status": "not-built",
+    "code": [],
+    "tests": [],
+    "gap": "Gambar diambil di tiap uji, tetapi belum dibandingkan otomatis"
   },
   {
     "id": "PRD-107",
     "title": "Accessibility Test Plan",
     "path": "11_testing_quality/PRD-107-accessibility-test-plan.md",
-    "priority": "P2"
+    "priority": "P2",
+    "status": "partial",
+    "code": [],
+    "tests": [
+      "e2e/uji.ts"
+    ],
+    "gap": "axe-core di semua layar; pembaca layar sungguhan belum dicoba"
   },
   {
     "id": "PRD-108",
     "title": "Performance Test Plan",
     "path": "11_testing_quality/PRD-108-performance-test-plan.md",
-    "priority": "P2"
+    "priority": "P2",
+    "status": "partial",
+    "code": [
+      "docs/testing/PERFORMANCE_BENCHMARKS.md"
+    ],
+    "tests": [],
+    "gap": "LCP, INP, dan CLS belum diukur otomatis"
   },
   {
     "id": "PRD-109",
     "title": "Cross-Browser and Device Matrix",
     "path": "11_testing_quality/PRD-109-cross-browser-and-device-matrix.md",
-    "priority": "P2"
+    "priority": "P2",
+    "status": "partial",
+    "code": [
+      "docs/testing/SMOKE_TEST.md"
+    ],
+    "tests": [
+      "e2e/uji.ts"
+    ],
+    "gap": "Edge otomatis, WebKit dan Firefox diuji manual; HP sungguhan sebagian"
   },
   {
     "id": "PRD-110",
     "title": "Release Readiness Checklist",
     "path": "11_testing_quality/PRD-110-release-readiness-checklist.md",
-    "priority": "P2"
+    "priority": "P2",
+    "status": "done",
+    "code": [
+      "docs/deployment/PUBLIC_BETA_CHECKLIST.md",
+      "docs/audit/LAPORAN_AUDIT.md"
+    ],
+    "tests": [],
+    "gap": ""
   },
   {
     "id": "PRD-111",
     "title": "Governance and Decision Rights",
     "path": "12_governance_docs_delivery/PRD-111-governance-and-decision-rights.md",
-    "priority": "P2"
+    "priority": "P2",
+    "status": "not-built",
+    "code": [],
+    "tests": [],
+    "gap": "Hak memutuskan masih di satu pemilik; belum ditulis"
   },
   {
     "id": "PRD-112",
     "title": "Issuer Onboarding and Due Diligence",
     "path": "12_governance_docs_delivery/PRD-112-issuer-onboarding-and-due-diligence.md",
-    "priority": "P2"
+    "priority": "P2",
+    "status": "partial",
+    "code": [
+      "server/src/routes/admin.ts",
+      "web/src/pages/Admin.tsx"
+    ],
+    "tests": [
+      "server/test/kredensial.test.ts"
+    ],
+    "gap": "Peninjauan dan tinjau ulang tahunan ada; daftar dokumen yang wajib belum ditetapkan"
   },
   {
     "id": "PRD-113",
     "title": "Verifier Onboarding",
     "path": "12_governance_docs_delivery/PRD-113-verifier-onboarding.md",
-    "priority": "P2"
+    "priority": "P2",
+    "status": "excluded",
+    "code": [
+      "server/src/routes/public.ts"
+    ],
+    "tests": [
+      "server/test/kredensial.test.ts"
+    ],
+    "gap": "Pemeriksa sengaja tidak perlu mendaftar"
   },
   {
     "id": "PRD-114",
     "title": "Support and Dispute Resolution",
     "path": "12_governance_docs_delivery/PRD-114-support-and-dispute-resolution.md",
-    "priority": "P2"
+    "priority": "P2",
+    "status": "partial",
+    "code": [
+      "web/src/pages/Kontak.tsx",
+      "web/src/pages/Hukum.tsx"
+    ],
+    "tests": [
+      "e2e/uji.ts"
+    ],
+    "gap": "Alur sengketa di aplikasi belum ada"
   },
   {
     "id": "PRD-115",
     "title": "Admin Console Requirements",
     "path": "12_governance_docs_delivery/PRD-115-admin-console-requirements.md",
-    "priority": "P2"
+    "priority": "P2",
+    "status": "done",
+    "code": [
+      "web/src/pages/Admin.tsx",
+      "server/src/routes/admin.ts"
+    ],
+    "tests": [
+      "server/test/kredensial.test.ts",
+      "server/test/aman.test.ts"
+    ],
+    "gap": ""
   },
   {
     "id": "PRD-116",
     "title": "Documentation Information Architecture",
     "path": "12_governance_docs_delivery/PRD-116-documentation-information-architecture.md",
-    "priority": "P2"
+    "priority": "P2",
+    "status": "done",
+    "code": [
+      "README.md",
+      "docs/BACKEND.md",
+      "docs/api/openapi.json"
+    ],
+    "tests": [],
+    "gap": ""
   },
   {
     "id": "PRD-117",
     "title": "Developer Experience and SDKs",
     "path": "12_governance_docs_delivery/PRD-117-developer-experience-and-sdks.md",
-    "priority": "P2"
+    "priority": "P2",
+    "status": "not-built",
+    "code": [
+      "docs/api/openapi.json"
+    ],
+    "tests": [],
+    "gap": "SDK belum ada; OpenAPI bisa dipakai membuat klien"
   },
   {
     "id": "PRD-118",
     "title": "Open-Source Contribution Model",
     "path": "12_governance_docs_delivery/PRD-118-open-source-contribution-model.md",
-    "priority": "P2"
+    "priority": "P2",
+    "status": "blocked",
+    "code": [
+      "SECURITY.md"
+    ],
+    "tests": [],
+    "gap": "Menunggu pemilik memilih lisensi"
   },
   {
     "id": "PRD-119",
     "title": "CI/CD and Supply Chain Security",
     "path": "12_governance_docs_delivery/PRD-119-ci-cd-and-supply-chain-security.md",
-    "priority": "P2"
+    "priority": "P2",
+    "status": "done",
+    "code": [
+      ".github/workflows/ci.yml",
+      ".github/dependabot.yml"
+    ],
+    "tests": [],
+    "gap": ""
   },
   {
     "id": "PRD-120",
     "title": "Launch and Pilot Operations",
     "path": "12_governance_docs_delivery/PRD-120-launch-and-pilot-operations.md",
-    "priority": "P2"
+    "priority": "P2",
+    "status": "partial",
+    "code": [
+      "docs/deployment/PUBLIC_BETA_CHECKLIST.md",
+      "docs/testing/SMOKE_TEST.md"
+    ],
+    "tests": [],
+    "gap": "Beta terbuka; kelompok percontohan belum"
   }
 ]

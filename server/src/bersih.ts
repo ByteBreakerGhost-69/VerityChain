@@ -9,6 +9,7 @@ const RULES: [string, string][] = [
   ['presentations', "least(expires_at, coalesce(withdrawn_at, expires_at)) < now() - interval '90 days'"],
   // Jawabannya berisi klaim yang dibuka pemegang, jadi umurnya pendek
   ['verify_requests', "expires_at < now() - interval '1 hour'"],
+  ['wallet_offers', "expires_at < now() - interval '1 hour'"],
   ['mail_queue', "attempts >= 12 and next_at < now() - interval '7 days'"],
   ['users', "email_verified_at is null and created_at < now() - interval '30 days'"],
 ]

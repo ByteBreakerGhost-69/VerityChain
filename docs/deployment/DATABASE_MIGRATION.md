@@ -8,6 +8,7 @@ Berkas di `server/migrations/` dijalankan berurutan saat server atau perintah ad
 | `002_blockchain.sql` | catatan rantai | tidak |
 | `003_bahasa.sql` | bahasa surel | tidak |
 | `004_penguatan.sql` | simpul Merkle, ikatan pemegang, permintaan bukti | tidak |
+| `005_dua_langkah_dan_privasi.sql` | verifikasi dua langkah, persetujuan ketentuan, tawaran dompet | tidak |
 
 Semua hanya menambah. Tidak ada kredensial, akun, atau catatan yang dihapus. Untuk kembali, pulihkan cadangan.
 

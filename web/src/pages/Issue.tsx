@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { api, ApiError, message, newKey } from '../api'
 import { go } from '../router'
 import { useStore } from '../store'
-import type { Credential } from '../data'
+import { addMonths, type Credential } from '../data'
 import { Button, Certificate, CopyButton, Empty, Field, Page } from '../ui'
 import { burstFrom } from '../motion'
 import { Icon } from '../pixel/icons'
@@ -16,7 +16,7 @@ type Draft = { org: string; tid: string; email: string; values: Record<string, s
 const fresh = (org: string): Draft => ({ org, tid: '', email: '', values: {}, step: 0, key: newKey() })
 
 export default function Issue() {
-  const { db, space, refresh, toast } = useStore(), org = space!.org!.id
+  const { db, space, refresh, toast, act } = useStore(), org = space!.org!.id
   const [d, setD] = useState<Draft>(() => { try { const x = JSON.parse(sessionStorage.getItem(KEY) ?? 'null') as Draft | null; return x?.org === org ? { ...x, step: Math.min(x.step, 2) } : fresh(org) } catch { return fresh(org) } })
   const [errs, setErrs] = useState<Record<string, string>>({})
   const [busy, setBusy] = useState(false)
@@ -27,7 +27,7 @@ export default function Issue() {
   const step = tpl ? d.step : 0
   // Setiap perubahan isi memakai kunci baru; pengiriman ulang isi yang sama memakai kunci lama supaya tidak ganda
   const set = (p: Partial<Draft>) => setD((x) => ({ ...x, ...('values' in p || 'email' in p || 'tid' in p ? { key: newKey() } : {}), ...p }))
-  const now = new Date(), until = tpl?.months ? new Date(new Date().setMonth(now.getMonth() + tpl.months)).toISOString() : null
+  const now = new Date(), until = tpl?.months ? addMonths(now, tpl.months).toISOString() : null
   const preview = tpl && { id: t('Kode dibuat saat terbit'), title: tpl.name, issuer: space!.name, issuedAt: now.toISOString(), expiresAt: until, claims: tpl.fields.map((f) => ({ key: f.key, label: f.label, value: d.values[f.key] ?? '', sensitive: f.sensitive })) }
 
   const show = (e: Record<string, string>) => { setErrs(e); setTimeout(() => document.querySelector<HTMLInputElement>('[aria-invalid=true]')?.focus()) }
@@ -42,7 +42,7 @@ export default function Issue() {
     setBusy(true); setFail(''); set({ step: 3 })
     try {
       const values = Object.fromEntries(tpl!.fields.map((f) => [f.key, (d.values[f.key] ?? '').trim()]).filter(([, v]) => v))
-      const c = await api<Credential>('POST', `/orgs/${org}/credentials`, { templateId: tpl!.id, email: d.email.trim(), values }, { 'idempotency-key': d.key })
+      const c = await act(() => api<Credential>('POST', `/orgs/${org}/credentials`, { templateId: tpl!.id, email: d.email.trim(), values }, { 'idempotency-key': d.key }))
       // Penerbit tidak menerima nilai sensitif kembali; kartu hasil memakai isian yang baru saja diketik
       setDone({ ...c, claims: c.claims.map((k) => ({ ...k, value: values[k.key] ?? k.value })) })
       setD(fresh(org)); void refresh(); toast(t('Kredensial diterbitkan'))

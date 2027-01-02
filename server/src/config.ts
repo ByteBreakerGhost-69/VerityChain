@@ -17,6 +17,7 @@ const Env = z.object({
   MAIL_FROM: z.string().default('VerityChain <noreply@localhost>'),
   BREVO_API_KEY: z.string().default(''),
   MAIL_PAUSED: z.string().default(''),
+  OID4VCI: z.string().default(''),
   INLINE_JOBS: z.string().default(''),
   DB_POOL_MAX: z.coerce.number().int().min(1).max(100).default(12),
   TRUST_PROXY: z.coerce.number().int().min(0).max(5).default(0),
@@ -78,6 +79,8 @@ export const config = {
   brevo: env.BREVO_API_KEY,
   /** Selesaikan pekerjaan latar di dalam permintaan, untuk hosting yang membekukan server saat sepi. */
   inlineJobs: env.INLINE_JOBS === '1',
+  /** Dompet pihak lain boleh menerima kredensial lewat OpenID4VCI. Mati sampai dicoba dengan dompet sungguhan. */
+  oid4vci: env.OID4VCI === '1' || (TEST && env.OID4VCI !== '0'),
   /** false hanya di produksi tanpa penyedia surel. Pendaftaran, lupa kata sandi, dan undangan ditutup. */
   mailReady: !PROD || !!env.SMTP_URL || !!env.BREVO_API_KEY,
   mailFrom: env.MAIL_FROM,

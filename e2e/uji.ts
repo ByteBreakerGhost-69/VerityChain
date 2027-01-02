@@ -5,11 +5,13 @@
  * Server, database, dan rantai Hardhat dibuat sementara lalu dihapus. Data di server/data tidak disentuh.
  */
 import { type ChildProcess, spawn, spawnSync } from 'node:child_process'
+import { createHmac } from 'node:crypto'
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import os from 'node:os'
 import path from 'node:path'
 import axe from 'axe-core'
+import jsqr from 'jsqr'
 import { type BrowserContextOptions, chromium, type Page } from 'playwright'
 
 const ROOT = path.resolve(import.meta.dirname, '..'), SERVER = path.join(ROOT, 'server'), CONTRACTS = path.join(ROOT, 'contracts'), HASIL = path.join(import.meta.dirname, 'hasil')
@@ -23,6 +25,7 @@ const { mnemonicToAccount } = createRequire(path.join(SERVER, 'package.json'))('
 const akun = (i: number) => mnemonicToAccount('test test test test test test test test test test test junk', { addressIndex: i })
 const kunci = (a: { getHdKey(): { privateKey: Uint8Array } }) => '0x' + Buffer.from(a.getHdKey().privateKey).toString('hex')
 
+const jsQR = jsqr as unknown as typeof jsqr.default
 let lolos = 0, gagal = 0, server: ChildProcess | undefined
 const ok = (nama: string, hasil: unknown = true) => { hasil ? lolos++ : gagal++; console.log(hasil ? '  LOLOS' : '  GAGAL', nama); if (!hasil && process.env.GITHUB_ACTIONS) console.log('::error::' + nama.replaceAll('%', '%25').replaceAll('\n', '%0A')) }
 const bab = (judul: string) => console.log(`\n${judul}`)
@@ -30,7 +33,7 @@ const jeda = (ms: number) => new Promise((r) => setTimeout(r, ms))
 async function tunggu(nama: string, cek: () => Promise<boolean>) { for (const batas = Date.now() + 120_000; Date.now() < batas; await jeda(150)) if (await cek().catch(() => false)) return; throw new Error(nama + ' tidak siap') }
 
 const node = spawn(process.execPath, ['node_modules/hardhat/dist/src/cli.js', 'node', '--port', '18555'], { cwd: CONTRACTS, stdio: 'ignore' })
-let env: NodeJS.ProcessEnv = { ...process.env, NODE_ENV: 'development', PORT: String(PORT), APP_ORIGIN: WEB, DATA_DIR: DATA, DATABASE_URL: '', SMTP_URL: '' }
+let env: NodeJS.ProcessEnv = { ...process.env, NODE_ENV: 'development', PORT: String(PORT), APP_ORIGIN: WEB, DATA_DIR: DATA, DATABASE_URL: '', SMTP_URL: '', OID4VCI: '1' }
 /** QRIS statis buatan dengan kode pemeriksa yang benar. */
 function qris(nama: string) {
   const s = Object.entries({ '00': '01', '01': '11', '26': '0016ID.CO.CONTOH.WWW', '52': '8398', '53': '360', '58': 'ID', '59': nama, '60': 'JAKARTA' }).sort(([a], [b]) => +a - +b).map(([t, v]) => t + String(v.length).padStart(2, '0') + v).join('') + '6304'
@@ -58,9 +61,20 @@ const ke = (p: Page, rute: string) => p.goto(`${WEB}/#${rute}`)
 const foto = async (p: Page, nama: string) => { await p.waitForTimeout(900); await p.screenshot({ path: path.join(HASIL, nama + '.png') }) }
 /** Ganti bahasa lewat menu di bilah atas, seperti pengguna. */
 const bahasa = async (p: Page, l: 'id' | 'en' | 'zh') => { await p.click('.langmenu .popbtn'); await p.click(`.langmenu [data-lang=${l}]`); await p.waitForFunction((x) => document.documentElement.lang.startsWith(x), l) }
+/** TOTP dihitung sendiri di sini, bukan memakai kode server, supaya kesalahan di sana ketahuan. */
+function totp(kunci: string, geser = 0) {
+  const bit = [...kunci.replace(/\s/g, '')].map((c) => 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'.indexOf(c).toString(2).padStart(5, '0')).join(''), k = Buffer.from(bit.match(/.{8}/g)!.map((b) => parseInt(b, 2))), m = Buffer.alloc(8); m.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30_000) + geser))
+  const h = createHmac('sha1', k).update(m).digest(), o = h[19] & 15; return String((h.readUInt32BE(o) & 0x7fffffff) % 1e6).padStart(6, '0')
+}
+/** Baca QR dari tangkapan layar, seperti kamera HP: kode yang terpotong atau terlalu rapat akan gagal. */
+async function pindai(p: Page, s: string) {
+  await p.waitForTimeout(900); const png = (await p.locator(s).screenshot()).toString('base64')
+  const g = await p.evaluate(async (b) => { const i = new Image(); i.src = 'data:image/png;base64,' + b; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const x = c.getContext('2d')!; x.drawImage(i, 0, 0); return { w: i.width, h: i.height, d: Array.from(x.getImageData(0, 0, i.width, i.height).data) } }, png)
+  return jsQR(Uint8ClampedArray.from(g.d), g.w, g.h)?.data ?? ''
+}
 const lihat = (p: Page, s: string, timeout?: number) => p.waitForSelector(s, { timeout })
 async function daftar(p: Page, nama: string, surel: string, akhir: string) {
-  await ke(p, '/masuk?daftar=1'); await lihat(p, '.auth input[type=password]'); await p.getByLabel('Nama lengkap').fill(nama); await p.getByLabel('Surel').fill(surel); await p.getByLabel('Kata sandi').fill(SANDI); await p.click('button[type=submit]'); await lihat(p, '.sent')
+  await ke(p, '/masuk?daftar=1'); await lihat(p, '.auth input[type=password]'); await p.getByLabel('Nama lengkap').fill(nama); await p.getByLabel('Surel').fill(surel); await p.getByLabel('Kata sandi').fill(SANDI); await p.check('#setuju'); await p.click('button[type=submit]'); await lihat(p, '.sent')
   const url = await tautan(surel, /http\S+konfirmasi-surel\?token=\S+/)
   if (TAMPIL) {
     // Jendela terlihat bisa direkam: konfirmasi lewat API supaya token tidak muncul di kolom alamat
@@ -100,18 +114,18 @@ try {
   await admin.locator('.fields li').nth(2).locator('.switch').nth(1).click(); await foto(admin, '03-templat'); await admin.click('text=Simpan templat'); await lihat(admin, '.toast'); ok('simpan templat')
   await ke(admin, '/terbitkan'); await admin.click('.choices button'); await admin.click('text=Lanjut isi klaim'); await admin.click('text=Lanjut tinjau'); ok('isian kosong ditolak', (await admin.locator('[aria-invalid=true]').count()) >= 2)
   await admin.getByLabel('Surel penerima').fill('nara@contoh.id'); await admin.getByLabel('Nama lengkap').fill('Nara Wibisana'); await admin.getByLabel('Bidang keahlian').fill('Navigasi pantai'); await admin.getByLabel('Skor ujian').fill('91'); await admin.click('text=Lanjut tinjau'); await admin.click('text=Tanda tangani dan kirim'); await lihat(admin, '.bigcode')
-  const vc = (await admin.innerText('.bigcode')).trim(); await admin.waitForFunction(() => !document.querySelector('.toast'), undefined, { timeout: 15_000 }); await foto(admin, '04-terbit'); ok('kredensial terbit ' + vc, /^VC-/.test(vc))
+  const vc = (await admin.innerText('.bigcode')).trim(); await admin.waitForFunction(() => !document.querySelector('.toast'), undefined, { timeout: 15_000 }); await foto(admin, '04-terbit'); ok('kredensial terbit ' + vc, vc.startsWith('VC-'))
 
   bab('4. Dompet dan berbagi sebagian')
   await tautan('nara@contoh.id', /mengirim kredensial/); await daftar(nara, 'Nara Wibisana', 'nara@contoh.id', '.pass'); await foto(nara, '05-dompet'); ok('kredensial menunggu lalu masuk ke dompet akun baru')
   await nara.click('.pass'); await nara.click('text=Bagikan bukti'); await nara.getByLabel('Penerima').fill('Pelabuhan Uji'); await nara.click('text=Setujui dan bagikan'); await lihat(nara, 'dialog .bigcode'); const pr = (await nara.innerText('dialog .bigcode')).trim(); await foto(nara, '06-bagikan')
   const tamu = await buka(); await ke(tamu, '/verifikasi?kode=' + pr); await lihat(tamu, '.result.res-valid'); const isi = await tamu.innerText('main'); await foto(tamu, '07-verifikasi'); ok('tamu melihat bidang, tetapi tidak melihat nama dan skor', isi.includes('Navigasi pantai') && !isi.includes('Nara') && !isi.includes('91'))
 
-  await ke(tamu, '/verifikasi'); await tamu.getByLabel('Peminta').fill('Galangan Uji'); await tamu.click('text=Buat permintaan'); await lihat(tamu, '.bigcode'); const rq = (await tamu.innerText('.bigcode')).trim(); await foto(tamu, '16-minta-bukti')
+  await ke(tamu, '/verifikasi'); await tamu.getByLabel('Peminta').fill('Galangan Uji'); await tamu.click('text=Buat permintaan'); await lihat(tamu, '.bigcode'); const rq = (await tamu.innerText('.bigcode')).trim(); ok('QR permintaan bukti membuka halaman jawaban yang benar', (await pindai(tamu, '.qr')) === `${WEB}/#/jawab?kode=${rq}`); await foto(tamu, '16-minta-bukti')
   await nara.keyboard.press('Escape'); const asalNara = nara.url().split('#')[1]; await ke(nara, '/jawab?kode=' + rq); await lihat(nara, 'text=Galangan Uji'); await lihat(nara, 'text=belum diikat ke perangkat ini'); await foto(nara, '17-jawab'); await nara.click('text=Tanda tangani dan jawab'); await lihat(nara, 'h2:has-text("Jawaban terkirim")')
   await lihat(tamu, '.result.res-valid'); const langsung = await tamu.innerText('main'); await foto(tamu, '18-bukti-langsung'); ok('bukti langsung: ditandatangani perangkat pemegang, klaim lain tetap tertutup', langsung.includes('Dijawab langsung dari perangkat pemegang') && langsung.includes('Navigasi pantai') && !langsung.includes('Nara') && !langsung.includes('91'))
   await ke(nara, '/dompet'); await lihat(nara, 'h1:has-text("Dompet")'); await ke(nara, '/jawab?kode=' + rq); await lihat(nara, 'text=sudah dijawab, atau sudah berakhir'); ok('permintaan hanya berlaku sekali')
-  await ke(nara, '/kredensial/' + vc); await lihat(nara, 'text=Terikat ke perangkat ini'); ok('kunci pemegang tidak bisa diambil dari peramban', await nara.evaluate(() => new Promise((ya) => { const r = indexedDB.open('vc-perangkat'); r.onsuccess = () => { const g = r.result.transaction('kunci').objectStore('kunci').getAll(); g.onsuccess = async () => { const k = g.result[0].privateKey as CryptoKey; ya(!k.extractable && (await crypto.subtle.exportKey('jwk', k).then(() => false, () => true))) } } })))
+  await ke(nara, '/kredensial/' + vc); await lihat(nara, 'text=Terikat ke perangkat ini'); await nara.click('text=Buat kode'); await lihat(nara, 'dialog[open] .bigcode'); ok('tawaran ke dompet lain: kode dan PIN sekali pakai', /^\d{6}$/.test((await nara.innerText('dialog[open] .bigcode')).trim())); await foto(nara, '25-dompet-lain'); ok('QR dompet lain terbaca di layar HP', (await pindai(nara, 'dialog[open] .qr')).startsWith('openid-credential-offer://?credential_offer=')); await nara.keyboard.press('Escape'); ok('kunci pemegang tidak bisa diambil dari peramban', await nara.evaluate(() => new Promise((ya) => { const r = indexedDB.open('vc-perangkat'); r.onsuccess = () => { const g = r.result.transaction('kunci').objectStore('kunci').getAll(); g.onsuccess = async () => { const k = g.result[0].privateKey as CryptoKey; ya(!k.extractable && (await crypto.subtle.exportKey('jwk', k).then(() => false, () => true))) } } })))
   const lain = await buka({ storageState: await nara.context().storageState() }); await ke(lain, '/kredensial/' + vc); await lihat(lain, 'text=Terikat ke perangkat lain'); ok('perangkat lain dengan akun yang sama tidak ikut memegang kunci'); await lain.context().close()
   await ke(nara, asalNara)
 
@@ -131,14 +145,21 @@ try {
   await ke(nara, '/penerbit'); await lihat(nara, 'text=Ruang ini tidak punya'); ok('pemegang tidak bisa membuka ruang penerbit')
   const pergi = await buka(); await daftar(pergi, 'Akan Pergi', 'pergi@contoh.id', 'text=Dompetmu masih kosong'); await ke(pergi, '/akun'); await pergi.getByLabel('Kata sandi sekarang').fill(SANDI); await pergi.getByLabel('Kata sandi baru').fill('Layar-Baru-7310'); await pergi.click('form button[type=submit]'); await lihat(pergi, 'text=Kata sandi diganti'); await foto(pergi, '19-akun')
   await pergi.click('.btn-danger'); await pergi.click('text=Ya, hapus akun'); await lihat(pergi, '.hero'); await ke(pergi, '/dompet'); await lihat(pergi, 'text=Masuk untuk melanjutkan'); ok('ganti kata sandi, lalu hapus akun'); await pergi.context().close()
+  const dua = await buka(); await ke(dua, '/masuk?daftar=1'); await lihat(dua, '#setuju'); await dua.getByLabel('Nama lengkap').fill('Dua Langkah'); await dua.getByLabel('Surel').fill('dua@contoh.id'); await dua.getByLabel('Kata sandi').fill(SANDI); await dua.click('button[type=submit]'); await lihat(dua, '#setuju-h'); ok('tanpa menyetujui ketentuan, pendaftaran ditolak dengan alasannya')
+  await daftar(dua, 'Dua Langkah', 'dua@contoh.id', 'text=Dompetmu masih kosong'); await ke(dua, '/akun'); await dua.click('button:has-text("Aktifkan")'); await lihat(dua, 'dialog[open] .qr'); await foto(dua, '23-dua-langkah'); const rahasia = await dua.innerText('dialog[open] code.wrap'); ok('QR autentikator terbaca dan sama dengan kunci tertulis', (await pindai(dua, 'dialog[open] .qr')).includes('secret=' + rahasia.replace(/\s/g, '')))
+  await dua.getByLabel('Kode verifikasi').fill(totp(rahasia, -1)); await dua.click('dialog[open] button[type=submit]'); await lihat(dua, '.recovery li'); const pulih = await dua.locator('.recovery li').allInnerTexts(); await foto(dua, '24-kode-pemulihan'); await dua.click('text=Sudah kusimpan'); await lihat(dua, 'text=Kode pemulihan tersisa: 10')
+  await ke(dua, '/akun'); await dua.click('button:has-text("Keluar")'); await lihat(dua, '.hero'); const masuk = async (kode: string) => { await ke(dua, '/masuk'); await dua.getByLabel('Surel').fill('dua@contoh.id'); await dua.getByLabel('Kata sandi').fill(SANDI); await dua.click('button[type=submit]'); await dua.getByLabel('Kode verifikasi').fill(kode); await dua.click('button[type=submit]') }
+  await masuk('000000'); await lihat(dua, 'text=Kode tidak cocok'); await dua.getByLabel('Kode verifikasi').fill(totp(rahasia)); await dua.click('button[type=submit]'); await lihat(dua, 'h1:has-text("Dompet")'); ok('dua langkah: aktif, kode salah ditolak, kode benar masuk', pulih.length === 10)
+  await ke(dua, '/akun'); const [berkas] = await Promise.all([dua.waitForEvent('download'), dua.click('text=Unduh dataku')]), milik = JSON.parse(readFileSync(await berkas.path(), 'utf8')); ok('unduh data pribadi: lengkap, tanpa rahasia', milik.account.email === 'dua@contoh.id' && milik.account.terms_version && !/scrypt|totp_enc|token/.test(JSON.stringify(milik)))
+  await dua.click('button:has-text("Keluar")'); await lihat(dua, '.hero'); await masuk(pulih[0]); await lihat(dua, 'h1:has-text("Dompet")'); ok('kode pemulihan menggantikan HP yang hilang'); await dua.context().close()
   const cacat = new Set<string>()
-  for (const tema of ['terang', 'gelap']) for (const [p, r] of [[tamu, '/'], [tamu, '/masuk'], [tamu, '/verifikasi'], [tamu, '/verifikasi?kode=' + vc], [tamu, '/kontak'], [tamu, '/dukung'], [nara, '/dompet'], [nara, '/jawab'], [nara, '/akun'], [nara, '/kredensial/' + vc], [admin, '/penerbit'], [admin, '/terbitkan'], [admin, '/templat'], [admin, '/organisasi'], [admin, '/audit'], [pengelola, '/admin']] as const) {
+  for (const tema of ['terang', 'gelap']) for (const [p, r] of [[tamu, '/'], [tamu, '/masuk'], [tamu, '/verifikasi'], [tamu, '/verifikasi?kode=' + vc], [tamu, '/kontak'], [tamu, '/dukung'], [tamu, '/privasi'], [tamu, '/ketentuan'], [tamu, '/masuk?daftar=1'], [nara, '/dompet'], [nara, '/jawab'], [nara, '/akun'], [nara, '/kredensial/' + vc], [admin, '/penerbit'], [admin, '/terbitkan'], [admin, '/templat'], [admin, '/organisasi'], [admin, '/audit'], [pengelola, '/admin']] as const) {
     await ke(p, r); await p.evaluate((x) => { document.documentElement.dataset.theme = x }, tema); await p.waitForTimeout(r.includes('kode') ? 2200 : 1100); await p.evaluate(() => document.getAnimations().forEach((x) => { if (x.effect?.getComputedTiming().endTime !== Infinity) x.finish() })); /* yang diukur keadaan akhir, bukan tengah animasi */ await p.evaluate(axe.source)
     for (const v of await p.evaluate(async () => (await (globalThis as any).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] })).violations.map((v: any) => [v.id, v.impact, v.nodes.map((n: any) => n.target.join(' ')).slice(0, 3)]))) cacat.add(`${tema} ${r.split('?')[0]} ${v[0]} (${v[1]}): ${v[2]}`)
   }
-  ok('aksesibilitas WCAG 2.1 AA di 16 layar, tema terang dan gelap' + [...cacat].map((x) => '\n      ' + x).join(''), !cacat.size); await ke(tamu, '/verifikasi?kode=' + vc)
+  ok('aksesibilitas WCAG 2.1 AA di 19 layar, tema terang dan gelap' + [...cacat].map((x) => '\n      ' + x).join(''), !cacat.size); await ke(tamu, '/verifikasi?kode=' + vc)
   const meluber: string[] = []
-  for (const w of [320, 390, 768, 1366]) for (const r of ['/', '/masuk', '/penerbit', '/terbitkan', '/templat', '/organisasi', '/akun', '/audit', '/verifikasi', '/kontak', '/dukung', '/jawab', '/dompet']) { await admin.setViewportSize({ width: w, height: 800 }); await ke(admin, r); await admin.waitForTimeout(160); if (await admin.evaluate(() => document.documentElement.scrollWidth - innerWidth > 1)) meluber.push(w + r) }
+  for (const w of [320, 390, 768, 1366]) for (const r of ['/', '/masuk', '/penerbit', '/terbitkan', '/templat', '/organisasi', '/akun', '/audit', '/verifikasi', '/kontak', '/dukung', '/privasi', '/ketentuan', '/jawab', '/dompet']) { await admin.setViewportSize({ width: w, height: 800 }); await ke(admin, r); await admin.waitForTimeout(160); if (await admin.evaluate(() => document.documentElement.scrollWidth - innerWidth > 1)) meluber.push(w + r) }
   ok('tampilan pas di layar 320 sampai 1366 piksel ' + meluber, !meluber.length); ok('tidak ada galat JavaScript ' + [...galat], !galat.size)
   const salah: string[] = []
   for (const [zona, peramban, harus] of [['Asia/Jakarta', 'en-US', 'id'], ['Asia/Jayapura', 'zh-CN', 'id'], ['Asia/Shanghai', 'en-US', 'zh-CN'], ['Asia/Urumqi', 'id-ID', 'zh-CN'], ['Europe/London', 'id-ID', 'id'], ['America/New_York', 'zh-CN', 'zh-CN'], ['Europe/London', 'fr-FR', 'en'], ['Asia/Tokyo', 'ja-JP', 'en']] as const) {
@@ -156,7 +177,7 @@ try {
     if (!nav.url().endsWith('#' + rute) || await nav.locator('.sitenav [aria-current=page]').innerText() !== teks) tuju.push(rute)
   }
   ok('bilah navigasi: setiap tautan sampai, dan halaman aktif ditandai ' + tuju, !tuju.length)
-  const kaki = await nav.$$eval('.sitefoot nav a', (a) => a.map((x) => x.getAttribute('href'))); ok('kaki halaman: hanya rute yang ada', JSON.stringify(kaki) === JSON.stringify(['#/', '#/verifikasi', '#/masuk', '#/kontak', '#/dukung']))
+  const kaki = await nav.$$eval('.sitefoot nav a', (a) => a.map((x) => x.getAttribute('href'))); ok('kaki halaman: hanya rute yang ada', JSON.stringify(kaki) === JSON.stringify(['#/', '#/verifikasi', '#/masuk', '#/kontak', '#/dukung', '#/privasi', '#/ketentuan']))
   ok('catatan ilustrasi ada di dekat contohnya, bukan di navigasi', await nav.locator('.journey .sample').count() === 1 && !(await nav.locator('.sitebar, .sitefoot').allInnerTexts()).join().includes('ilustrasi'))
 
   await ke(nav, '/verifikasi'); await lihat(nav, '.verify-form'); await nav.evaluate(() => { (globalThis as any).tanda = 1 })
@@ -166,7 +187,7 @@ try {
   await nav.fill('.verify-form input', vc); await nav.click('.verify-form button[type=submit]'); await lihat(nav, '.result.res-revoked'); await bahasa(nav, 'zh')
   ok('hasil pemeriksaan tetap ada dan ikut berganti bahasa', /已被颁发方吊销/.test(await nav.innerText('.result')) && await nav.inputValue('.verify-form input') === vc && await nav.evaluate(() => (globalThis as any).tanda === 1)); await foto(nav, '21-ganti-bahasa')
   await nav.reload(); await lihat(nav, '.sitebar'); const jejak: string[] = []
-  for (const [rute, judul] of [['/verifikasi', '验证凭证'], ['/kontak', '联系'], ['/dukung', '支持 VerityChain']]) { await ke(nav, rute); await nav.waitForTimeout(300); if (await H1(nav) !== judul) jejak.push(rute + await H1(nav)) }
+  for (const [rute, judul] of [['/verifikasi', '验证凭证'], ['/kontak', '联系'], ['/dukung', '支持 VerityChain'], ['/privasi', '隐私政策'], ['/ketentuan', '服务条款']]) { await ke(nav, rute); await nav.waitForTimeout(300); if (await H1(nav) !== judul) jejak.push(rute + await H1(nav)) }
   ok('pilihan bahasa bertahan setelah pindah halaman dan dimuat ulang ' + jejak, !jejak.length)
   await nav.focus('.langmenu .popbtn'); await nav.keyboard.press('Enter'); await nav.keyboard.press('ArrowUp'); await nav.keyboard.press('Enter'); await nav.waitForFunction(() => document.documentElement.lang === 'en'); const kembali = await nav.evaluate(() => document.activeElement?.className)
   await nav.keyboard.press('Enter'); await nav.keyboard.press('Escape'); ok('menu bahasa bisa dipakai dengan papan ketik, dan fokus kembali ke tombolnya', kembali === 'popbtn' && !(await nav.locator('.popover').count()) && await nav.evaluate(() => document.activeElement?.className) === 'popbtn'); await nav.context().close()
@@ -177,11 +198,11 @@ try {
     ok(`menu HP ${w} piksel: bahasa, tautan, tertutup sendiri, dan aksesibel ${c}`, /Appearance/.test(isi) && !(await hp.locator('.mmenu[open]').count()) && !c.length); await hp.context().close()
   }
   const sisip: string[] = [], pindah = await buka({ storageState: await admin.context().storageState() }), kamusEn = (await import('../web/src/bahasa/en.ts')).default as Record<string, string>
-  for (const r of ['/', '/masuk?daftar=1', '/penerbit', '/terbitkan', '/templat', '/organisasi', '/akun', '/audit', '/verifikasi', '/kontak', '/dukung', '/jawab']) {
+  for (const r of ['/', '/masuk?daftar=1', '/penerbit', '/terbitkan', '/templat', '/organisasi', '/akun', '/audit', '/verifikasi', '/kontak', '/dukung', '/privasi', '/ketentuan', '/jawab']) {
     await ke(pindah, r); await pindah.waitForTimeout(500); await bahasa(pindah, 'en'); await pindah.waitForTimeout(200); const t = await pindah.evaluate(() => document.body.innerText + [...document.querySelectorAll('[aria-label], [placeholder], [title]')].flatMap((e) => ['aria-label', 'placeholder', 'title'].map((a) => e.getAttribute(a) ?? '')).join('\n'))
     for (const k of Object.keys(kamusEn)) if (k.length > 7 && !/[{|]/.test(k) && kamusEn[k] !== k && !['Nama lengkap', 'Bidang keahlian', 'Skor ujian', 'Pelabuhan Uji'].includes(k) && t.includes(k)) sisip.push(`${r}: ${k}`); await bahasa(pindah, 'id')
   }
-  ok('ganti bahasa di tempat: tidak ada kalimat Indonesia tertinggal di 12 halaman ' + sisip.slice(0, 6), !sisip.length); await pindah.context().close()
+  ok('ganti bahasa di tempat: tidak ada kalimat Indonesia tertinggal di 14 halaman ' + sisip.slice(0, 6), !sisip.length); await pindah.context().close()
 
   bab('8. Tampilan dalam bahasa lain')
   const sesi = await admin.context().storageState(), DATA_UJI = new Set(['Nama lengkap', 'Bidang keahlian', 'Skor ujian', 'Pelabuhan Uji'])
@@ -189,7 +210,7 @@ try {
     const kamus = (await import(`../web/src/bahasa/${kode}.ts`)).default as Record<string, string>, kalimat = Object.keys(kamus).filter((k) => k.length > 7 && !/[{|]/.test(k) && kamus[k] !== k && !DATA_UJI.has(k))
     const p = await buka({ storageState: sesi }), sisa = new Set<string>(), lebar: string[] = []; await p.addInitScript((l) => localStorage.setItem('vc.lang', l), kode)
     await ke(p, '/penerbit'); await lihat(p, `h1:has-text("${judul}")`); await foto(p, '10-ringkasan-' + kode)
-    for (const r of ['/', '/masuk', '/masuk?daftar=1', '/konfirmasi-surel', '/organisasi-baru', '/penerbit', '/terbitkan', '/templat', '/organisasi', '/akun', '/audit', '/verifikasi', '/kontak', '/dukung', '/jawab', '/verifikasi?kode=' + vc, '/kredensial/' + vc, '/tidak-ada']) {
+    for (const r of ['/', '/masuk', '/masuk?daftar=1', '/konfirmasi-surel', '/organisasi-baru', '/penerbit', '/terbitkan', '/templat', '/organisasi', '/akun', '/audit', '/verifikasi', '/kontak', '/dukung', '/privasi', '/ketentuan', '/jawab', '/verifikasi?kode=' + vc, '/kredensial/' + vc, '/tidak-ada']) {
       await p.setViewportSize({ width: 1280, height: 800 }); await ke(p, r); await p.waitForTimeout(r.includes('kode') ? 1400 : 350); const isi = await p.evaluate(() => document.body.innerText); for (const k of kalimat) if (isi.includes(k)) sisa.add(`${r}: ${k}`); const rusak = isi.match(/.{0,20}(false|undefined|NaN|\{\d\}).{0,10}/); if (rusak) sisa.add(`${r}: teks rusak "${rusak[0]}"`)
       for (const w of [320, 390, 768, 1366]) { await p.setViewportSize({ width: w, height: 800 }); await p.waitForTimeout(60); if (await p.evaluate(() => document.documentElement.scrollWidth - innerWidth > 1)) lebar.push(w + r) }
     }

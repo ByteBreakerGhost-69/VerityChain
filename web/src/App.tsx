@@ -10,17 +10,18 @@ import { Button, ConfirmPassword, Dialog, Empty, Select, Toasts } from './ui'
 import { Landing } from './pages/Landing'
 import { AcceptInvite, ConfirmEmail, NewOrg, ResetPassword, SignIn } from './pages/SignIn'
 import { Brand, LangMenu, LookMenu, SiteLayout, isPublic } from './site'
-import { live, t, ts } from './i18n'
+import { api, message } from './api'
+import { live, t, tn, ts } from './i18n'
 /** Muat halaman sesuai kebutuhan; jaringan ponsel yang putus sesaat dicoba sekali lagi. */
 const loaders = {
   Issuer: () => import('./pages/Issuer'), Issue: () => import('./pages/Issue'), Templates: () => import('./pages/Templates'), Wallet: () => import('./pages/Wallet'),
   Detail: () => import('./pages/Detail'), Verify: () => import('./pages/Verify'), Audit: () => import('./pages/Audit'), Admin: () => import('./pages/Admin'), Org: () => import('./pages/Org'), Account: () => import('./pages/Account'),
-  Jawab: () => import('./pages/Jawab'), Kontak: () => import('./pages/Kontak'), Dukung: () => import('./pages/Dukung'),
+  Jawab: () => import('./pages/Jawab'), Kontak: () => import('./pages/Kontak'), Dukung: () => import('./pages/Dukung'), Hukum: () => import('./pages/Hukum'),
 }
 const again = <T,>(f: () => Promise<T>) => f().catch(() => new Promise<T>((ok, no) => setTimeout(() => f().then(ok, no), 900)))
 const Issuer = lazy(() => again(loaders.Issuer)), Issue = lazy(() => again(loaders.Issue)), Templates = lazy(() => again(loaders.Templates)), Wallet = lazy(() => again(loaders.Wallet))
 const Detail = lazy(() => again(loaders.Detail)), Verify = lazy(() => again(loaders.Verify)), AuditLog = lazy(() => again(loaders.Audit)), Admin = lazy(() => again(loaders.Admin)), Org = lazy(() => again(loaders.Org)), Account = lazy(() => again(loaders.Account))
-const Jawab = lazy(() => again(loaders.Jawab)), Kontak = lazy(() => again(loaders.Kontak)), Dukung = lazy(() => again(loaders.Dukung))
+const Jawab = lazy(() => again(loaders.Jawab)), Kontak = lazy(() => again(loaders.Kontak)), Dukung = lazy(() => again(loaders.Dukung)), Hukum = lazy(() => again(loaders.Hukum))
 /** Siapkan halaman lain saat peramban senggang supaya perpindahan terasa seketika. */
 function preload() {
   if ((navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return
@@ -70,7 +71,7 @@ export function App() {
         <Guard key={isPublic(path) ? path : path + space?.key} fallback={(retry) => <Empty pose="calm" title={t('Halaman gagal dimuat')} body={t('Koneksimu mungkin terputus. Datamu aman, coba muat lagi.')} action={<><Button kind="primary" onClick={retry}>{t('Coba lagi')}</Button><Button onClick={() => location.reload()}>{t('Muat ulang situs')}</Button></>} />}>
         <Suspense fallback={<div className="skeleton" role="status"><span className="sr">{t('Memuat halaman')}</span><i /><i /><i /></div>}>
           {path === '/penerbit' ? <Issuer /> : path === '/terbitkan' ? <Issue /> : path === '/templat' ? <Templates /> : path === '/dompet' ? <Wallet />
-            : cred ? <Detail id={cred[1]} /> : path === '/verifikasi' ? <Verify initial={query.get('kode') ?? ''} /> : path === '/audit' ? <AuditLog /> : path === '/admin' ? <Admin /> : path === '/organisasi' ? <Org /> : path === '/akun' ? <Account /> : path === '/jawab' ? <Jawab key={query.get('kode')} initial={query.get('kode') ?? ''} /> : path === '/kontak' ? <Kontak /> : path === '/dukung' ? <Dukung />
+            : cred ? <Detail id={cred[1]} /> : path === '/verifikasi' ? <Verify initial={query.get('kode') ?? ''} /> : path === '/audit' ? <AuditLog /> : path === '/admin' ? <Admin /> : path === '/organisasi' ? <Org /> : path === '/akun' ? <Account /> : path === '/jawab' ? <Jawab key={query.get('kode')} initial={query.get('kode') ?? ''} /> : path === '/kontak' ? <Kontak /> : path === '/dukung' ? <Dukung /> : path === '/privasi' || path === '/ketentuan' ? <Hukum key={path} which={path === '/privasi' ? 'privasi' : 'ketentuan'} />
             : <Empty title={t('Halaman ini tidak ada')} body={t('Alamatnya mungkin salah ketik atau sudah dipindahkan.')} action={<Button kind="primary" onClick={() => go('/')}>{t('Ke beranda')}</Button>} />}
         </Suspense></Guard>
       </Frame>
@@ -111,11 +112,12 @@ function Shell({ path, children }: { path: string; children: ReactNode }) {
           {me ? <><Select label={t('Ruang')} value={space!.key} onChange={(v) => go(setSpace(v))} options={spaces.map((x) => [x.key, x.name])} /><Link to="/akun" className="textlink">{me.name}</Link></> : me === null && <><p>{t('Kamu melihat sebagai tamu.')}</p><Link to="/masuk" className="btn btn-primary">{t('Masuk')}</Link></>}
         </div>
         <nav aria-label={t('Utama')} ref={navRef}>{items.map((n) => <Link key={n.to} to={n.to} className="nav" aria-current={at === n ? 'page' : undefined}><Icon n={n.icon} s={24} />{n.label}</Link>)}</nav>
-        <p className="sidelinks"><Link to="/kontak" className="textlink">{t('Kontak')}</Link><Link to="/dukung" className="textlink">{t('Dukung')}</Link></p>
+        <p className="sidelinks"><Link to="/kontak" className="textlink">{t('Kontak')}</Link><Link to="/dukung" className="textlink">{t('Dukung')}</Link><Link to="/privasi" className="textlink">{t('Privasi')}</Link><Link to="/ketentuan" className="textlink">{t('Ketentuan')}</Link></p>
         {at && tip && !denied && <div className="tip"><button className="iconbtn sm" aria-label={t('Sembunyikan petunjuk')} onClick={() => setTip(false)}><Icon n="x" s={12} /></button><p>{isCred ? t('Catatan log hanya menyimpan sidik digital, bukan isinya.') : at.tip}</p><Ghost key={at.to} pose={at.pose} scale={2} /></div>}
       </aside>
       {menu && <div className="scrim" onClick={() => setMenu(false)} />}
       <main id="isi" tabIndex={-1}>
+        {me && !me.terms && <Setuju />}
         {offline ? <Empty pose="sleep" title={t('Server tidak bisa dihubungi')} body={t('Periksa koneksimu. Data kredensialmu aman di server.')} action={<Button kind="primary" onClick={() => void reloadMe()}>{t('Coba lagi')}</Button>} />
           : me === undefined ? <div className="skeleton" role="status"><span className="sr">{t('Memuat')}</span><i /><i /><i /></div>
           : guest ? <Empty pose="wave" title={t('Masuk untuk melanjutkan')} body={t('Halaman ini hanya untuk pemilik akun.')} action={<Button kind="primary" onClick={() => go('/masuk?lanjut=' + encodeURIComponent(location.hash.slice(1)))}>{t('Masuk')}</Button>} />
@@ -130,6 +132,12 @@ function Shell({ path, children }: { path: string; children: ReactNode }) {
   )
 }
 
+/** Akun yang dibuat sebelum ada ketentuan, atau sebelum ketentuannya berubah. Tidak menghalangi pekerjaan, hanya menetap di atas. */
+function Setuju() {
+  const { reloadMe, toast } = useStore(), [busy, setBusy] = useState(false)
+  const yes = async () => { setBusy(true); try { const s = await api<{ terms: string }>('GET', '/site'); await api('POST', '/auth/terms', { version: s.terms }); await reloadMe() } catch (e) { toast(message(e), true) } finally { setBusy(false) } }
+  return <div className="notice st-suspended terms" role="region" aria-label={t('Ketentuan')}><p>{tn('Kami punya {0} dan {1} yang baru. Baca dulu, lalu setujui.', <Link to="/privasi" className="textlink">{t('kebijakan privasi')}</Link>, <Link to="/ketentuan" className="textlink">{t('ketentuan layanan')}</Link>)}</p><Button busy={busy} onClick={() => void yes()}>{t('Saya setuju')}</Button></div>
+}
 function Command({ open, onClose, items }: { open: boolean; onClose: () => void; items: Nav[] }) {
   const { db, role } = useStore()
   const [q, setQ] = useState('')

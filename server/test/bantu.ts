@@ -1,6 +1,7 @@
 import { createApp } from '../src/app.ts'
 import { config } from '../src/config.ts'
 import { openDb } from '../src/db.ts'
+import { TERMS } from '../src/ketentuan.ts'
 import { sendQueued, testInbox } from '../src/mail.ts'
 import { checkpoint } from '../src/log.ts'
 
@@ -27,7 +28,7 @@ export async function world() {
   const signUp = async (email: string, name: string) => {
     const c = client()
     await db.q('delete from rate_limits') // semua klien uji berbagi satu alamat IP
-    await c.post('/auth/register', { email, name, password: PW })
+    await c.post('/auth/register', { email, name, password: PW, terms: TERMS })
     const r = await c.post('/auth/verify', { token: await token(email), password: PW })
     if (r.status !== 200) throw new Error(JSON.stringify(r.data))
     return c

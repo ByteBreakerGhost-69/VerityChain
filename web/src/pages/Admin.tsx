@@ -7,6 +7,7 @@ import { useStore } from '../store'
 import { Button, Dialog, Empty, Field, Page } from '../ui'
 import { live, src, t, ts } from '../i18n'
 
+type Job = { mail: { ready: boolean; waiting: number; failed: number }; log: { leaves: number; signed: number; at: string | null } }
 type To = 'terverifikasi' | 'ditolak' | 'dibekukan'
 const VERB = live((): Record<To, [string, string]> => ({
   terverifikasi: [t('Setujui'), t('Kunci tanda tangan dibuat dan organisasi ini langsung bisa menerbitkan. Pastikan kamu sudah memeriksa identitas dan kewenangannya di luar aplikasi ini.')],
@@ -21,6 +22,8 @@ export default function Admin() {
     load(); const id = setInterval(load, 15_000)
     return () => clearInterval(id)
   }, [])
+  const [job, setJob] = useState<Job | null>(null)
+  useEffect(() => { void api<Job>('GET', '/admin/status').then(setJob, () => {}) }, [db])
   const close = () => { setAsk(null); setWhy(''); setErr('') }
   const B = ({ o, to, kind }: { o: Issuer; to: To; kind?: 'primary' }) => <Button kind={kind} onClick={() => setAsk({ o, to })}>{o.state === 'dibekukan' ? t('Aktifkan lagi') : VERB()[to][0]}</Button>
   return (
@@ -28,6 +31,7 @@ export default function Admin() {
       <section className="panel"><h2>{t('Penerbit')}</h2>{db.issuers.length ? <ul className="issuers">{db.issuers.map((o) => <li key={o.id}><span className={`mark hue-${hueOf(o.name)}`}><Seal seed={o.name} size={42} /></span>
         <div><strong>{o.name}</strong><span>{t('{0}, {1} kredensial', ORG_STATE()[o.state], o.issued)}</span><small>{o.contact}, {o.contactEmail}{o.website && <>, <a className="textlink" href={o.website} target="_blank" rel="noreferrer noopener">{new URL(o.website).host}</a></>}</small><small>{o.key ? <>{t('Kunci')}{' '}<code>{o.key}</code></> : t('Diajukan {0}', date(o.createdAt))}{o.reviewAt && o.state === 'terverifikasi' && t(', tinjau ulang {0}', date(o.reviewAt))}</small></div>
         <div className="actions">{o.state === 'ditinjau' && <><B o={o} to="ditolak" />{o.contactEmail === me!.email ? <small>{t('Perlu pengelola lain')}</small> : <B o={o} to="terverifikasi" kind="primary" />}</>}{o.state === 'terverifikasi' && <B o={o} to="dibekukan" />}{(o.state === 'dibekukan' || o.state === 'ditolak') && <B o={o} to="terverifikasi" />}</div></li>)}</ul> : <Empty title={t('Belum ada pengajuan')} body={t('Organisasi yang mendaftar akan muncul di sini untuk ditinjau.')} />}</section>
+      {job && <section className="panel"><h2>{t('Keadaan server')}</h2><dl className="meta"><div><dt>{t('Surel menunggu')}</dt><dd>{job.mail.ready ? job.mail.waiting : t('Pengirim surel belum diatur')}</dd></div><div><dt>{t('Surel gagal')}</dt><dd>{job.mail.failed ? <b className="err">{job.mail.failed}</b> : t('Tidak ada')}</dd></div><div><dt>{t('Log terbuka')}</dt><dd>{t('{0} dari {1} sidik sudah ditandatangani', job.log.signed, job.log.leaves)}{job.log.at && ', ' + dateTime(job.log.at)}</dd></div></dl></section>}
       {chain !== undefined && <section className="panel"><h2>Blockchain</h2>{chain === null ? <p>{t('Belum dihubungkan. Sidik tetap tercatat di log terbuka milik server. Cara menghubungkannya ada di docs/BLOCKCHAIN.md.')}</p> : <>
         {chain.error && <p className="errbox" role="alert"><Icon n="x" s={18} />{ts(chain.error)}</p>}
         <dl className="meta"><div><dt>{t('Jaringan')}</dt><dd>{chain.network}</dd></div><div><dt>{t('Kontrak')}</dt><dd>{chain.contractUrl ? <a className="textlink" href={chain.contractUrl} target="_blank" rel="noreferrer noopener"><code className="wrap">{chain.contract}</code></a> : <code className="wrap">{chain.contract}</code>}</dd></div>

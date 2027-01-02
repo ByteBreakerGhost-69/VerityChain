@@ -7,7 +7,7 @@ import { seal, unseal } from './crypto.ts'
 import type { Db, Q } from './db.ts'
 import { Fail } from './http.ts'
 import { wake } from './pekerja.ts'
-import { type Lang, SURAT } from './surat.ts'
+import { type Change, type Lang, SURAT } from './surat.ts'
 
 /** `lang` hanya menentukan kalimat penutup; isi dan judul sudah jadi dari surat.ts. */
 export type Mail = { to: string; subject: string; text: string; lang?: Lang }
@@ -17,6 +17,12 @@ export async function queueMail(q: Q, m: Mail) {
   await q('insert into mail_queue (id, content_enc) values ($1, $2)', [id, seal(JSON.stringify(m), 'mail:' + id)])
   wake('surel')
 }
+/** Kabari pemilik akun tentang perubahan keamanan, supaya pembajakan cepat ketahuan. */
+export async function notify(q: Q, userId: string, kind: Change, what = '') {
+  if (!config.mailReady) return
+  const [u] = await q<{ email: string; lang: Lang }>('select email, lang from users where id = $1', [userId])
+  if (u) await queueMail(q, { to: u.email, lang: u.lang, ...SURAT[u.lang].changed(kind, what, `${config.origin}/#/akun`) })
+}
 /** Tindakan yang tidak ada gunanya tanpa surel ditolak terus terang, bukan berpura-pura terkirim. */
 export function needMail() { if (!config.mailReady) throw new Fail(503, 'surel_belum_siap', 'Pendaftaran belum dibuka karena pengiriman surel belum siap. Coba lagi lain waktu.') }
 /** Hanya terisi saat pengujian. */
@@ -24,7 +30,7 @@ export const testInbox: Mail[] = []
 const smtp = config.smtp ? nodemailer.createTransport(config.smtp) : null
 /** Lewat HTTPS: hosting gratis seperti Render menutup port SMTP. */
 async function brevo(m: Mail, text: string) {
-  const [, name, mail] = config.mailFrom.match(/^(.*?)\s*<(.+)>$/) ?? [, '', config.mailFrom]
+  const [, name, mail] = config.mailFrom.match(/^(.*?)\s*<(.+)>$/) ?? [null, '', config.mailFrom]
   const r = await fetch('https://api.brevo.com/v3/smtp/email', { method: 'POST', signal: AbortSignal.timeout(15_000), headers: { 'api-key': config.brevo, 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify({ sender: { ...(name && { name }), email: mail }, to: [{ email: m.to }], subject: m.subject, textContent: text }) })
   await r.body?.cancel()
   if (!r.ok) throw Object.assign(new Error('Brevo menolak surel'), { code: 'BREVO_' + r.status })

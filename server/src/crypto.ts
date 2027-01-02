@@ -13,7 +13,7 @@ export const requestCode = () => `RQ-${group()}-${group()}`
 export const proofCode = () => `PR-${group()}-${group()}-${group()}`
 
 /** Indeks buta untuk mencari nilai terenkripsi dengan kesamaan persis. */
-export const blind = (kind: 'email' | 'proof' | 'request' | 'pop', value: string) => createHmac('sha256', config.indexKey).update(kind + '\0' + value).digest()
+export const blind = (kind: 'email' | 'proof' | 'request' | 'pop' | 'recovery' | 'pin' | 'nonce', value: string) => createHmac('sha256', config.indexKey).update(kind + '\0' + value).digest()
 
 /*
  * Enkripsi amplop AES-256-GCM: [versi 1][panjang id][id kunci induk][iv 12][tag 16][kunci data 32][iv 12][tag 16][isi]

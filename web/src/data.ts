@@ -17,7 +17,7 @@ export type OrgState = 'ditinjau' | 'terverifikasi' | 'dibekukan' | 'ditolak'
 export type Issuer = { id: string; name: string; slug: string; website: string; key: string | null; state: OrgState; reviewAt: string | null; createdAt: string; contact: string; contactEmail: string; issued: number }
 export type ChainInfo = { network: string; chainId: number; contract: string; contractUrl: string | null; writer: string; balance: string; error: string; checkedAt: string | null; waiting: number; pending: boolean; last: { size: number; at: string; url: string | null; tx: string } | null }
 export type OrgRole = 'admin' | 'petugas' | 'auditor'
-export type Me = { id: string; email: string; name: string; platformAdmin: boolean; orgs: { id: string; name: string; slug: string; state: OrgState; role: OrgRole }[] }
+export type Me = { id: string; email: string; name: string; platformAdmin: boolean; mfa: boolean; recoveryLeft: number; terms: boolean; orgs: { id: string; name: string; slug: string; state: OrgState; role: OrgRole }[] }
 export type DB = { credentials: Credential[]; templates: Template[]; presentations: Presentation[]; audit: Audit[]; issuers: Issuer[]; more: boolean }
 export type Check = { key: 'signature' | 'content' | 'log' | 'chain' | 'status' | 'holder'; ok: boolean | null }
 export type Verdict = {
@@ -72,3 +72,10 @@ export const CONTOH = live((): Credential => ({
     { key: 'tingkat', label: t('Tingkat'), value: t('Madya'), sensitive: false }, { key: 'skor', label: t('Skor ujian'), value: '88', sensitive: true }, { key: 'nomor', label: t('Nomor peserta'), value: '2204-118', sensitive: true },
   ],
 }))
+/** Sama dengan perhitungan server: akhir bulan tidak melompat ke bulan berikutnya. */
+export function addMonths(at: Date, n: number) {
+  const d = new Date(at), day = d.getUTCDate()
+  d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() + n)
+  d.setUTCDate(Math.min(day, new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate()))
+  return d
+}

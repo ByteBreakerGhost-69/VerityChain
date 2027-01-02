@@ -10,6 +10,8 @@ import type { Db } from './db.ts'
 import { type Env, Fail } from './http.ts'
 import { adminRoutes } from './routes/admin.ts'
 import { authRoutes, loadUser } from './routes/auth.ts'
+import { TERMS } from './ketentuan.ts'
+import { oid4vciRoutes } from './routes/oid4vci.ts'
 import { orgRoutes } from './routes/orgs.ts'
 import { publicRoutes, verifyRoute } from './routes/public.ts'
 import { walletRoutes } from './routes/wallet.ts'
@@ -50,10 +52,10 @@ export function createApp(db: Db, settle?: (limit: number) => Promise<void>) {
     await even
     c.header('cache-control', 'no-store')
   })
-  api.get('/site', (c) => c.json({ ...site, signup: config.mailReady }))
+  api.get('/site', (c) => c.json({ ...site, signup: config.mailReady, externalWallet: config.oid4vci, terms: TERMS }))
   api.route('/auth', authRoutes(db)); api.route('/wallet', walletRoutes(db)); api.route('/verify', verifyRoute(db)); api.route('/admin', adminRoutes(db)); api.route('/', orgRoutes(db))
   app.get('/.well-known/security.txt', (c) => { const s = securityTxt(); return s ? c.text(s) : c.notFound() })
-  app.route('/api', api); app.route('/', publicRoutes(db))
+  app.route('/api', api); app.route('/', publicRoutes(db)); app.route('/', oid4vciRoutes(db, settle))
   app.all('/api/*', () => { throw new Fail(404, 'tidak_ada', 'Alamat API tidak ditemukan.') })
   if (existsSync(DIST)) {
     const root = path.relative(process.cwd(), DIST) || '.'

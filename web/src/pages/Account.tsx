@@ -5,6 +5,7 @@ import { go } from '../router'
 import { useStore } from '../store'
 import { forget } from '../perangkat'
 import { Button, Dialog, Field, Page } from '../ui'
+import { DataPribadi, DuaLangkah } from './Keamanan'
 import { t, ts } from '../i18n'
 
 type S = { id: string; agent: string; lastSeenAt: string; current: boolean }
@@ -17,6 +18,8 @@ export default function Account() {
     <Page title={t('Akun')} lead={`${me!.name}, ${me!.email}`} action={<Button icon="exit" onClick={() => void logout().then(() => go('/'))}>{t('Keluar')}</Button>}>
       <section className="panel"><h2>{t('Perangkat yang masuk')}</h2><ul className="shares">{list?.map((s) => <li key={s.id}><div><strong>{device(s.agent)}{s.current && t(' (perangkat ini)')}</strong><small>{t('Terakhir aktif {0}', dateTime(s.lastSeenAt))}</small></div>{!s.current && <Button onClick={async () => { try { await api('DELETE', '/auth/sessions/' + s.id); toast(t('Perangkat dikeluarkan')) } catch (e) { toast(message(e), true) } void load() }}>{t('Keluarkan')}</Button>}</li>)}</ul><p className="hint">{t('Kalau ada yang tidak kamu kenal, keluarkan lalu ganti kata sandimu.')}</p></section>
       <Sandi onDone={load} />
+      <DuaLangkah />
+      <DataPribadi />
       <section className="panel"><h2>{t('Menerbitkan kredensial?')}</h2><p>{t('Ajukan organisasimu. Setelah ditinjau, kamu bisa membuat templat dan menerbitkan.')}</p><div className="actions"><Button kind="primary" onClick={() => go('/organisasi-baru')}>{t('Ajukan organisasi')}</Button></div></section>
       <Hapus />
     </Page>

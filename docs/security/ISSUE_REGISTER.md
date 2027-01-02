@@ -49,3 +49,26 @@ Status akhir memakai istilah dari permintaan audit. "Uji" menunjuk berkas di `se
 | N8 | `verifyLog` menghitung ulang semua daun untuk setiap checkpoint | Sedang | `log.ts` | Satu kali hitung untuk semua checkpoint | Waktu tetap naik sebanding jumlah daun |
 | N9 | Alamat pengirim salah di balik lebih dari satu proxy, sehingga semua orang berbagi batas laju | Rendah | `http.ts` | `TRUST_PROXY` berisi jumlah proxy | Harus dicocokkan setelah dipasang |
 | N10 | Hasil pemeriksaan lama masih tampil saat halaman Verifikasi dibuka lagi | Rendah | `Verify.tsx` | Dikosongkan | Tidak ada |
+
+## Audit menyeluruh, branch `feat/audit-menyeluruh`
+
+Uji ada di `server/test/aman.test.ts` kecuali disebut lain.
+
+| No | Temuan | Tingkat | Perbaikan | Risiko tersisa |
+|---|---|---|---|---|
+| A1 | Organisasi yang belum disetujui bisa mengirim undangan dengan nama karangan dari alamat resmi, sampai 250 surel per hari per akun | Tinggi | Mengundang baru terbuka setelah disetujui | Admin harus menunggu sebelum mengajak rekan |
+| A2 | Tidak ada faktor kedua untuk akun yang bisa menerbitkan | Tinggi | TOTP, kode pemulihan, kabar surel, `mfa:reset` | Belum diwajibkan, passkey belum ada |
+| A3 | Sesi yang dicuri bisa menerbitkan tanpa kata sandi selama sesinya hidup, padahal mencabut memintanya | Tinggi | Konfirmasi tiap 60 menit | Jendela satu jam |
+| A4 | Pendaftaran bisa membanjiri kotak masuk orang dari banyak alamat internet | Sedang | Lima per jam per surel | Jatah harian pengirim |
+| A5 | Perubahan keamanan akun tidak diberitahukan dan tidak masuk jejak audit | Sedang | Surel untuk sandi, dua langkah, dan ikatan, serta catatan audit | Tidak ada |
+| A6 | Pengguna tidak bisa mengunduh atau memperbaiki datanya, dan persetujuannya tidak dicatat | Sedang (hukum) | Unduh data, ubah nama, versi persetujuan | Ganti surel belum ada |
+| A7 | Tidak ada kebijakan privasi dan ketentuan layanan | Sedang (hukum) | Dua halaman, tiga bahasa | Belum ditinjau ahli hukum |
+| A8 | Masa berlaku melompat: 31 Januari + 1 bulan menjadi 3 Maret | Rendah | `addMonths` di server dan antarmuka | Kredensial lama tidak diubah |
+| A9 | Membuat templat, mengubah status, dan mengganti kunci tidak dibatasi | Rendah | Batas laju | Tidak ada |
+| A10 | Surel yang gagal hanya terlihat dengan membuka database | Rendah | Pengelolaan, Keadaan server | Belum ada peringatan otomatis |
+| A11 | Tidak ada lint, pemindaian image, SBOM, atau kunci digest image | Sedang | Semuanya masuk CI | CodeQL perlu dinyalakan pemilik |
+| A12 | API tidak terdokumentasi | Rendah | OpenAPI, dicocokkan dengan server di `kontrak-api.test.ts` | Tidak ada |
+| A13 | 96% baris PRD sama, dan sebagian besar tidak punya status | Rendah | Syarat umum dijadikan satu berkas, 120 status diperiksa CI | Tidak ada |
+| A15 | Image Docker membawa `npm` dengan kerentanan tinggi atau kritis yang sudah ada perbaikannya | Sedang | `npm`, `npx`, `corepack`, dan `yarn` dibuang dari image akhir. Pemindaian CI bersih | Situs publik di Vercel perlu dipasang ulang |
+| A16 | Animasi QR sebanding dengan ukurannya, jadi kode panjang terpotong lebih dari 2 detik | Sedang | Selesai dalam 0,5 detik, kerapatan dikurangi, dan dibaca dari tangkapan layar di `e2e/uji.ts` | Belum dicoba dengan banyak jenis kamera |
+| A14 | Kode pemulihan langsung hilang setelah dua langkah aktif | Tinggi | Ketahuan uji browser **sebelum** digabung, lalu diperbaiki | Tidak ada |

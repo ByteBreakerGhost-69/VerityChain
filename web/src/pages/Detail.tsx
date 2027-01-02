@@ -8,6 +8,7 @@ import { api, message } from '../api'
 import { burstFrom } from '../motion'
 import { Icon } from '../pixel/icons'
 import { QR } from '../qr'
+import { useSite } from '../situs'
 import { bindHere, boundHere } from '../perangkat'
 import { t, ts, src } from '../i18n'
 
@@ -29,7 +30,7 @@ export default function Detail({ id }: { id: string }) {
         <Certificate tilt morph c={{ ...c, status: s }} />
         <div>
           <section className="panel"><h2>{t('Rincian')}</h2><dl className="meta"><div><dt>{t('Status')}</dt><dd><Badge s={s} /></dd></div><div><dt>{t('Kode')}</dt><dd><code>{c.id}</code></dd></div><div><dt>{t('Sidik digital')}</dt><dd>{c.anchored ? t('Tercatat di log terbuka') : t('Menunggu dicatat, biasanya kurang dari semenit')}</dd></div><div><dt>{t('Klaim sensitif')}</dt><dd>{t('{0} dari {1}{2}', c.claims.filter((k) => k.sensitive).length, c.claims.length, role !== 'pemegang' && t(', tidak ditampilkan lagi setelah terbit'))}</dd></div></dl></section>
-          {role === 'pemegang' && can && <Ikatan c={c} />}
+          {role === 'pemegang' && can && <><Ikatan c={c} /><DompetLain c={c} /></>}
           <section className="panel"><h2>{t('Riwayat')}</h2>
             <ol className="timeline">{c.events.map((e, i) => <li key={e.at + e.kind} className={e.kind === 'logged' || e.kind === 'anchored' ? 'on' : ''} style={{ animationDelay: i * 70 + 'ms' }}><span className="node"><Icon n={e.kind === 'anchored' ? 'chain' : e.kind === 'logged' ? 'scroll' : e.kind === 'issued' ? 'stamp' : e.kind === 'revoked' ? 'ban' : e.kind === 'suspended' ? 'pauseRound' : 'check'} s={18} /></span><details><summary>{EVENT()[e.kind][0]}<small>{dateTime(e.at)}</small></summary><p>{e.reason ? t('Alasan: {0}', e.reason) : EVENT()[e.kind][1]}</p>{e.ref && (e.kind === 'anchored' ? <p>{e.ref.startsWith('https://') ? <a className="textlink" href={e.ref} target="_blank" rel="noreferrer noopener">{t('Lihat transaksi')}</a> : <>{t('Transaksi')}{' '}<code className="wrap">{e.ref}</code></>}</p> : <p>{t('Nomor catatan')}{' '}<code>{e.ref}</code></p>)}</details></li>)}</ol></section>
         </div>
@@ -71,6 +72,14 @@ function Share({ c, onClose }: { c: Credential; onClose: () => void }) {
   )
 }
 
+/** Kirim ke dompet pihak lain lewat OpenID4VCI. Hanya tampil kalau server mengaktifkannya. */
+function DompetLain({ c }: { c: Credential }) {
+  const [site] = useSite(), { act, refresh } = useStore(), [o, setO] = useState<{ uri: string; pin: string; expiresAt: string } | null>(null), [busy, setBusy] = useState(false), [err, setErr] = useState('')
+  if (!site || !site.externalWallet) return null
+  return <section className="panel"><h2>{t('Simpan di dompet lain')}</h2><p>{t('Aplikasi dompet yang mendukung OpenID4VCI bisa menyimpan kredensial ini. Setelah diterima, hanya dompet itu yang bisa membuktikannya secara langsung, dan ikatan di perangkat ini berhenti berlaku.')}</p>
+    {err && <p className="errbox" role="alert"><Icon n="x" s={18} />{ts(err)}</p>}<div className="actions"><Button icon="share" busy={busy} onClick={async () => { setBusy(true); setErr(''); try { setO(await act(() => api('POST', `/wallet/credentials/${c.id}/offer`))) } catch (e) { setErr(message(e)) } finally { setBusy(false) } }}>{t('Buat kode')}</Button></div>
+    <Dialog open={!!o} onClose={() => { setO(null); void refresh() }} title={t('Pindai dengan aplikasi dompetmu')}>{o && <div className="shared"><QR text={o.uri} label={t('Kode QR untuk aplikasi dompet')} /><div><p>{t('Setelah memindai, masukkan PIN ini di aplikasinya:')}</p><p className="bigcode">{o.pin}</p><p className="hint">{t('Hanya bisa dipakai sekali, sampai {0}. Jangan tunjukkan kode dan PIN ini ke orang lain.', dateTime(o.expiresAt))}</p></div></div>}</Dialog></section>
+}
 /** Ikatan ke kunci di perangkat ini. Tanpa ikatan, siapa pun yang mendapat salinan berkasnya bisa menunjukkannya. */
 function Ikatan({ c }: { c: Credential }) {
   const { me, act, refresh, toast } = useStore(), [here, setHere] = useState<boolean | null>(null), [busy, setBusy] = useState(false), [err, setErr] = useState('')

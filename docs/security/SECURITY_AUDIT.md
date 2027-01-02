@@ -22,10 +22,10 @@ Uji browser tidak dijalankan ulang sebelum perubahan. Catatan lamanya 28 lolos.
 
 | Bidang | Keadaan sekarang | Yang tersisa |
 |---|---|---|
-| Masuk dan sesi | scrypt N=2^17 dengan garam per akun, token acak 256 bit yang disimpan sebagai hash, cookie `__Host-` HttpOnly, Secure, SameSite=Lax, batas laju, sesi mati setelah ganti sandi | Belum ada passkey atau faktor kedua |
-| Izin | Setiap rute memeriksa peran di server. Organisasi lain dijawab 404 | Penerbitan belum butuh persetujuan dua orang |
+| Masuk dan sesi | scrypt N=2^17 dengan garam per akun, token acak 256 bit yang disimpan sebagai hash, cookie `__Host-` HttpOnly, Secure, SameSite=Lax, batas laju, sesi mati setelah ganti sandi | Verifikasi dua langkah (TOTP) tersedia, tetapi belum diwajibkan untuk pengurus organisasi. Passkey belum ada |
+| Izin | Setiap rute memeriksa peran di server. Organisasi lain dijawab 404 | Menerbitkan meminta kata sandi tiap jam, tetapi belum butuh persetujuan dua orang |
 | Ikatan pemegang | SD-JWT+KB (RFC 9901), sekali pakai, lihat [CRYPTOGRAPHY_REVIEW.md](CRYPTOGRAPHY_REVIEW.md) | Opsional. Kode `PR-` tetap seperti tautan rahasia |
-| Enkripsi | AES-256-GCM amplop, kunci data baru per rekaman, terikat ke barisnya, kunci induk bisa diputar | Kunci penerbit dipakai di proses aplikasi, belum HSM |
+| Enkripsi | AES-256-GCM amplop, kunci data baru per rekaman, terikat ke barisnya, kunci induk bisa diputar | Kunci penerbit dipakai di proses aplikasi, belum HSM, lihat [ADR-021](../architecture/ADR-021-KUNCI-KMS-HSM.md) |
 | Kontrak | Pemilik dan penulis wajib berbeda, lonjakan dibatasi | Belum diaudit pihak luar, belum terpasang di jaringan publik |
 | Privasi | Klaim tidak masuk log, surel, audit, atau rantai | Tinjauan hukum (UU PDP) belum dilakukan |
 

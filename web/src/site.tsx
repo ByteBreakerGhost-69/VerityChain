@@ -13,7 +13,7 @@ export const Brand = () => <Link to="/" className="brand" aria-label={t('VerityC
 
 const PUBLIC = live(() => [['/', t('Beranda')], ['/verifikasi', t('Periksa kredensial')], ['/kontak', t('Kontak')], ['/dukung', t('Dukung')]] as [string, string][])
 /** Halaman yang selalu memakai kerangka situs publik, baik untuk tamu maupun pemilik akun. */
-export const isPublic = (path: string) => PUBLIC().some(([to]) => to === path)
+export const isPublic = (path: string) => path === '/privasi' || path === '/ketentuan' || PUBLIC().some(([to]) => to === path)
 
 /** Tombol dengan panel di bawahnya. Esc dan klik di luar menutup, lalu fokus kembali ke tombolnya. */
 function Popover({ label, face, className = '', role, children }: { label: string; face: ReactNode; className?: string; role: 'menu' | 'group'; children: (close: () => void) => ReactNode }) {
@@ -105,6 +105,7 @@ export function SiteFooter() {
       <div className="foot-brand"><Brand /><p>{t('Kredensial digital yang bisa diperiksa siapa pun, tanpa membuka data yang tidak diminta.')}</p></div>
       <nav aria-label={t('Produk')}><h2>{t('Produk')}</h2><Link to="/">{t('Beranda')}</Link><Link to="/verifikasi">{t('Periksa kredensial')}</Link><Link to={act.to}>{act.label}</Link></nav>
       <nav aria-label={t('Bantuan')}><h2>{t('Bantuan')}</h2><Link to="/kontak">{t('Kontak')}</Link><Link to="/dukung">{t('Dukung')}</Link></nav>
+      <nav aria-label={t('Aturan')}><h2>{t('Aturan')}</h2><Link to="/privasi">{t('Kebijakan privasi')}</Link><Link to="/ketentuan">{t('Ketentuan layanan')}</Link></nav>
       <p className="foot-note">{t('Versi beta. Belum diaudit pihak independen, jadi jangan dijadikan satu-satunya bukti untuk keputusan penting.')}</p></div>
     </footer>
   )
