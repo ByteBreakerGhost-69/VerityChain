@@ -69,4 +69,6 @@ Uji ada di `server/test/aman.test.ts` kecuali disebut lain.
 | A11 | Tidak ada lint, pemindaian image, SBOM, atau kunci digest image | Sedang | Semuanya masuk CI | CodeQL perlu dinyalakan pemilik |
 | A12 | API tidak terdokumentasi | Rendah | OpenAPI, dicocokkan dengan server di `kontrak-api.test.ts` | Tidak ada |
 | A13 | 96% baris PRD sama, dan sebagian besar tidak punya status | Rendah | Syarat umum dijadikan satu berkas, 120 status diperiksa CI | Tidak ada |
+| A15 | Image Docker membawa `npm` dengan kerentanan tinggi atau kritis yang sudah ada perbaikannya | Sedang | `npm`, `npx`, `corepack`, dan `yarn` dibuang dari image akhir. Pemindaian CI bersih | Situs publik di Vercel perlu dipasang ulang |
+| A16 | Animasi QR sebanding dengan ukurannya, jadi kode panjang terpotong lebih dari 2 detik | Sedang | Selesai dalam 0,5 detik, kerapatan dikurangi, dan dibaca dari tangkapan layar di `e2e/uji.ts` | Belum dicoba dengan banyak jenis kamera |
 | A14 | Kode pemulihan langsung hilang setelah dua langkah aktif | Tinggi | Ketahuan uji browser **sebelum** digabung, lalu diperbaiki | Tidak ada |

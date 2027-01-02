@@ -11,6 +11,7 @@ import { createRequire } from 'node:module'
 import os from 'node:os'
 import path from 'node:path'
 import axe from 'axe-core'
+import jsqr from 'jsqr'
 import { type BrowserContextOptions, chromium, type Page } from 'playwright'
 
 const ROOT = path.resolve(import.meta.dirname, '..'), SERVER = path.join(ROOT, 'server'), CONTRACTS = path.join(ROOT, 'contracts'), HASIL = path.join(import.meta.dirname, 'hasil')
@@ -24,6 +25,7 @@ const { mnemonicToAccount } = createRequire(path.join(SERVER, 'package.json'))('
 const akun = (i: number) => mnemonicToAccount('test test test test test test test test test test test junk', { addressIndex: i })
 const kunci = (a: { getHdKey(): { privateKey: Uint8Array } }) => '0x' + Buffer.from(a.getHdKey().privateKey).toString('hex')
 
+const jsQR = jsqr as unknown as typeof jsqr.default
 let lolos = 0, gagal = 0, server: ChildProcess | undefined
 const ok = (nama: string, hasil: unknown = true) => { hasil ? lolos++ : gagal++; console.log(hasil ? '  LOLOS' : '  GAGAL', nama); if (!hasil && process.env.GITHUB_ACTIONS) console.log('::error::' + nama.replaceAll('%', '%25').replaceAll('\n', '%0A')) }
 const bab = (judul: string) => console.log(`\n${judul}`)
@@ -63,6 +65,12 @@ const bahasa = async (p: Page, l: 'id' | 'en' | 'zh') => { await p.click('.langm
 function totp(kunci: string, geser = 0) {
   const bit = [...kunci.replace(/\s/g, '')].map((c) => 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'.indexOf(c).toString(2).padStart(5, '0')).join(''), k = Buffer.from(bit.match(/.{8}/g)!.map((b) => parseInt(b, 2))), m = Buffer.alloc(8); m.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30_000) + geser))
   const h = createHmac('sha1', k).update(m).digest(), o = h[19] & 15; return String((h.readUInt32BE(o) & 0x7fffffff) % 1e6).padStart(6, '0')
+}
+/** Baca QR dari tangkapan layar, seperti kamera HP: kode yang terpotong atau terlalu rapat akan gagal. */
+async function pindai(p: Page, s: string) {
+  await p.waitForTimeout(900); const png = (await p.locator(s).screenshot()).toString('base64')
+  const g = await p.evaluate(async (b) => { const i = new Image(); i.src = 'data:image/png;base64,' + b; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const x = c.getContext('2d')!; x.drawImage(i, 0, 0); return { w: i.width, h: i.height, d: Array.from(x.getImageData(0, 0, i.width, i.height).data) } }, png)
+  return jsQR(Uint8ClampedArray.from(g.d), g.w, g.h)?.data ?? ''
 }
 const lihat = (p: Page, s: string, timeout?: number) => p.waitForSelector(s, { timeout })
 async function daftar(p: Page, nama: string, surel: string, akhir: string) {
@@ -113,11 +121,11 @@ try {
   await nara.click('.pass'); await nara.click('text=Bagikan bukti'); await nara.getByLabel('Penerima').fill('Pelabuhan Uji'); await nara.click('text=Setujui dan bagikan'); await lihat(nara, 'dialog .bigcode'); const pr = (await nara.innerText('dialog .bigcode')).trim(); await foto(nara, '06-bagikan')
   const tamu = await buka(); await ke(tamu, '/verifikasi?kode=' + pr); await lihat(tamu, '.result.res-valid'); const isi = await tamu.innerText('main'); await foto(tamu, '07-verifikasi'); ok('tamu melihat bidang, tetapi tidak melihat nama dan skor', isi.includes('Navigasi pantai') && !isi.includes('Nara') && !isi.includes('91'))
 
-  await ke(tamu, '/verifikasi'); await tamu.getByLabel('Peminta').fill('Galangan Uji'); await tamu.click('text=Buat permintaan'); await lihat(tamu, '.bigcode'); const rq = (await tamu.innerText('.bigcode')).trim(); await foto(tamu, '16-minta-bukti')
+  await ke(tamu, '/verifikasi'); await tamu.getByLabel('Peminta').fill('Galangan Uji'); await tamu.click('text=Buat permintaan'); await lihat(tamu, '.bigcode'); const rq = (await tamu.innerText('.bigcode')).trim(); ok('QR permintaan bukti membuka halaman jawaban yang benar', (await pindai(tamu, '.qr')) === `${WEB}/#/jawab?kode=${rq}`); await foto(tamu, '16-minta-bukti')
   await nara.keyboard.press('Escape'); const asalNara = nara.url().split('#')[1]; await ke(nara, '/jawab?kode=' + rq); await lihat(nara, 'text=Galangan Uji'); await lihat(nara, 'text=belum diikat ke perangkat ini'); await foto(nara, '17-jawab'); await nara.click('text=Tanda tangani dan jawab'); await lihat(nara, 'h2:has-text("Jawaban terkirim")')
   await lihat(tamu, '.result.res-valid'); const langsung = await tamu.innerText('main'); await foto(tamu, '18-bukti-langsung'); ok('bukti langsung: ditandatangani perangkat pemegang, klaim lain tetap tertutup', langsung.includes('Dijawab langsung dari perangkat pemegang') && langsung.includes('Navigasi pantai') && !langsung.includes('Nara') && !langsung.includes('91'))
   await ke(nara, '/dompet'); await lihat(nara, 'h1:has-text("Dompet")'); await ke(nara, '/jawab?kode=' + rq); await lihat(nara, 'text=sudah dijawab, atau sudah berakhir'); ok('permintaan hanya berlaku sekali')
-  await ke(nara, '/kredensial/' + vc); await lihat(nara, 'text=Terikat ke perangkat ini'); await nara.click('text=Buat kode'); await lihat(nara, 'dialog[open] .bigcode'); ok('tawaran ke dompet lain: kode dan PIN sekali pakai', /^\d{6}$/.test((await nara.innerText('dialog[open] .bigcode')).trim())); await foto(nara, '25-dompet-lain'); await nara.keyboard.press('Escape'); ok('kunci pemegang tidak bisa diambil dari peramban', await nara.evaluate(() => new Promise((ya) => { const r = indexedDB.open('vc-perangkat'); r.onsuccess = () => { const g = r.result.transaction('kunci').objectStore('kunci').getAll(); g.onsuccess = async () => { const k = g.result[0].privateKey as CryptoKey; ya(!k.extractable && (await crypto.subtle.exportKey('jwk', k).then(() => false, () => true))) } } })))
+  await ke(nara, '/kredensial/' + vc); await lihat(nara, 'text=Terikat ke perangkat ini'); await nara.click('text=Buat kode'); await lihat(nara, 'dialog[open] .bigcode'); ok('tawaran ke dompet lain: kode dan PIN sekali pakai', /^\d{6}$/.test((await nara.innerText('dialog[open] .bigcode')).trim())); await foto(nara, '25-dompet-lain'); ok('QR dompet lain terbaca di layar HP', (await pindai(nara, 'dialog[open] .qr')).startsWith('openid-credential-offer://?credential_offer=')); await nara.keyboard.press('Escape'); ok('kunci pemegang tidak bisa diambil dari peramban', await nara.evaluate(() => new Promise((ya) => { const r = indexedDB.open('vc-perangkat'); r.onsuccess = () => { const g = r.result.transaction('kunci').objectStore('kunci').getAll(); g.onsuccess = async () => { const k = g.result[0].privateKey as CryptoKey; ya(!k.extractable && (await crypto.subtle.exportKey('jwk', k).then(() => false, () => true))) } } })))
   const lain = await buka({ storageState: await nara.context().storageState() }); await ke(lain, '/kredensial/' + vc); await lihat(lain, 'text=Terikat ke perangkat lain'); ok('perangkat lain dengan akun yang sama tidak ikut memegang kunci'); await lain.context().close()
   await ke(nara, asalNara)
 
@@ -138,7 +146,7 @@ try {
   const pergi = await buka(); await daftar(pergi, 'Akan Pergi', 'pergi@contoh.id', 'text=Dompetmu masih kosong'); await ke(pergi, '/akun'); await pergi.getByLabel('Kata sandi sekarang').fill(SANDI); await pergi.getByLabel('Kata sandi baru').fill('Layar-Baru-7310'); await pergi.click('form button[type=submit]'); await lihat(pergi, 'text=Kata sandi diganti'); await foto(pergi, '19-akun')
   await pergi.click('.btn-danger'); await pergi.click('text=Ya, hapus akun'); await lihat(pergi, '.hero'); await ke(pergi, '/dompet'); await lihat(pergi, 'text=Masuk untuk melanjutkan'); ok('ganti kata sandi, lalu hapus akun'); await pergi.context().close()
   const dua = await buka(); await ke(dua, '/masuk?daftar=1'); await lihat(dua, '#setuju'); await dua.getByLabel('Nama lengkap').fill('Dua Langkah'); await dua.getByLabel('Surel').fill('dua@contoh.id'); await dua.getByLabel('Kata sandi').fill(SANDI); await dua.click('button[type=submit]'); await lihat(dua, '#setuju-h'); ok('tanpa menyetujui ketentuan, pendaftaran ditolak dengan alasannya')
-  await daftar(dua, 'Dua Langkah', 'dua@contoh.id', 'text=Dompetmu masih kosong'); await ke(dua, '/akun'); await dua.click('button:has-text("Aktifkan")'); await lihat(dua, 'dialog[open] .qr'); await foto(dua, '23-dua-langkah'); const rahasia = await dua.innerText('dialog[open] code.wrap')
+  await daftar(dua, 'Dua Langkah', 'dua@contoh.id', 'text=Dompetmu masih kosong'); await ke(dua, '/akun'); await dua.click('button:has-text("Aktifkan")'); await lihat(dua, 'dialog[open] .qr'); await foto(dua, '23-dua-langkah'); const rahasia = await dua.innerText('dialog[open] code.wrap'); ok('QR autentikator terbaca dan sama dengan kunci tertulis', (await pindai(dua, 'dialog[open] .qr')).includes('secret=' + rahasia.replace(/\s/g, '')))
   await dua.getByLabel('Kode verifikasi').fill(totp(rahasia, -1)); await dua.click('dialog[open] button[type=submit]'); await lihat(dua, '.recovery li'); const pulih = await dua.locator('.recovery li').allInnerTexts(); await foto(dua, '24-kode-pemulihan'); await dua.click('text=Sudah kusimpan'); await lihat(dua, 'text=Kode pemulihan tersisa: 10')
   await ke(dua, '/akun'); await dua.click('button:has-text("Keluar")'); await lihat(dua, '.hero'); const masuk = async (kode: string) => { await ke(dua, '/masuk'); await dua.getByLabel('Surel').fill('dua@contoh.id'); await dua.getByLabel('Kata sandi').fill(SANDI); await dua.click('button[type=submit]'); await dua.getByLabel('Kode verifikasi').fill(kode); await dua.click('button[type=submit]') }
   await masuk('000000'); await lihat(dua, 'text=Kode tidak cocok'); await dua.getByLabel('Kode verifikasi').fill(totp(rahasia)); await dua.click('button[type=submit]'); await lihat(dua, 'h1:has-text("Dompet")'); ok('dua langkah: aktif, kode salah ditolak, kode benar masuk', pulih.length === 10)

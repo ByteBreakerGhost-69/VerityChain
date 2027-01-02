@@ -8,7 +8,7 @@ Audit ini internal dan dibantu AI, bukan pengganti auditor luar. Branch ini belu
 
 ## 1. Masalah yang ditemukan dan diperbaiki
 
-Rincian dan risiko tersisanya ada di [daftar temuan](../security/ISSUE_REGISTER.md#audit-menyeluruh-branch-feataudit-menyeluruh), nomor A1 sampai A14.
+Rincian dan risiko tersisanya ada di [daftar temuan](../security/ISSUE_REGISTER.md#audit-menyeluruh-branch-feataudit-menyeluruh), nomor A1 sampai A16.
 
 | Tingkat | Temuan |
 |---|---|
@@ -19,6 +19,8 @@ Rincian dan risiko tersisanya ada di [daftar temuan](../security/ISSUE_REGISTER.
 | Sedang | Kotak masuk orang bisa dibanjiri lewat pendaftaran |
 | Sedang | Perubahan keamanan akun tidak diberitahukan |
 | Sedang | Hak atas data pribadi, kebijakan privasi, dan catatan persetujuan belum ada |
+| Sedang | Image Docker membawa `npm` dengan celah yang sudah diketahui. Tidak dipakai saat berjalan, sekarang dibuang |
+| Sedang | QR baru bisa dipindai setelah sekitar 2 detik, lebih lama untuk kode panjang |
 | Sedang | CI tanpa lint, pemindaian image, dan SBOM |
 | Rendah | Masa berlaku melompat di akhir bulan, batas laju kurang, surel gagal tidak terlihat, API tanpa dokumentasi, PRD tanpa status |
 
@@ -45,19 +47,20 @@ Dari [120 PRD](../PRD_TRACEABILITY.md): 68 selesai, 35 sebagian, 7 belum dibuat,
 | Server dengan rantai lokal | 12 | 12 | 0 |
 | Smart contract | 15 | 16 | 0 |
 | Penjaga jaringan utama | 1 | 1 | 0 |
-| Seluruh alur di browser | 48 | @E2E@ | 0 |
+| Seluruh alur di browser | 48 | 56 | 0 |
 | Kalimat dalam tiga bahasa | 810 | 923 | 0 |
 | Kerentanan npm yang diketahui | 0 | 0 | |
 | Lint | tidak ada | bersih | 0 |
 | Alamat API yang cocok dengan OpenAPI | tidak ada | 66 dari 66 | 0 |
 
-@CI@
+Uji yang sama, ditambah PostgreSQL 18, pemulihan cadangan, Docker, Slither, pemindaian image, dan pencarian rahasia, dijalankan di [CI](https://github.com/ByteBreakerGhost-69/VerityChain/actions/workflows/ci.yml?query=branch%3Afeat%2Faudit-menyeluruh).
 
 Uji penting yang baru, di `server/test/aman.test.ts` dan `kontrak-api.test.ts`:
 
 - Pustaka dompet buatan pihak lain menerima kredensial kami dari awal sampai akhir.
 - TOTP cocok dengan vektor resmi RFC 6238. Dua permintaan serentak dengan kode yang sama: hanya satu yang masuk.
 - Setiap alamat API yang butuh akun menolak tamu.
+- Kode QR dibaca dari tangkapan layar, seperti kamera HP.
 
 ## 4. Audit keamanan dan risiko tersisa
 
