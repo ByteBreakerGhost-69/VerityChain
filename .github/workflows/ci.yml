@@ -59,11 +59,10 @@ jobs:
       - run: npm --prefix server run test:chain
       - name: Analisis statis Slither
         run: |
-          pipx install slither-analyzer==0.11.6
-          pipx inject slither-analyzer solc-select
-          ~/.local/share/pipx/venvs/slither-analyzer/bin/solc-select install 0.8.28
-          ~/.local/share/pipx/venvs/slither-analyzer/bin/solc-select use 0.8.28
-          PATH="$HOME/.local/share/pipx/venvs/slither-analyzer/bin:$PATH" slither contracts/src/VerityAnchor.sol --exclude-informational --exclude-optimization --fail-low --exclude timestamp,incorrect-equality,missing-zero-check
+          python3 -m venv /tmp/sl && export PATH="/tmp/sl/bin:$PATH"
+          pip install -q slither-analyzer==0.11.6 solc-select
+          solc-select install 0.8.28 && solc-select use 0.8.28
+          slither contracts/src/VerityAnchor.sol --exclude-informational --exclude-optimization --fail-low --exclude timestamp,incorrect-equality,missing-zero-check
 
   browser:
     name: Antarmuka dan browser

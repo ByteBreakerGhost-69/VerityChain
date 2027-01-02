@@ -116,7 +116,7 @@ function Shell({ path, children }: { path: string; children: ReactNode }) {
       <header className="topbar">
         <button className="iconbtn burger" aria-label={t('Menu')} aria-expanded={menu} onClick={() => setMenu(!menu)}><Icon n={menu ? 'x' : 'menu'} s={18} /></button>
         <Brand />
-        <button className="cmdbtn" aria-label={t('Cari halaman atau kode')} onClick={() => setCmd(true)}><Icon n="search" s={16} /><span>{t('Cari halaman atau kode')}</span><kbd>Ctrl K</kbd></button>
+        <button className="cmdbtn" onClick={() => setCmd(true)}><Icon n="search" s={16} /><span>{t('Cari halaman atau kode')}</span><kbd>Ctrl K</kbd></button>
         <PrefButtons />
       </header>
       <aside className={'side' + (menu ? ' open' : '')}>

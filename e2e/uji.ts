@@ -125,7 +125,7 @@ try {
   bab('6. Pencabutan, tiga bahasa, dan keadaan gagal')
   await ke(admin, '/penerbit'); await admin.click('button[aria-label^="Cabut"]'); await admin.getByLabel('Alasan').fill('Data keliru'); await admin.click('dialog[open] button[type=submit]'); await lihat(admin, 'tbody .st-revoked'); await foto(admin, '09-dicabut'); ok('penerbit mencabut kredensial')
   await tamu.click('button[type=submit]'); await lihat(tamu, '.res-revoked'); ok('pencabutan langsung terlihat oleh publik')
-  await tamu.getByLabel('Kode').fill('pr-aaaa-bbbb-cccc'); await tamu.click('button[type=submit]'); await lihat(tamu, '.res-unknown'); ok('kode asal ditandai tidak dikenal')
+  await tamu.getByLabel('Kode kredensial atau bukti').fill('pr-aaaa-bbbb-cccc'); await tamu.click('button[type=submit]'); await lihat(tamu, '.res-unknown'); ok('kode asal ditandai tidak dikenal')
   await ke(nara, '/penerbit'); await lihat(nara, 'text=Ruang ini tidak punya'); ok('pemegang tidak bisa membuka ruang penerbit')
   const pergi = await buka(); await daftar(pergi, 'Akan Pergi', 'pergi@contoh.id', 'text=Dompetmu masih kosong'); await ke(pergi, '/akun'); await pergi.getByLabel('Kata sandi sekarang').fill(SANDI); await pergi.getByLabel('Kata sandi baru').fill('Layar-Baru-7310'); await pergi.click('form button[type=submit]'); await lihat(pergi, 'text=Kata sandi diganti'); await foto(pergi, '19-akun')
   await pergi.click('.btn-danger'); await pergi.click('text=Ya, hapus akun'); await lihat(pergi, '.hero'); await ke(pergi, '/dompet'); await lihat(pergi, 'text=Masuk untuk melanjutkan'); ok('ganti kata sandi, lalu hapus akun'); await pergi.context().close()
