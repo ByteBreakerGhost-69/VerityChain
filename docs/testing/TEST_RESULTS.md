@@ -1,11 +1,12 @@
 # Hasil uji
 
-2 Januari 2027, branch `hardening/public-beta`, kode pada commit `a2344c1`.
+2 Januari 2027, branch `launch/public-beta`.
 
 | Kelompok | Lolos | Gagal | Dilewati | Di mana |
 |---|---:|---:|---:|---|
-| Backend, database tertanam | 55 | 0 | 0 | lokal dan CI |
-| Backend, PostgreSQL 18 | 47 | 0 | 0 | lokal dan CI |
+| Backend, database tertanam | 59 | 0 | 0 | lokal dan CI |
+| Backend, PostgreSQL 18 di CI | lolos | 0 | 0 | CI |
+| Backend, PostgreSQL 18 di Neon Singapore | 50 | 0 | 0 | dari laptop, sebelum mode `INLINE_JOBS` ditambahkan |
 | Cadangan dan pemulihan | lolos | | | lokal dan CI |
 | Smart contract | 15 | 0 | 0 | lokal dan CI |
 | Penjaga jaringan utama | 1 | 0 | 0 | lokal dan CI |
@@ -15,11 +16,11 @@
 | Slither | lolos, 3 pemeriksa dikecualikan | | | lokal dan CI |
 | Kerentanan npm | 0 di empat folder | | | lokal dan CI |
 | Rahasia di riwayat Git | tidak ditemukan | | | CI |
-| Terjemahan | 714 kalimat lengkap dalam tiga bahasa | | | saat build |
+| Terjemahan | 718 kalimat lengkap dalam tiga bahasa | | | saat build |
 
-[CI yang hijau](https://github.com/ByteBreakerGhost-69/VerityChain/actions/runs/53225020914)
+[Semua run CI](https://github.com/ByteBreakerGhost-69/VerityChain/actions/workflows/ci.yml)
 
-47 uji PostgreSQL adalah bagian dari 55 uji yang sama, dijalankan di database yang berbeda. Jangan dijumlahkan.
+Uji PostgreSQL adalah bagian dari uji backend yang sama, dijalankan di database yang berbeda. Jangan dijumlahkan.
 
 ## Sempat gagal, lalu dibetulkan
 
@@ -31,11 +32,15 @@
 | Simpul log yang rusak tidak terlihat oleh `audit:verify` | hanya sebagian simpul dibandingkan | cacat versi awal perbaikan ini |
 | Pendaftaran gagal di CI | uji mengisi formulir sebelum halamannya berganti | cacat uji |
 | Kontras kadang gagal | diukur di tengah animasi | cacat uji |
+| Uji Docker menolak menyala | `MAIL_FROM` belum diisi setelah aturannya diperketat | cacat uji |
+| Pemindai rahasia berhenti di `7acef1c` | kata sandi contoh ditulis langsung di skrip uji. Sekarang dibuat acak, dan satu temuan lama itu dikecualikan di `.gitleaksignore` | temuan palsu |
+| Uji backend gagal di satu dari dua run CI | lognya tidak bisa dibaca tanpa masuk. Dugaan: dua uji baru yang menuntut selisih waktu sangat sempit, dan keduanya sudah diperkuat | dugaan, belum dipastikan |
 
 ## Belum diuji
 
 - Safari, Firefox, dan HP sungguhan
-- Pemasangan di Render, Neon, dan pengiriman lewat Brevo
+- Situs publik di Vercel, karena belum dipasang. Uji asap setelah pemasangan ada di [daftar periksa](../deployment/PUBLIC_BETA_CHECKLIST.md)
+- Pengiriman surel lewat Brevo
 - Base Sepolia dan MetaMask sungguhan. Pemasangan publik tetap **BLOCKED** karena ETH uji belum tersedia
 - Beban besar dan uji penetrasi dari luar
 - Terjemahan Inggris dan Mandarin oleh penutur asli

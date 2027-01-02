@@ -24,7 +24,7 @@ PRD tidak dihapus atau diubah. Kriteria penerimaan di tabel ini berasal dari kod
 | 083, 105 | API verifikasi | `routes/public.ts` | `kredensial.test.ts` | ada. Dokumen OpenAPI belum |
 | 085, 087 | Webhook dan penyedia identitas | | | belum |
 | 092, 093 | Pekerjaan latar dan log | `main.ts`, `mail.ts` | `rantai.uji.ts` | ada. Metrik dan pelacakan belum |
-| 098, 119 | Pemasangan dan CI | `.github`, `render.yaml` | CI | disiapkan, belum terpasang |
+| 098, 119 | Pemasangan dan CI | `.github`, `vercel.json` | CI | disiapkan, belum terpasang |
 | 107, 108, 109 | Aksesibilitas, kinerja, lintas peramban | `e2e`, `bench` | keduanya | sebagian. Safari, Firefox, dan HP sungguhan belum |
 | 114 | Dukungan pengguna dan sengketa | halaman Kontak | browser | sebagian. Alur sengketa belum |
 | 118 | Kontribusi sumber terbuka | | | menunggu keputusan lisensi |

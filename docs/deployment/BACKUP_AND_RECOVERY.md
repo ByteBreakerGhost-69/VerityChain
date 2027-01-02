@@ -7,7 +7,7 @@
 
 **Tanpa `MASTER_KEYS`, cadangan database tidak bisa dibaca siapa pun, termasuk kamu.** Jangan menyimpannya bersama berkas cadangan.
 
-Belum ada jadwal otomatis. Render gratis tidak punya penyimpanan tetap, dan berkas cadangan sebaiknya tidak ditaruh di repository publik walau terenkripsi. Jadwalkan dari komputermu sendiri.
+Belum ada jadwal otomatis. Vercel tidak punya penyimpanan tetap, dan berkas cadangan sebaiknya tidak ditaruh di repository publik walau terenkripsi. Jadwalkan dari komputermu sendiri.
 
 ## Membuat
 

@@ -128,7 +128,7 @@ test('pekerja melambat saat sepi dan bangun saat ada pekerjaan', async () => {
   let runs = 0, todo = 0; const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
   void worker('uji', 1, 64, async () => { runs++; if (!todo) return false; todo--; return true }, 10)
   await wait(900); const idle = runs; assert.ok(idle >= 4 && idle <= 8, `jeda berlipat, bukan tetap: ${idle}`)
-  todo = 3; wake('uji'); await wait(200); assert.equal(todo, 0); stopWorkers(); await wait(50); const end = runs; wake('uji'); await wait(100); assert.equal(runs, end)
+  todo = 3; wake('uji'); for (let i = 0; i < 100 && todo; i++) await wait(50); assert.equal(todo, 0); stopWorkers(); await wait(50); const end = runs; wake('uji'); await wait(100); assert.equal(runs, end)
 })
 test('kontak resmi pemilik diterima apa adanya', () => {
   const { site, problems } = readSite({ CONTACT_WHATSAPP: '6287724256442', CONTACT_WHATSAPP_TEXT: '', CONTACT_WECHAT_ID: 'wxid_47ixv1adqcc522', CONTACT_WECHAT_QR: '', CONTACT_TELEGRAM: '@Liang_zhe_ming', CONTACT_EMAIL: 'yasyfinance.9@gmail.com', CONTACT_EMAIL_SECURITY: '', CONTACT_GITHUB: 'ByteBreakerGhost-69', CONTACT_LINKEDIN: 'https://www.linkedin.com/in/maulana-yasyfa-u-al-azhiim-yudho-leksono-95649a376' })
@@ -136,11 +136,11 @@ test('kontak resmi pemilik diterima apa adanya', () => {
     ['whatsapp', 'https://wa.me/6287724256442'], ['wechat', 'wxid_47ixv1adqcc522'], ['telegram', 'https://t.me/Liang_zhe_ming'], ['email', 'mailto:yasyfinance.9@gmail.com'], ['repo', 'https://github.com/ByteBreakerGhost-69/VerityChain'], ['github', 'https://github.com/ByteBreakerGhost-69'], ['linkedin', 'https://www.linkedin.com/in/maulana-yasyfa-u-al-azhiim-yudho-leksono-95649a376']])
 })
 test('hosting yang membekukan server: surel dan checkpoint selesai di dalam permintaan, tanpa membocorkan akun', async () => {
-  await sendQueued(w.db); await w.seal(); await reset(); let sent = 0; const settle = inlineJobs({ surel: { every: 1e9, run: async () => { sent++; await wait(300); return sendQueued(w.db) } }, checkpoint: { every: 1e9, run: () => w.seal() } }), wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
+  await sendQueued(w.db); await w.seal(); await reset(); let sent = 0; const settle = inlineJobs({ surel: { every: 1e9, run: async () => { sent++; await wait(1200); return sendQueued(w.db) } }, checkpoint: { every: 1e9, run: () => w.seal() } }), wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
   const app = createApp(w.db, settle), call = async (p: string, b: unknown, cookie = '') => { const t = performance.now(), r = await app.request('/api' + p, { method: 'POST', headers: { origin: config.origin, 'content-type': 'application/json', cookie, 'idempotency-key': 'kunci-inline-00000001' }, body: JSON.stringify(b) }); return { status: r.status, ms: performance.now() - t } }
   await call('/verify', { code: 'VC-AAAA-BBBB' }); const before = sent, n = testInbox.length
   const ada = await call('/auth/forgot', { email: 'nara@kuat.id' }), tidak = await call('/auth/forgot', { email: 'tidak-ada@kuat.id' }); assert.equal(ada.status, 202); assert.equal(tidak.status, 202)
-  assert.equal(testInbox.length, n + 1, 'surel sudah terkirim saat jawaban diterima'); assert.equal(sent, before + 1); assert.ok(Math.abs(ada.ms - tidak.ms) < 250 && ada.ms > 2400, `${ada.ms} ${tidak.ms}`)
+  assert.equal(testInbox.length, n + 1, 'surel sudah terkirim saat jawaban diterima'); assert.equal(sent, before + 1); assert.ok(Math.abs(ada.ms - tidak.ms) < 1000 && Math.min(ada.ms, tidak.ms) > 2400, `surel 1,2 detik tidak boleh terlihat dari lama jawaban: ${ada.ms} ${tidak.ms}`)
   assert.equal((await call(`/orgs/${A.org}/credentials`, { templateId: A.template.id, email: 'nara@kuat.id', values: { nama: 'Nara', bidang: 'Uji' } }, A.c.cookie())).status, 201)
   const [{ n: leaves }] = await q<{ n: number }>('select count(*)::int as n from log_leaves'), [{ n: cp }] = await q<{ n: number }>('select max(size) as n from log_checkpoints'); assert.equal(cp, leaves, 'langsung tercatat')
 })

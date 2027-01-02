@@ -1,49 +1,65 @@
 # Panduan pemasangan beta publik
 
-**Status: baru disiapkan, belum terpasang.** Yang dibutuhkan hanya akun milikmu sendiri.
+**Status: belum terbuka.** Project Vercel dan database Neon sudah dibuat. Yang tersisa hanya dua kunci yang harus dimasukkan pemiliknya sendiri, lihat [langkah 3](#langkah).
 
-Dokumentasi resmi diperiksa 2 Januari 2027.
+Dokumentasi resmi dan akunnya diperiksa 2 Januari 2027.
 
-| Bagian | Pilihan | Batas paket gratis |
-|---|---|---|
-| Antarmuka dan backend | [Render](https://render.com/docs/free) | 512 MB, tidur setelah 15 menit sepi, bangun sekitar 1 menit, 750 jam per bulan, port SMTP ditutup, berkas lokal hilang |
-| PostgreSQL | [Neon](https://neon.com/docs/introduction/plans) | 1 GB, 100 CU-jam per bulan, tidur setelah 5 menit, pemulihan 6 jam ke belakang |
-| Surel | [Brevo](https://developers.brevo.com/reference/send-transac-email) | 300 surel per hari, alamat pengirim harus diverifikasi |
-| Blockchain | dikosongkan | menunggu ETH uji |
+| Bagian | Pilihan | Batas paket gratis | Keadaan |
+|---|---|---|---|
+| Antarmuka dan backend | [Vercel Container](https://vercel.com/docs/functions/runtimes/container), masih beta di Vercel | 4 jam CPU aktif, 360 GB-jam memori, 1 juta permintaan, dan 100 GB data per bulan. Berhenti setelah 5 menit sepi | Project `verity-chain` ada, belum dipasang |
+| PostgreSQL | [Neon](https://neon.com/docs/introduction/plans), Singapore | 1 GB, 100 CU-jam per bulan, tidur setelah 5 menit, pemulihan 6 jam ke belakang | Database ada, masih kosong |
+| Surel | [Brevo](https://developers.brevo.com/reference/send-transac-email) | 300 surel per hari, alamat pengirim harus diverifikasi | Belum ada akun. Pendaftaran ditutup dengan `MAIL_PAUSED=1` |
+| Blockchain | dikosongkan | | Menunggu ETH uji |
 
-Render sendiri menyebut paket gratisnya bukan untuk produksi. Layanan ini cocok untuk beta kecil, tanpa janji selalu menyala. Dokumentasinya tidak menjelaskan apakah kartu diminta saat mendaftar. **Kalau diminta kartu atau paket berbayar, berhenti dulu.**
+Kalau jatah Vercel habis, layanannya dijeda dan tidak menyala lagi sendiri. Tidak ada tagihan, tetapi juga tidak ada janji selalu menyala.
 
-**Kenapa antarmuka tidak dipisah ke Cloudflare Pages?** Server sudah menyajikan antarmukanya. Dengan satu alamat, cookie sesi bisa dikunci ke situs itu dan tidak perlu CORS. Memisahkannya justru melemahkan keduanya.
+**Kenapa bukan Render?** Render meminta kartu bahkan untuk paket gratis, jadi pemasangannya dihentikan di situ. `render.yaml` tetap disimpan kalau nanti dibutuhkan.
+
+**Kenapa antarmuka tidak dipisah?** Server sudah menyajikan antarmukanya. Dengan satu alamat, cookie sesi bisa dikunci ke situs itu dan tidak perlu CORS.
+
+## Cara kerjanya di Vercel
+
+Vercel membangun `Dockerfile` yang sama dengan yang diuji di CI, lalu membekukannya saat sepi. Karena itu `INLINE_JOBS=1` wajib: surel, checkpoint, dan pembersihan diselesaikan di dalam permintaan, bukan oleh pewaktu. Koneksi database yang lama diam diperiksa dulu sebelum dipakai.
+
+Hanya `main` yang dipasang otomatis, lihat `vercel.json`.
 
 ## Langkah
 
-1. **Tentukan alamat akhir**, misalnya `https://veritychain.onrender.com`. Alamat ini ikut ditandatangani di setiap kredensial. Menggantinya setelah ada yang terbit membuat kredensial lama gagal diperiksa.
-2. **Neon:** buat project di Singapore. Salin alamat koneksi langsung, yaitu yang **tanpa** `-pooler`, dengan `sslmode=require`.
-3. **Brevo:** verifikasi alamat pengirim, lalu buat API key.
-4. **Kunci:** jalankan perintah di bawah. Simpan hasilnya di pengelola kata sandi, terpisah dari database.
+1. **Alamat akhir** sudah ditentukan: `https://verity-chain.vercel.app`. Alamat ini ikut ditandatangani di setiap kredensial. Menggantinya setelah ada yang terbit membuat kredensial lama gagal diperiksa.
+2. **Neon:** pakai alamat koneksi langsung, yaitu yang **tanpa** `-pooler`, dengan `sslmode=verify-full`. Simpan di Vercel sebagai `DATABASE_URL`.
+3. **Kunci:** jalankan perintah di bawah, lalu masukkan `MASTER_KEYS` dan `INDEX_KEY` di Vercel, Settings, Environment Variables. Pilih Production dan Sensitive. Simpan salinannya di pengelola kata sandi, terpisah dari database. **Kalau kunci ini hilang, isi kredensial tidak bisa dibuka lagi.**
 
    ```powershell
    npm --prefix server run admin -- keys:generate
    ```
 
-5. **Render:** New, Blueprint, pilih repository ini. `render.yaml` sudah memakai `plan: free`. Isi variabel yang diminta, lihat [ENVIRONMENT_VARIABLES.md](ENVIRONMENT_VARIABLES.md).
-6. Migrasi berjalan sendiri saat server menyala.
-7. Ikuti [PUBLIC_BETA_CHECKLIST.md](PUBLIC_BETA_CHECKLIST.md).
+4. Isi variabel lain sesuai [ENVIRONMENT_VARIABLES.md](ENVIRONMENT_VARIABLES.md), lalu pasang `main`. Migrasi berjalan sendiri saat server menyala.
+5. Ikuti [PUBLIC_BETA_CHECKLIST.md](PUBLIC_BETA_CHECKLIST.md).
 
-**Menjadi pengelola.** Render gratis tidak punya terminal. Jalankan dari komputermu dengan `DATABASE_URL`, `MASTER_KEYS`, `INDEX_KEY`, dan `APP_ORIGIN` yang sama:
+## Membuka pendaftaran
+
+1. Buat akun Brevo, verifikasi alamat pengirim, lalu buat API key.
+2. Di Vercel, isi `BREVO_API_KEY` dan `MAIL_FROM`, hapus `MAIL_PAUSED`, lalu pasang ulang.
+3. Daftar dengan akunmu sendiri dan pastikan surelnya sampai.
+
+**Menjadi pengelola.** Jalankan dari komputermu dengan `DATABASE_URL`, `MASTER_KEYS`, `INDEX_KEY`, dan `APP_ORIGIN` yang sama:
 
 ```powershell
 npm --prefix server run admin -- platform:grant surelmu@contoh.id
 ```
 
-**Mencocokkan `TRUST_PROXY`.** Masuk sebagai pengelola, lalu buka `/api/admin/network`. Nilai `seen` harus alamat internetmu sendiri. Kalau bukan, naikkan `TRUST_PROXY` satu per satu. Nilai yang salah membuat semua orang berbagi batas laju.
+**Mencocokkan `TRUST_PROXY`.** Masuk sebagai pengelola, lalu buka `/api/admin/network`. Nilai `seen` harus alamat internetmu sendiri. Nilai yang salah membuat semua orang berbagi batas laju.
 
-Jangan memasang layanan yang terus membangunkan server. Jatah Neon bisa habis sebelum akhir bulan.
+Jangan memasang layanan yang terus membangunkan server. Jatah Neon dan Vercel bisa habis sebelum akhir bulan.
 
 ## Kembali ke versi lama
 
-Pilih deploy sebelumnya di Render. Migrasi hanya berjalan maju: versi sebelum `004` tidak mengisi simpul log, jadi jangan dipakai untuk menerbitkan setelah migrasi itu berjalan.
+Pilih deployment sebelumnya di Vercel, lalu Instant Rollback. Migrasi hanya berjalan maju: versi sebelum `004` tidak mengisi simpul log, jadi jangan dipakai untuk menerbitkan setelah migrasi itu berjalan.
 
 ## Di server sendiri
 
 `docker compose up -d --build` di belakang proxy HTTPS. Uji lengkapnya: `bash server/ops/uji-docker.sh`.
+
+## Gambar pratinjau di media sosial
+
+GitHub tidak menyediakan cara otomatis. Buka Settings di repository, bagian Social preview, lalu unggah `docs/gambar/pratinjau-sosial.png` (1280 × 640).

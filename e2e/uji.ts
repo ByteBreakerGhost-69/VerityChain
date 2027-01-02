@@ -98,7 +98,7 @@ try {
   await admin.locator('.fields li').nth(2).locator('.switch').nth(1).click(); await foto(admin, '03-templat'); await admin.click('text=Simpan templat'); await lihat(admin, '.toast'); ok('simpan templat')
   await ke(admin, '/terbitkan'); await admin.click('.choices button'); await admin.click('text=Lanjut isi klaim'); await admin.click('text=Lanjut tinjau'); ok('isian kosong ditolak', (await admin.locator('[aria-invalid=true]').count()) >= 2)
   await admin.getByLabel('Surel penerima').fill('nara@contoh.id'); await admin.getByLabel('Nama lengkap').fill('Nara Wibisana'); await admin.getByLabel('Bidang keahlian').fill('Navigasi pantai'); await admin.getByLabel('Skor ujian').fill('91'); await admin.click('text=Lanjut tinjau'); await admin.click('text=Tanda tangani dan kirim'); await lihat(admin, '.bigcode')
-  const vc = (await admin.innerText('.bigcode')).trim(); await foto(admin, '04-terbit'); ok('kredensial terbit ' + vc, /^VC-/.test(vc))
+  const vc = (await admin.innerText('.bigcode')).trim(); await admin.waitForFunction(() => !document.querySelector('.toast'), undefined, { timeout: 15_000 }); await foto(admin, '04-terbit'); ok('kredensial terbit ' + vc, /^VC-/.test(vc))
 
   bab('4. Dompet dan berbagi sebagian')
   await tautan('nara@contoh.id', /mengirim kredensial/); await daftar(nara, 'Nara Wibisana', 'nara@contoh.id', '.pass'); await foto(nara, '05-dompet'); ok('kredensial menunggu lalu masuk ke dompet akun baru')
@@ -154,7 +154,7 @@ try {
       await p.setViewportSize({ width: 1280, height: 800 }); await ke(p, r); await p.waitForTimeout(r.includes('kode') ? 1400 : 350); const isi = await p.evaluate(() => document.body.innerText); for (const k of kalimat) if (isi.includes(k)) sisa.add(`${r}: ${k}`); const rusak = isi.match(/.{0,20}(false|undefined|NaN|\{\d\}).{0,10}/); if (rusak) sisa.add(`${r}: teks rusak "${rusak[0]}"`)
       for (const w of [320, 390, 768, 1366]) { await p.setViewportSize({ width: w, height: 800 }); await p.waitForTimeout(60); if (await p.evaluate(() => document.documentElement.scrollWidth - innerWidth > 1)) lebar.push(w + r) }
     }
-    await p.setViewportSize({ width: 1280, height: 800 }); await ke(p, '/'); await p.waitForTimeout(2600); await foto(p, '11-beranda-' + kode)
+    await p.setViewportSize({ width: 1280, height: 800 }); await ke(p, '/'); await p.waitForTimeout(2600); await foto(p, '11-beranda-' + kode); await ke(p, '/verifikasi?kode=' + vc); await lihat(p, '.res-revoked'); await foto(p, '20-periksa-' + kode)
     const d = await buka({ storageState: await nara.context().storageState(), viewport: { width: 390, height: 844 } }); await d.addInitScript((l) => localStorage.setItem('vc.lang', l), kode); await ke(d, '/kredensial/' + vc); await lihat(d, '.timeline'); await d.locator('.timeline').scrollIntoViewIfNeeded(); await foto(d, '12-riwayat-' + kode); await d.context().close()
     ok(`bahasa ${nama}: tidak ada kalimat Indonesia tersisa ${[...sisa].slice(0, 6)}`, !sisa.size); ok(`bahasa ${nama}: tampilan pas di semua lebar ${lebar}`, !lebar.length); await p.context().close()
   }
