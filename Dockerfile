@@ -11,7 +11,8 @@ FROM node:24-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d68
 ENV NODE_ENV=production
 WORKDIR /app/server
 COPY server/package*.json ./
-RUN npm ci --omit=dev && npm cache clean --force
+# npm dan kawan-kawannya hanya dipakai saat memasang. Dibuang supaya celah di dalamnya tidak ikut ke produksi
+RUN npm ci --omit=dev && rm -rf /root/.npm /usr/local/lib/node_modules /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /opt/yarn* /usr/local/bin/yarn*
 COPY server/src ./src
 COPY server/migrations ./migrations
 COPY --from=web /src/web/dist /app/web/dist

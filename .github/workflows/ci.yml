@@ -102,7 +102,9 @@ jobs:
       - name: Kerentanan di image
         run: |
           docker build -q -t veritychain:uji .
-          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock ghcr.io/aquasecurity/trivy:0.77.0 image --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --no-progress veritychain:uji
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock ghcr.io/aquasecurity/trivy:0.77.0 image --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --format json --quiet veritychain:uji > pindai.json
+          jq -r '[.Results[]? | .Target as $t | .Vulnerabilities[]? | "::error::\(.Severity) \(.VulnerabilityID) \(.PkgName) \(.InstalledVersion), perbaikan \(.FixedVersion) (\($t))"] | unique | .[]' pindai.json
+          jq -e '[.Results[]? | .Vulnerabilities[]?] | length == 0' pindai.json
 
   security:
     name: Dependency dan rahasia
