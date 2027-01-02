@@ -736,5 +736,10 @@ const teks: Record<string, string> = {
   "Menonaktifkan akun": "Disabled an account",
   "Mengaktifkan akun": "Enabled an account",
   "Jenis kredensial tidak ditemukan.": "Credential type not found.",
+  "Pendaftaran belum dibuka.": "Sign-up isn't open yet.",
+  "Kata sandi belum bisa diatur ulang.": "Passwords can't be reset yet.",
+  "Pengiriman surel untuk konfirmasi akun sedang disiapkan. Memeriksa kredensial tetap bisa tanpa akun.": "Email delivery for confirming accounts is still being set up. You can check credentials without an account.",
+  "Hubungi kami": "Contact us",
+  "Pendaftaran belum dibuka karena pengiriman surel belum siap. Coba lagi lain waktu.": "Sign-up isn't open yet because email delivery isn't ready. Try again later.",
 }
 export default teks

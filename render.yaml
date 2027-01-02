@@ -14,9 +14,26 @@ services:
       - { key: NODE_ENV, value: production }
       - { key: DB_POOL_MAX, value: "5" }
       - { key: TRUST_PROXY, value: "1" }
+      # Harus sama persis dengan alamat publik. Jangan diganti setelah ada kredensial: alamat ini ikut ditandatangani
       - { key: APP_ORIGIN, sync: false }
       - { key: DATABASE_URL, sync: false }
-      - { key: MASTER_KEYS, sync: false }
-      - { key: INDEX_KEY, sync: false }
+      # Dibuat Render sekali dan tidak pernah ditampilkan di repo atau log. SALIN keduanya ke pengelola kata sandi
+      - { key: MASTER_KEYS, generateValue: true }
+      - { key: INDEX_KEY, generateValue: true }
+      # Selama BREVO_API_KEY kosong, situs tetap hidup tetapi pendaftaran ditutup
+      - { key: MAIL_PAUSED, value: "1" }
       - { key: BREVO_API_KEY, sync: false }
       - { key: MAIL_FROM, sync: false }
+      - { key: CONTACT_WHATSAPP, sync: false }
+      - { key: CONTACT_WHATSAPP_TEXT, sync: false }
+      - { key: CONTACT_WECHAT_ID, sync: false }
+      - { key: CONTACT_WECHAT_QR, sync: false }
+      - { key: CONTACT_TELEGRAM, sync: false }
+      - { key: CONTACT_TELEGRAM_CHANNEL, sync: false }
+      - { key: CONTACT_TELEGRAM_GROUP, sync: false }
+      - { key: CONTACT_EMAIL, sync: false }
+      - { key: CONTACT_EMAIL_BUSINESS, sync: false }
+      - { key: CONTACT_EMAIL_SUPPORT, sync: false }
+      - { key: CONTACT_EMAIL_SECURITY, sync: false }
+      - { key: CONTACT_GITHUB, sync: false }
+      - { key: CONTACT_LINKEDIN, sync: false }

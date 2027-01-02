@@ -9,7 +9,7 @@ import { type CredentialRow, FieldSchema, issue, present, SELECT, setStatus } fr
 import type { Db, Q } from '../db.ts'
 import { alias, body, confirmed, type Ctx, type Env, Fail, limit, notFound, type Org, org, user, uuid } from '../http.ts'
 import { newKey } from '../log.ts'
-import { queueMail } from '../mail.ts'
+import { needMail, queueMail } from '../mail.ts'
 import { type Lang, langOf, SURAT } from '../surat.ts'
 import { email } from './auth.ts'
 
@@ -97,7 +97,7 @@ export const orgRoutes = (db: Db) => new Hono<Env>()
   })
   .post('/orgs/:org/members', async (c) => {
     const o = await org(c, db.q, [...ADMIN]); confirmed(c)
-    const b = await body(c, z.object({ email, role: z.enum(ANY) })), m = me(c, o), t = newToken()
+    const b = await body(c, z.object({ email, role: z.enum(ANY) })), m = me(c, o), t = newToken(); needMail()
     await limit(db, 'undang', o.id, 50, 86400)
     await db.tx(async (q) => {
       if ((await q('select 1 from memberships m join users u on u.id = m.user_id where m.org_id = $1 and u.email = $2', [o.id, b.email])).length) throw new Fail(409, 'sudah_anggota', 'Orang ini sudah menjadi anggota.')

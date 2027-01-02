@@ -5,6 +5,8 @@ import nodemailer from 'nodemailer'
 import { config, DATA, TEST } from './config.ts'
 import { seal, unseal } from './crypto.ts'
 import type { Db, Q } from './db.ts'
+import { Fail } from './http.ts'
+import { wake } from './pekerja.ts'
 import { type Lang, SURAT } from './surat.ts'
 
 /** `lang` hanya menentukan kalimat penutup; isi dan judul sudah jadi dari surat.ts. */
@@ -13,7 +15,10 @@ export type Mail = { to: string; subject: string; text: string; lang?: Lang }
 export async function queueMail(q: Q, m: Mail) {
   const id = randomUUID()
   await q('insert into mail_queue (id, content_enc) values ($1, $2)', [id, seal(JSON.stringify(m), 'mail:' + id)])
+  wake('surel')
 }
+/** Tindakan yang tidak ada gunanya tanpa surel ditolak terus terang, bukan berpura-pura terkirim. */
+export function needMail() { if (!config.mailReady) throw new Fail(503, 'surel_belum_siap', 'Pendaftaran belum dibuka karena pengiriman surel belum siap. Coba lagi lain waktu.') }
 /** Hanya terisi saat pengujian. */
 export const testInbox: Mail[] = []
 const smtp = config.smtp ? nodemailer.createTransport(config.smtp) : null
@@ -36,7 +41,10 @@ async function deliver(m: Mail, id: string) {
     console.log(JSON.stringify({ level: 'info', msg: 'surel pengembangan ditulis', file }))
   }
 }
+/** Mengembalikan true jika masih ada surel di antrean, supaya percobaan ulang tidak menunggu lama. */
 export async function sendQueued(db: Db) {
+  // Tanpa penyedia, surel menunggu tersegel di antrean. Jangan habiskan jatah percobaannya
+  if (!config.mailReady) return false
   for (;;) {
     const more = await db.tx(async (q) => {
       const [m] = await q<{ id: string; content_enc: Uint8Array; attempts: number }>('select id, content_enc, attempts from mail_queue where next_at <= now() and attempts < 12 order by next_at limit 1 for update skip locked')
@@ -45,6 +53,6 @@ export async function sendQueued(db: Db) {
       catch (e) { await q("update mail_queue set attempts = attempts + 1, last_error = $2, next_at = now() + make_interval(secs => least(21600, 30 * power(2, attempts))) where id = $1", [m.id, String((e as { code?: string }).code ?? 'gagal')]) }
       return true
     })
-    if (!more) return
+    if (!more) return (await db.q("select 1 from mail_queue where attempts < 12 and next_at < now() + interval '10 minutes' limit 1")).length > 0
   }
 }

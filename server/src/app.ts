@@ -18,7 +18,8 @@ import { securityTxt, site } from './situs.ts'
 const log = (o: Record<string, unknown>) => { if (!TEST) console.log(JSON.stringify({ at: new Date().toISOString(), ...o })) }
 const DIST = path.resolve(import.meta.dirname, '../../web/dist')
 
-export function createApp(db: Db) {
+/** `settle` menyelesaikan pekerjaan latar di akhir permintaan; hanya dipakai dengan INLINE_JOBS. */
+export function createApp(db: Db, settle?: (limit: number) => Promise<void>) {
   const app = new Hono<Env>()
   app.use(async (c, next) => {
     const t = performance.now(), rid = randomUUID()
@@ -41,18 +42,23 @@ export function createApp(db: Db) {
       if (c.req.header('origin') !== config.origin) throw new Fail(403, 'asal_ditolak', 'Permintaan dari situs lain ditolak.')
       if (c.req.method !== 'DELETE' && !c.req.header('content-type')?.startsWith('application/json')) throw new Fail(415, 'harus_json', 'Permintaan harus berupa JSON.')
     }
+    // Jawaban pendaftaran dan lupa sandi selalu selama ini, supaya lamanya mengirim surel tidak membocorkan akun mana yang ada
+    const even = settle && /\/auth\/(register|forgot)$/.test(c.req.path) ? new Promise((r) => setTimeout(r, 2500)) : null
     c.set('user', await loadUser(db, c))
     await next()
+    if (settle) await settle(even ? 2000 : 8000)
+    await even
     c.header('cache-control', 'no-store')
   })
-  api.get('/site', (c) => c.json(site))
+  api.get('/site', (c) => c.json({ ...site, signup: config.mailReady }))
   api.route('/auth', authRoutes(db)); api.route('/wallet', walletRoutes(db)); api.route('/verify', verifyRoute(db)); api.route('/admin', adminRoutes(db)); api.route('/', orgRoutes(db))
   app.get('/.well-known/security.txt', (c) => { const s = securityTxt(); return s ? c.text(s) : c.notFound() })
   app.route('/api', api); app.route('/', publicRoutes(db))
   app.all('/api/*', () => { throw new Fail(404, 'tidak_ada', 'Alamat API tidak ditemukan.') })
   if (existsSync(DIST)) {
     const root = path.relative(process.cwd(), DIST) || '.'
-    app.use('/*', serveStatic({ root, onFound: (p, c) => { c.header('cache-control', p.includes('assets') ? 'public, max-age=31536000, immutable' : 'no-cache') } }))
+    // Tanggal berkas di dalam image selalu sama, jadi CDN akan menjawab "belum berubah" walau versinya sudah baru
+    app.use('/*', async (c, next) => { await next(); c.res.headers.delete('last-modified') }, serveStatic({ root, onFound: (p, c) => { c.header('cache-control', p.includes('assets') ? 'public, max-age=31536000, s-maxage=31536000, immutable' : 'no-cache') } }))
   }
   app.notFound((c) => c.json({ error: { code: 'tidak_ada', message: 'Halaman tidak ditemukan.' }, id: c.get('rid') }, 404))
   app.onError((err, c) => {

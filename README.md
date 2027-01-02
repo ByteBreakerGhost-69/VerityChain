@@ -1,6 +1,8 @@
-<img src="docs/gambar/spanduk-id.png" alt="VerityChain: Buktikan yang perlu saja" width="100%">
+<img src="docs/gambar/spanduk-id.png" alt="VerityChain — Buktikan Hanya yang Diperlukan." width="100%">
 
 **Bahasa Indonesia** · [English](README.en.md) · [简体中文](README.zh-CN.md)
+
+[![Status CI](https://github.com/ByteBreakerGhost-69/VerityChain/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ByteBreakerGhost-69/VerityChain/actions/workflows/ci.yml)
 
 <table>
 <tr>
@@ -9,17 +11,36 @@
 </td>
 <td valign="middle">
 
-**[Tonton video tutorial](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@3f585f1d1a71/veritychain-tutorial-id.mp4)**<br>
-Dari GitHub sampai semua pengujian selesai, langkah demi langkah. 15 menit, tanpa audio: semua penjelasan tertulis di layar.<br>
+Lembaga menerbitkan kredensial digital yang ditandatangani. Pemiliknya memilih bagian mana yang diperlihatkan. Pemeriksa langsung tahu apakah kredensial itu asli dan masih berlaku, tanpa perlu akun.
+
+**[Coba VerityChain](https://verity-chain.vercel.app)** · **[Tonton video tutorial](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@3f585f1d1a71/veritychain-tutorial-id.mp4)**<br>
+Dari GitHub sampai semua pengujian selesai. 15 menit, tanpa audio: semua penjelasan tertulis di layar.<br>
 Video yang sama: [English](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@5137b0f22d8a/veritychain-tutorial-en.mp4) · [简体中文](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@ef0d77d7f9da/veritychain-tutorial-zh.mp4)
 
-Lembaga menerbitkan sertifikat yang ditandatangani. Pemiliknya memilih bagian mana yang diperlihatkan. Pemeriksa langsung tahu apakah sertifikat itu asli dan masih berlaku.
-
-**[Coba di komputermu](#menjalankan-di-laptop)** · [Daftar bab](docs/tutorial/VIDEO_CHAPTERS.md) · [Laporan uji](docs/tutorial/TEST_REPORT.md)
+[Jalankan di laptop](#jalankan-di-laptop) · [Cara kerja](#cara-kerja) · [Keamanan](#keamanan-dan-privasi) · [Dokumentasi](#dokumentasi)
 
 </td>
 </tr>
 </table>
+
+## Tampilan
+
+<table>
+<tr>
+<td align="center" valign="bottom"><a href="docs/gambar/beranda.png"><img src="docs/gambar/beranda.png" width="240" alt="Beranda"></a><br><sub>Beranda</sub></td>
+<td align="center" valign="bottom"><a href="docs/gambar/terbit.png"><img src="docs/gambar/terbit.png" width="240" alt="Menerbitkan"></a><br><sub>Menerbitkan</sub></td>
+<td align="center" valign="bottom"><a href="docs/gambar/verifikasi.png"><img src="docs/gambar/verifikasi.png" width="240" alt="Memeriksa"></a><br><sub>Memeriksa</sub></td>
+</tr>
+<tr>
+<td align="center" valign="bottom"><a href="docs/gambar/ringkasan.png"><img src="docs/gambar/ringkasan.png" width="240" alt="Ringkasan penerbit"></a><br><sub>Ringkasan penerbit</sub></td>
+<td align="center" valign="bottom"><a href="docs/gambar/bukti-langsung.png"><img src="docs/gambar/bukti-langsung.png" width="240" alt="Bukti langsung"></a><br><sub>Bukti langsung</sub></td>
+<td align="center" valign="bottom"><a href="docs/gambar/hp.png"><img src="docs/gambar/hp.png" width="212" alt="Dompet di HP"></a><br><sub>Dompet di HP</sub></td>
+</tr>
+</table>
+
+Semua gambar diambil dari aplikasi yang berjalan, dengan data contoh.
+
+Ada dua gaya, **Biasa** dan **Pixel**, dengan tema terang dan gelap. Bahasanya mengikuti lokasi: Indonesia, Mandarin di Tiongkok, dan Inggris di tempat lain. Keduanya bisa diganti lewat tombol.
 
 ## Fitur
 
@@ -46,41 +67,40 @@ Lembaga menerbitkan sertifikat yang ditandatangani. Pemiliknya memilih bagian ma
 </tr>
 </table>
 
-Bahasanya mengikuti lokasi: **Indonesia** di Indonesia, **Mandarin** di Tiongkok, dan **Inggris** di tempat lain. Bahasa juga bisa diganti lewat tombol. Ada dua gaya, **Biasa** dan **Pixel**, dengan tema terang dan gelap.
-
-<table>
-<tr>
-<td align="center" valign="bottom"><a href="docs/gambar/beranda.png"><img src="docs/gambar/beranda.png" width="190" alt="Beranda"></a><br><sub>Beranda</sub></td>
-<td align="center" valign="bottom"><a href="docs/gambar/terbit.png"><img src="docs/gambar/terbit.png" width="190" alt="Menerbitkan"></a><br><sub>Menerbitkan</sub></td>
-<td align="center" valign="bottom"><a href="docs/gambar/verifikasi.png"><img src="docs/gambar/verifikasi.png" width="190" alt="Memeriksa"></a><br><sub>Memeriksa</sub></td>
-<td align="center" valign="bottom"><a href="docs/gambar/hp.png"><img src="docs/gambar/hp.png" width="168" alt="Di HP"></a><br><sub>Di HP</sub></td>
-</tr>
-</table>
+| Kemampuan | Keadaan |
+|---|---|
+| Terbitkan, bagikan sebagian, periksa, tangguhkan, cabut | Jadi dan teruji |
+| Bukti langsung yang terikat ke perangkat pemegang (SD-JWT+KB) | Jadi dan teruji |
+| Log terbuka dengan bukti Merkle (RFC 6962) dan jejak audit | Jadi dan teruji |
+| Pencatatan Merkle root ke blockchain | Eksperimental, hanya teruji di Hardhat lokal |
+| Templat ijazah dan transkrip nilai | Belum dibuat |
 
 ## Cara kerja
 
 ```mermaid
 flowchart LR
-  A[Penerbit] -->|tanda tangan| B[Kredensial]
-  B --> C[Dompet pemegang]
-  C -->|sebagian isi| D[Pemeriksa]
-  B -->|sidik saja| E[Log terbuka]
-  E -->|Merkle root| F[Smart contract]
-  D -->|periksa| E
+  A["Penerbit"] -->|isi klaim| B["Tanda tangan digital"]
+  B -->|kredensial| C["Dompet pemegang"]
+  C --> D["Pilih bagian yang dibuka"] --> E["Bukti terikat ke perangkat"]
+  E -->|kode atau QR| F["Pemeriksa"]
+  F -->|periksa status| G["Status: aktif, ditangguhkan, dicabut"]
+  B -->|sidik saja| H["Log terbuka, pohon Merkle"]
+  F -->|cek bukti Merkle| H
+  H -.->|Merkle root| I["Blockchain, opsional"]
 ```
 
-Nama dan nilai tidak pernah masuk ke blockchain. Yang dicatat hanya ukuran log dan ringkasannya (Merkle root).
+Nama dan nilai tidak pernah masuk ke log atau blockchain. Log hanya berisi sidik, dan blockchain hanya menerima ukuran log dan Merkle root.
 
 | Folder | Isi | Teknologi |
 |---|---|---|
-| `web/` | Antarmuka | React 19, TypeScript, Vite |
-| `server/` | API, aturan, dan penyimpanan | Node.js 24, Hono, PostgreSQL |
+| `web/` | Antarmuka | React 19, TypeScript 7, Vite 8 |
+| `server/` | API, aturan, dan penyimpanan | Node.js 24, Hono 5, PostgreSQL |
 | `contracts/` | Smart contract `VerityAnchor` | Solidity 0.8.28, Hardhat 3 |
-| `e2e/` | Uji seluruh alur lewat browser | Playwright |
+| `e2e/` | Uji seluruh alur lewat browser | Playwright, axe-core |
 
-## Menjalankan di laptop
+## Jalankan di laptop
 
-Butuh [Node.js](https://nodejs.org) 24 atau lebih baru dan Git. Database dibuat otomatis untuk pengembangan.
+Butuh [Node.js](https://nodejs.org) 24 atau lebih baru dan Git. Database pengembangan dibuat otomatis.
 
 ```bash
 git clone --filter=blob:none https://github.com/ByteBreakerGhost-69/VerityChain.git
@@ -89,9 +109,7 @@ npm --prefix server ci
 npm --prefix web ci
 ```
 
-`--filter=blob:none` membuat unduhan ringan: berkas dari versi lama baru diambil saat dibutuhkan.
-
-Jalankan di dua terminal:
+Lalu jalankan di dua terminal:
 
 ```bash
 npm --prefix server run dev   # backend, port 8787
@@ -105,13 +123,21 @@ Buka http://localhost:5173.
 
 **Konfirmasi akun.** Di pengembangan, surel tidak dikirim ke internet tetapi ditulis ke `server/data/surel/`. Buka berkas terbaru untuk mendapat tautannya.
 
-**Menjadi pengelola.** Daftar dan konfirmasi akun, hentikan server backend, lalu:
+**Menjadi pengelola.** Daftar dan konfirmasi akun, hentikan backend, lalu jalankan perintah ini. Pengelola tidak bisa menyetujui organisasi yang ia ajukan sendiri, jadi pakai dua akun untuk mencoba alur penuh.
 
 ```bash
 npm --prefix server run admin -- platform:grant surelmu@contoh.id
 ```
 
-Pengelola tidak bisa menyetujui organisasi yang ia ajukan sendiri, jadi pakai dua akun untuk mencoba alur penuh.
+<details>
+<summary><b>Kalau ada yang gagal</b></summary>
+
+- **"Database pengembangan sedang dipakai"** — Backend masih berjalan. Hentikan dulu, lalu ulangi perintahnya.
+- **Halaman terbuka, tetapi tidak bisa masuk atau memeriksa** — Backend belum menyala. Jalankan perintah pertama di terminal lain.
+- **Port 8787 atau 5173 sudah dipakai** — Tutup program yang memakainya, lalu jalankan lagi.
+- **Uji browser tidak menemukan Chromium** — Jalankan `npm --prefix e2e run browser`, atau pakai browser yang ada dengan `UJI_CHANNEL=msedge` atau `UJI_CHANNEL=chrome`.
+
+</details>
 
 ## Pengujian
 
@@ -125,41 +151,38 @@ npm --prefix web run build
 
 | Uji | Perintah | Hasil terakhir |
 |---|---|---|
-| Backend | `npm --prefix server test` | 55 dari 55 |
+| Backend | `npm --prefix server test` | 59 dari 59 |
 | Smart contract | `npm --prefix contracts test` | 15 dari 15 |
 | Server dan kontrak di Hardhat lokal | `npm --prefix server run test:chain` | 12 dari 12 |
 | Seluruh alur lewat browser, tiga bahasa | `npm --prefix e2e test` | 38 dari 38 |
 
-Rincian, kesalahan yang ditemukan, dan yang belum diuji ada di [hasil uji](docs/testing/TEST_RESULTS.md).
+CI juga menjalankan backend di PostgreSQL 18, pemulihan cadangan, Docker, Slither, kerentanan npm, dan pencarian rahasia. Rincian dan yang belum diuji ada di [hasil uji](docs/testing/TEST_RESULTS.md).
+
+## Keamanan dan privasi
+
+- Isi kredensial dienkripsi di database (AES-256-GCM), dan kata sandi disimpan sebagai hash scrypt.
+- Pemeriksa hanya menerima klaim yang dibuka pemegang. Klaim lain tetap tertutup.
+- Situs ini tidak pernah meminta frasa pemulihan, kunci privat, PIN, atau kode OTP.
+- **Audit keamanan independen belum dilakukan.** Jangan dipakai untuk ijazah sungguhan sebelum audit dan tinjauan hukum selesai.
+
+Lihat [pemeriksaan internal](docs/security/SECURITY_AUDIT.md), [model ancaman](docs/security/THREAT_MODEL.md), dan [tinjauan kriptografi](docs/security/CRYPTOGRAPHY_REVIEW.md).
 
 ## Status project
 
 | Bagian | Status |
 |---|---|
-| Antarmuka dan backend | Berjalan dan teruji di komputer lokal |
+| Antarmuka dan backend | Berjalan dan teruji |
+| Beta publik | Terbuka di https://verity-chain.vercel.app. Hosting gratis, jadi permintaan pertama bisa lambat |
+| Pendaftaran di beta publik | Ditutup sampai pengiriman surel siap |
 | Blockchain | Teruji di Hardhat lokal. **Belum terpasang di jaringan publik** |
-| Beta publik | Berkas pemasangan gratis sudah siap, belum terpasang. Lihat [panduannya](docs/deployment/DEPLOYMENT_GUIDE.md) |
-| Templat ijazah dan transkrip nilai | Belum dibuat |
-| Audit keamanan independen dan tinjauan hukum | Belum dilakukan, wajib sebelum dipakai umum |
+| Dukungan (donasi) | Ditutup |
+| Audit independen dan tinjauan hukum | Belum dilakukan, wajib sebelum dipakai umum |
 | Lisensi | Belum dipilih. Kode ini bisa dibaca, tetapi belum ada izin untuk memakai ulang atau menyebarkannya |
-
-<details>
-<summary><b>Memasang untuk produksi</b></summary>
-
-1. Buat kunci: `npm --prefix server run admin -- keys:generate`, simpan di pengelola rahasia, dan cadangkan terpisah dari database.
-2. Salin `server/.env.example` ke `server/.env` lalu isi. Server menolak menyala jika ada yang kurang.
-3. Letakkan di belakang proxy HTTPS, lalu isi `TRUST_PROXY` dengan jumlah proxynya.
-4. `docker compose up -d --build`
-5. Jadwalkan pencadangan dan `npm run admin -- audit:verify`.
-
-</details>
 
 ## Dokumentasi
 
-- [Rancangan backend dan ancaman](docs/BACKEND.md)
-- [Blockchain dan pemasangan kontrak](docs/BLOCKCHAIN.md)
-- [Panduan tutorial](docs/tutorial/README.md)
-- [Hasil uji terbaru](docs/testing/TEST_RESULTS.md) dan [laporan pengujian tutorial](docs/tutorial/TEST_REPORT.md)
-- [Audit keamanan](docs/security/SECURITY_AUDIT.md), [daftar temuan](docs/security/ISSUE_REGISTER.md), dan [model ancaman](docs/security/THREAT_MODEL.md)
-- [Pemasangan gratis](docs/deployment/DEPLOYMENT_GUIDE.md) dan [cadangan](docs/deployment/BACKUP_AND_RECOVERY.md)
-- [Kontak](docs/features/CONTACT_AND_CONNECT.md) dan [dukungan](docs/features/DONATION_SYSTEM.md)
+- **Rancangan:** [Backend](docs/BACKEND.md) · [Blockchain](docs/BLOCKCHAIN.md) · [Kesesuaian dengan PRD](docs/PRD_TRACEABILITY.md)
+- **Keamanan:** [Audit internal](docs/security/SECURITY_AUDIT.md) · [Daftar temuan](docs/security/ISSUE_REGISTER.md) · [Dependency](docs/security/DEPENDENCY_AUDIT.md)
+- **Pemasangan:** [Panduan](docs/deployment/DEPLOYMENT_GUIDE.md) · [Variabel](docs/deployment/ENVIRONMENT_VARIABLES.md) · [Cadangan](docs/deployment/BACKUP_AND_RECOVERY.md)
+- **Pengujian:** [Hasil uji](docs/testing/TEST_RESULTS.md) · [Strategi](docs/testing/TEST_STRATEGY.md) · [Laporan tutorial](docs/tutorial/TEST_REPORT.md)
+- **Lainnya:** [Bab video](docs/tutorial/VIDEO_CHAPTERS.md) · [Kontak](docs/features/CONTACT_AND_CONNECT.md) · [Dukungan](docs/features/DONATION_SYSTEM.md)

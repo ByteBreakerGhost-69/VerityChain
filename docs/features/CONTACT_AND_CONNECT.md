@@ -2,7 +2,9 @@
 
 Halaman `#/kontak`. Semua alamat berasal dari variabel lingkungan server, diperiksa di `server/src/situs.ts`, lalu dikirim lewat `/api/site`.
 
-Sekarang yang tampil hanya repositori GitHub resmi, karena kanal lain belum diisi.
+Kanal yang disetujui pemilik untuk beta publik: WhatsApp, WeChat, Telegram, surel, GitHub, dan LinkedIn. Nilainya diisi di Vercel, bukan di kode. WeChat ditampilkan sebagai ID yang bisa disalin karena kode QR-nya belum ada. Pesan awal WhatsApp, kanal dan grup Telegram, serta surel bisnis, dukungan, dan keamanan sengaja dikosongkan.
+
+Tanpa isian apa pun, yang tampil hanya repositori GitHub resmi.
 
 | Variabel | Contoh bentuk |
 |---|---|

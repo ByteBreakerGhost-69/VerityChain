@@ -5,6 +5,7 @@ import { ROLE } from '../data'
 import { Ghost, type Pose } from '../pixel/ghost'
 import { useThumb } from '../motion'
 import { useStore } from '../store'
+import { useSite } from '../situs'
 import { Button, Field } from '../ui'
 import { Icon } from '../pixel/icons'
 import { go, Link, useRoute } from '../router'
@@ -38,6 +39,7 @@ const Sent = ({ mail }: { mail: string }) => <div className="sent"><Icon n="chec
 
 export function SignIn() {
   const { query } = useRoute(), { reloadMe, setSpace, toast } = useStore()
+  const [site] = useSite(), closed = !!site && !site.signup
   const [mode, setMode] = useState<'masuk' | 'daftar' | 'lupa'>(query.get('daftar') ? 'daftar' : 'masuk')
   const [name, setName] = useState(''), [mail, setMail] = useState(''), [pw, setPw] = useState(''), [sent, setSent] = useState(false)
   const tabs = useThumb<HTMLDivElement>()
@@ -58,7 +60,7 @@ export function SignIn() {
   return (
     <Frame title={text[0]} lead={text[1]} hue={mode === 'daftar' ? 'sun' : mode === 'lupa' ? 'violet' : 'coral'} pose={sent ? 'celebrate' : mode === 'lupa' ? 'search' : 'wave'}>
       <div className="seg" role="group" aria-label={t('Masuk atau daftar')} ref={tabs}>{(['masuk', 'daftar'] as const).map((m) => <button key={m} type="button" aria-pressed={mode === m} onClick={() => swap(m)}>{m === 'masuk' ? t('Masuk') : t('Daftar')}</button>)}</div>
-      {sent ? <Sent mail={mail} /> : <form onSubmit={f.submit} noValidate>
+      {closed && mode !== 'masuk' ? <div className="closed"><p className="notice st-suspended" role="status"><Icon n="clock" s={22} /><span>{mode === 'daftar' ? t('Pendaftaran belum dibuka.') : t('Kata sandi belum bisa diatur ulang.')}</span></p><p>{t('Pengiriman surel untuk konfirmasi akun sedang disiapkan. Memeriksa kredensial tetap bisa tanpa akun.')}</p><div className="actions"><Button kind="primary" onClick={() => go('/kontak')}>{t('Hubungi kami')}</Button></div></div> : sent ? <Sent mail={mail} /> : <form onSubmit={f.submit} noValidate>
         <ErrBox text={f.err} />
         {mode === 'daftar' && <Field label={t('Nama lengkap')} autoComplete="name" value={name} error={f.fields.name} onChange={(e) => setName(e.target.value)} />}
         <Field label={t('Surel')} type="email" autoComplete="email" inputMode="email" value={mail} error={f.fields.email} onChange={(e) => setMail(e.target.value)} />

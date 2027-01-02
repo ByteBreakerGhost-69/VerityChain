@@ -9,6 +9,9 @@ import { ip } from '../src/http.ts'
 import { rewrapAll } from '../src/kunci.ts'
 import { inclusion, verifyLog } from '../src/log.ts'
 import { checkProof, rootOf } from '../src/merkle.ts'
+import { createApp } from '../src/app.ts'
+import { sendQueued, testInbox } from '../src/mail.ts'
+import { inlineJobs, stopWorkers, wake, worker } from '../src/pekerja.ts'
 import { parseQris, readSite } from '../src/situs.ts'
 import { PW, world } from './bantu.ts'
 
@@ -107,7 +110,37 @@ test('tidak ada jalan untuk menandai dukungan sebagai lunas', async () => {
   assert.ok(!(await q<{ t: string }>("select table_name as t from information_schema.tables where table_schema = 'public'")).some((x) => /donat|payment|bayar/.test(x.t)))
 })
 test('produksi menolak jalan dengan pengaturan yang kurang aman', () => {
-  const K = Buffer.alloc(32, 1).toString('base64'), good = { NODE_ENV: 'production', DATABASE_URL: 'postgres://x', MASTER_KEYS: 'k:' + K, INDEX_KEY: K, BREVO_API_KEY: 'uji', APP_ORIGIN: 'https://contoh.id' }
+  const K = Buffer.alloc(32, 1).toString('base64'), good = { NODE_ENV: 'production', DATABASE_URL: 'postgres://x', MASTER_KEYS: 'k:' + K, INDEX_KEY: K, BREVO_API_KEY: 'uji', MAIL_FROM: 'VerityChain <halo@contoh.id>', APP_ORIGIN: 'https://contoh.id' }
   const run = (o: Record<string, string>) => spawnSync(process.execPath, ['-e', "import('./src/config.ts').then(()=>console.log('jalan'),e=>{console.error(e.message);process.exit(1)})"], { cwd: path.resolve(import.meta.dirname, '..'), env: { PATH: process.env.PATH, SystemRoot: process.env.SystemRoot, ...good, ...o } as never, encoding: 'utf8' })
-  assert.match(run({}).stdout, /jalan/); for (const [o, why] of [[{ APP_ORIGIN: 'http://contoh.id' }, /https/], [{ MASTER_KEYS: '' }, /MASTER_KEYS/], [{ INDEX_KEY: '' }, /INDEX_KEY/], [{ BREVO_API_KEY: '' }, /BREVO/], [{ MASTER_KEYS: 'k:cGVuZGVr' }, /32 byte/], [{ CHAIN_ID: '84532' }, /belum lengkap/]] as const) { const r = run(o as never); assert.equal(r.status, 1, JSON.stringify(o)); assert.match(r.stderr, why) }
+  for (const o of [{}, { MASTER_KEYS: K }, { BREVO_API_KEY: '', MAIL_FROM: '', MAIL_PAUSED: '1' }] as Record<string, string>[]) assert.match(run(o).stdout, /jalan/, JSON.stringify(o)); for (const [o, why] of [[{ APP_ORIGIN: 'http://contoh.id' }, /https/], [{ MASTER_KEYS: '' }, /MASTER_KEYS/], [{ INDEX_KEY: '' }, /INDEX_KEY/], [{ BREVO_API_KEY: '' }, /BREVO/], [{ MAIL_FROM: '' }, /MAIL_FROM/], [{ MASTER_KEYS: 'k:cGVuZGVr' }, /32 byte/], [{ CHAIN_ID: '84532' }, /belum lengkap/]] as const) { const r = run(o as never); assert.equal(r.status, 1, JSON.stringify(o)); assert.match(r.stderr, why) }
+})
+test('tanpa penyedia surel: pendaftaran ditutup terus terang, masuk tetap bisa, surel menunggu di antrean', async () => {
+  await reset(); await w.db.q('delete from mail_queue'); config.mailReady = false
+  try {
+    const c = w.client(); assert.equal((await c.get('/site')).data.signup, false)
+    for (const [p, b] of [['/auth/register', { email: 'baru@kuat.id', name: 'Orang Baru', password: PW }], ['/auth/forgot', { email: 'nara@kuat.id' }]] as const) { const r = await c.post(p, b); assert.equal(r.status, 503, p); assert.equal(r.data.error.code, 'surel_belum_siap') }
+    assert.equal((await q("select 1 from users where email = 'baru@kuat.id'")).length, 0); assert.equal((await c.post('/auth/login', { email: 'nara@kuat.id', password: PW })).status, 200)
+    assert.equal((await A.give('nara@kuat.id')).status, 201); assert.equal(await sendQueued(w.db), false); assert.deepEqual((await q('select attempts from mail_queue')).map((x) => x.attempts), [0])
+  } finally { config.mailReady = true }
+  await sendQueued(w.db); assert.equal((await q('select 1 from mail_queue')).length, 0)
+})
+test('pekerja melambat saat sepi dan bangun saat ada pekerjaan', async () => {
+  let runs = 0, todo = 0; const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
+  void worker('uji', 1, 64, async () => { runs++; if (!todo) return false; todo--; return true }, 10)
+  await wait(900); const idle = runs; assert.ok(idle >= 4 && idle <= 8, `jeda berlipat, bukan tetap: ${idle}`)
+  todo = 3; wake('uji'); for (let i = 0; i < 100 && todo; i++) await wait(50); assert.equal(todo, 0); stopWorkers(); await wait(50); const end = runs; wake('uji'); await wait(100); assert.equal(runs, end)
+})
+test('kontak resmi pemilik diterima apa adanya', () => {
+  const { site, problems } = readSite({ CONTACT_WHATSAPP: '6287724256442', CONTACT_WHATSAPP_TEXT: '', CONTACT_WECHAT_ID: 'wxid_47ixv1adqcc522', CONTACT_WECHAT_QR: '', CONTACT_TELEGRAM: '@Liang_zhe_ming', CONTACT_EMAIL: 'yasyfinance.9@gmail.com', CONTACT_EMAIL_SECURITY: '', CONTACT_GITHUB: 'ByteBreakerGhost-69', CONTACT_LINKEDIN: 'https://www.linkedin.com/in/maulana-yasyfa-u-al-azhiim-yudho-leksono-95649a376' })
+  assert.deepEqual(problems, []); assert.deepEqual(site.contact.map((c) => [c.kind, c.url ?? c.value]), [
+    ['whatsapp', 'https://wa.me/6287724256442'], ['wechat', 'wxid_47ixv1adqcc522'], ['telegram', 'https://t.me/Liang_zhe_ming'], ['email', 'mailto:yasyfinance.9@gmail.com'], ['repo', 'https://github.com/ByteBreakerGhost-69/VerityChain'], ['github', 'https://github.com/ByteBreakerGhost-69'], ['linkedin', 'https://www.linkedin.com/in/maulana-yasyfa-u-al-azhiim-yudho-leksono-95649a376']])
+})
+test('hosting yang membekukan server: surel dan checkpoint selesai di dalam permintaan, tanpa membocorkan akun', async () => {
+  await sendQueued(w.db); await w.seal(); await reset(); let sent = 0; const settle = inlineJobs({ surel: { every: 1e9, run: async () => { sent++; await wait(1200); return sendQueued(w.db) } }, checkpoint: { every: 1e9, run: () => w.seal() } }), wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
+  const app = createApp(w.db, settle), call = async (p: string, b: unknown, cookie = '') => { const t = performance.now(), r = await app.request('/api' + p, { method: 'POST', headers: { origin: config.origin, 'content-type': 'application/json', cookie, 'idempotency-key': 'kunci-inline-00000001' }, body: JSON.stringify(b) }); return { status: r.status, ms: performance.now() - t } }
+  await call('/verify', { code: 'VC-AAAA-BBBB' }); const before = sent, n = testInbox.length
+  const ada = await call('/auth/forgot', { email: 'nara@kuat.id' }), tidak = await call('/auth/forgot', { email: 'tidak-ada@kuat.id' }); assert.equal(ada.status, 202); assert.equal(tidak.status, 202)
+  assert.equal(testInbox.length, n + 1, 'surel sudah terkirim saat jawaban diterima'); assert.equal(sent, before + 1); assert.ok(Math.abs(ada.ms - tidak.ms) < 1000 && Math.min(ada.ms, tidak.ms) > 2400, `surel 1,2 detik tidak boleh terlihat dari lama jawaban: ${ada.ms} ${tidak.ms}`)
+  assert.equal((await call(`/orgs/${A.org}/credentials`, { templateId: A.template.id, email: 'nara@kuat.id', values: { nama: 'Nara', bidang: 'Uji' } }, A.c.cookie())).status, 201)
+  const [{ n: leaves }] = await q<{ n: number }>('select count(*)::int as n from log_leaves'), [{ n: cp }] = await q<{ n: number }>('select max(size) as n from log_checkpoints'); assert.equal(cp, leaves, 'langsung tercatat')
 })

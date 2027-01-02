@@ -1,6 +1,8 @@
-<img src="docs/gambar/spanduk-zh.png" alt="VerityChain：只证明需要证明的" width="100%">
+<img src="docs/gambar/spanduk-zh.png" alt="VerityChain — 只证明需要证明的内容。" width="100%">
 
 [Bahasa Indonesia](README.md) · [English](README.en.md) · **简体中文**
+
+[![CI 状态](https://github.com/ByteBreakerGhost-69/VerityChain/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ByteBreakerGhost-69/VerityChain/actions/workflows/ci.yml)
 
 <table>
 <tr>
@@ -9,17 +11,32 @@
 </td>
 <td valign="middle">
 
-**[观看教程视频](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@ef0d77d7f9da/veritychain-tutorial-zh.mp4)**<br>
-从 GitHub 到完成全部测试，一步一步演示。共 14 分钟，没有声音，所有说明都以文字显示在画面上。<br>
-同一视频：[Bahasa Indonesia](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@3f585f1d1a71/veritychain-tutorial-id.mp4) · [English](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@5137b0f22d8a/veritychain-tutorial-en.mp4)
+机构颁发经过签名的数字凭证，持有者决定公开哪些内容，验证方无需账户即可立即得知凭证是否真实有效。
 
-机构颁发经过签名的证书，持有者决定公开哪些内容，验证方可立即得知证书是否真实有效。
+**[在线体验](https://verity-chain.vercel.app)** · **[观看教程视频](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@ef0d77d7f9da/veritychain-tutorial-zh.mp4)**<br>
+从 GitHub 到完成全部测试。共 14 分钟，没有声音，所有说明都以文字显示在画面上。<br>
+同一视频: [Bahasa Indonesia](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@3f585f1d1a71/veritychain-tutorial-id.mp4) · [English](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@5137b0f22d8a/veritychain-tutorial-en.mp4)
 
-**[在电脑上试用](#在电脑上运行)** · [章节](docs/tutorial/VIDEO_CHAPTERS.md) · [测试报告](docs/tutorial/TEST_REPORT.zh-CN.md)
+[在电脑上运行](#在电脑上运行) · [工作原理](#工作原理) · [安全](#安全与隐私) · [文档](#文档)
 
 </td>
 </tr>
 </table>
+
+## 界面
+
+<table>
+<tr>
+<td align="center" valign="bottom"><a href="docs/gambar/beranda-zh.png"><img src="docs/gambar/beranda-zh.png" width="240" alt="首页"></a><br><sub>首页</sub></td>
+<td align="center" valign="bottom"><a href="docs/gambar/ringkasan-zh.png"><img src="docs/gambar/ringkasan-zh.png" width="240" alt="颁发方概览"></a><br><sub>颁发方概览</sub></td>
+<td align="center" valign="bottom"><a href="docs/gambar/periksa-zh.png"><img src="docs/gambar/periksa-zh.png" width="240" alt="验证已吊销的凭证"></a><br><sub>验证已吊销的凭证</sub></td>
+<td align="center" valign="bottom"><a href="docs/gambar/riwayat-zh.png"><img src="docs/gambar/riwayat-zh.png" width="80" alt="手机端"></a><br><sub>手机端</sub></td>
+</tr>
+</table>
+
+所有图片都来自实际运行的应用，使用示例数据。
+
+提供**标准**和**像素**两种风格，均有浅色和深色主题。语言根据所在地区自动选择：印尼显示印尼语，中国显示中文，其他地区显示英语。两者都可以用按钮切换。
 
 ## 功能
 
@@ -32,12 +49,12 @@
 <tr>
 <td width="52"><img src="docs/gambar/ikon-pemegang.png" width="36" alt=""></td>
 <td width="110"><b>持有者</b></td>
-<td>在钱包中保存凭证，通过代码或二维码分享部分内容，并可随时撤回访问权。</td>
+<td>在钱包中保存凭证，通过代码或二维码分享部分内容，随时撤回访问权，或直接用自己的设备证明。</td>
 </tr>
 <tr>
 <td width="52"><img src="docs/gambar/ikon-pemeriksa.png" width="36" alt=""></td>
 <td width="110"><b>验证方</b></td>
-<td>无需账户即可验证代码。结果会说明哪些已证明、哪些未证明。</td>
+<td>无需账户即可验证代码或请求实时证明。结果会说明哪些已证明、哪些未证明。</td>
 </tr>
 <tr>
 <td width="52"><img src="docs/gambar/ikon-pengelola.png" width="36" alt=""></td>
@@ -46,36 +63,36 @@
 </tr>
 </table>
 
-语言根据所在地区自动选择：印尼显示**印尼语**，中国显示**中文**，其他地区显示**英语**，也可以用按钮手动切换。提供**标准**和**像素**两种风格，以及浅色和深色主题。
-
-<table>
-<tr>
-<td align="center" valign="bottom"><a href="docs/gambar/beranda-zh.png"><img src="docs/gambar/beranda-zh.png" width="250" alt="首页"></a><br><sub>首页</sub></td>
-<td align="center" valign="bottom"><a href="docs/gambar/ringkasan-zh.png"><img src="docs/gambar/ringkasan-zh.png" width="250" alt="颁发方概览"></a><br><sub>颁发方概览</sub></td>
-<td align="center" valign="bottom"><a href="docs/gambar/riwayat-zh.png"><img src="docs/gambar/riwayat-zh.png" width="72" alt="手机端"></a><br><sub>手机端</sub></td>
-</tr>
-</table>
+| 能力 | 状态 |
+|---|---|
+| 颁发、部分分享、验证、暂停、吊销 | 已完成并测试 |
+| 绑定持有者设备的实时证明（SD-JWT+KB） | 已完成并测试 |
+| 带 Merkle 证明的公开日志（RFC 6962）和审计记录 | 已完成并测试 |
+| 将 Merkle 根记录到区块链 | 实验性，仅在本地 Hardhat 测试 |
+| 学历证书和成绩单模板 | 尚未制作 |
 
 ## 工作原理
 
 ```mermaid
 flowchart LR
-  A[颁发方] -->|签名| B[凭证]
-  B --> C[持有者的钱包]
-  C -->|选定的内容| D[验证方]
-  B -->|仅指纹| E[公开日志]
-  E -->|Merkle 根| F[智能合约]
-  D -->|验证| E
+  A["颁发方"] -->|声明内容| B["数字签名"]
+  B -->|凭证| C["持有者的钱包"]
+  C --> D["选择要公开的内容"] --> E["绑定设备的证明"]
+  E -->|代码或二维码| F["验证方"]
+  F -->|查询状态| G["状态：有效、已暂停、已吊销"]
+  B -->|仅指纹| H["公开日志，Merkle 树"]
+  F -->|检查 Merkle 证明| H
+  H -.->|Merkle 根| I["区块链，可选"]
 ```
 
-姓名和成绩绝不会写入区块链，只记录日志大小及其摘要（Merkle 根）。
+姓名和成绩绝不会写入日志或区块链。日志只保存指纹，区块链只接收日志大小和 Merkle 根。
 
 | 文件夹 | 内容 | 技术 |
 |---|---|---|
-| `web/` | 界面 | React 19、TypeScript、Vite |
-| `server/` | API、规则和存储 | Node.js 24、Hono、PostgreSQL |
+| `web/` | 界面 | React 19、TypeScript 7、Vite 8 |
+| `server/` | API、规则和存储 | Node.js 24、Hono 5、PostgreSQL |
 | `contracts/` | 智能合约 `VerityAnchor` | Solidity 0.8.28、Hardhat 3 |
-| `e2e/` | 完整的浏览器测试 | Playwright |
+| `e2e/` | 完整的浏览器测试 | Playwright、axe-core |
 
 ## 在电脑上运行
 
@@ -88,9 +105,7 @@ npm --prefix server ci
 npm --prefix web ci
 ```
 
-`--filter=blob:none` 可减小下载量：旧版本文件只在需要时获取。
-
-使用两个终端：
+然后使用两个终端：
 
 ```bash
 npm --prefix server run dev   # 后端，端口 8787
@@ -104,13 +119,21 @@ npm --prefix web run dev      # 前端，端口 5173
 
 **确认账户：** 开发模式下邮件不会发送，而是写入 `server/data/surel/`。打开最新的文件即可获得链接。
 
-**成为平台管理员：** 注册并确认账户，停止后端，然后运行：
+**成为平台管理员：** 注册并确认账户，停止后端，然后运行以下命令。管理员不能批准自己提交的机构，因此完整体验需要两个账户。
 
 ```bash
 npm --prefix server run admin -- platform:grant you@example.com
 ```
 
-管理员不能批准自己提交的机构，因此完整体验需要两个账户。
+<details>
+<summary><b>遇到问题时</b></summary>
+
+- **“Database pengembangan sedang dipakai”（开发数据库正在使用）** — 后端仍在运行。先停止后端，再重新运行命令。
+- **页面能打开，但无法登录或验证** — 后端没有启动。请在另一个终端运行第一条命令。
+- **端口 8787 或 5173 已被占用** — 关闭占用端口的程序，然后重新启动。
+- **浏览器测试找不到 Chromium** — 运行 `npm --prefix e2e run browser`，或用 `UJI_CHANNEL=msedge` 或 `UJI_CHANNEL=chrome` 使用已安装的浏览器。
+
+</details>
 
 ## 测试
 
@@ -124,22 +147,40 @@ npm --prefix web run build
 
 | 测试 | 命令 | 最近结果 |
 |---|---|---|
-| 后端 | `npm --prefix server test` | 55 / 55 |
+| 后端 | `npm --prefix server test` | 59 / 59 |
 | 智能合约 | `npm --prefix contracts test` | 15 / 15 |
 | 本地 Hardhat 上的服务器与合约 | `npm --prefix server run test:chain` | 12 / 12 |
 | 浏览器完整流程，三种语言 | `npm --prefix e2e test` | 38 / 38 |
 
-详情、发现的错误以及尚未测试的内容见[测试报告](docs/tutorial/TEST_REPORT.zh-CN.md)。
+CI 还会在 PostgreSQL 18 上运行后端测试，并检查备份恢复、Docker、Slither、npm 漏洞和密钥泄露。详情和尚未测试的内容见[测试结果](docs/testing/TEST_RESULTS.md)（印尼语）。
+
+## 安全与隐私
+
+- 凭证内容在数据库中加密保存（AES-256-GCM），密码以 scrypt 哈希保存。
+- 验证方只会收到持有者公开的声明，其他内容保持隐藏。
+- 本网站绝不会索要助记词、私钥、PIN 码或验证码。
+- **尚未进行独立安全审计。** 在审计和法律审查完成之前，请勿用于真实的学历证书。
+
+参见[内部审查](docs/security/SECURITY_AUDIT.md)、[威胁模型](docs/security/THREAT_MODEL.md)和[密码学审查](docs/security/CRYPTOGRAPHY_REVIEW.md)（印尼语）。
 
 ## 项目状态
 
 | 部分 | 状态 |
 |---|---|
-| 界面和后端 | 已在本地电脑上运行并测试 |
+| 界面和后端 | 可运行，已测试 |
+| 公开测试版 | 已在 https://verity-chain.vercel.app 开放。使用免费托管，首次请求可能较慢 |
+| 公开测试版的注册 | 在邮件发送就绪之前关闭 |
 | 区块链 | 已在本地 Hardhat 测试。**尚未部署到公共网络** |
-| 公开测试版 | 免费部署文件已准备好，尚未部署。参见[指南](docs/deployment/DEPLOYMENT_GUIDE.md)（印尼语） |
-| 毕业证书和成绩单模板 | 尚未制作 |
-| 独立安全审计和法律审查 | 尚未进行，公开使用前必须完成 |
-| 许可证 | 尚未选择。可以阅读代码，但未授权重复使用或分发 |
+| 支持（捐款） | 关闭 |
+| 独立审计和法律审查 | 尚未进行，公开使用前必须完成 |
+| 许可证 | 尚未选择。可以阅读代码，但目前没有授权再次使用或分发 |
 
-技术文档为印尼语：[安全审计](docs/security/SECURITY_AUDIT.md)、[后端](docs/BACKEND.md)、[区块链](docs/BLOCKCHAIN.md)。
+## 文档
+
+- **设计:** [后端](docs/BACKEND.md) · [区块链](docs/BLOCKCHAIN.md) · [需求对照](docs/PRD_TRACEABILITY.md)
+- **安全:** [内部审计](docs/security/SECURITY_AUDIT.md) · [问题清单](docs/security/ISSUE_REGISTER.md) · [依赖](docs/security/DEPENDENCY_AUDIT.md)
+- **部署:** [指南](docs/deployment/DEPLOYMENT_GUIDE.md) · [变量](docs/deployment/ENVIRONMENT_VARIABLES.md) · [备份](docs/deployment/BACKUP_AND_RECOVERY.md)
+- **测试:** [结果](docs/testing/TEST_RESULTS.md) · [策略](docs/testing/TEST_STRATEGY.md) · [中文教程报告](docs/tutorial/TEST_REPORT.zh-CN.md)
+- **其他:** [视频章节](docs/tutorial/VIDEO_CHAPTERS.md) · [联系方式](docs/features/CONTACT_AND_CONNECT.md) · [支持](docs/features/DONATION_SYSTEM.md)
+
+大部分文档为印尼语。

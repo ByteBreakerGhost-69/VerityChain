@@ -12,4 +12,4 @@ Cara lama naik sebanding jumlah sidik. Cara baru hanya membaca simpul yang dibut
 
 Yang masih sebanding jumlah sidik: `audit:verify`, karena memang menghitung ulang semuanya, dan migrasi `004`, sekali saja.
 
-Belum diukur: lebih dari 100.000 sidik, banyak penerbit sekaligus, dan waktu di Render atau Neon.
+Belum diukur: lebih dari 100.000 sidik, banyak penerbit sekaligus, dan waktu di Vercel. Neon hanya dipakai untuk uji benar atau salah, bukan kecepatan.

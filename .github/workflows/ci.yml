@@ -1,6 +1,6 @@
 name: CI
 on:
-  push: { branches: [main, "hardening/**"] }
+  push: { branches: [main, "hardening/**", "launch/**"] }
   pull_request:
   schedule: [{ cron: "17 2 * * 1" }]
   workflow_dispatch:
@@ -18,7 +18,10 @@ jobs:
       - &node { uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce, with: { node-version: 24, cache: npm, cache-dependency-path: "*/package-lock.json" } } # v7.2.0
       - run: npm --prefix server ci
       - run: npm --prefix server run check
-      - run: npm --prefix server test
+      - name: Uji backend
+        run: |
+          set -o pipefail
+          npm --prefix server test 2>&1 | tee uji.log || { grep -A12 '^✖ failing tests' uji.log | head -40 | sed 's/^/::error::/'; exit 1; }
 
   postgres:
     name: PostgreSQL asli, cadangan, dan pemulihan
