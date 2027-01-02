@@ -1,4 +1,4 @@
-FROM node:24-slim AS web
+FROM node:26-slim AS web
 WORKDIR /src/web
 COPY web/package*.json ./
 RUN npm ci
@@ -7,7 +7,7 @@ COPY web/ ./
 COPY server/src /src/server/src
 RUN npm run build
 
-FROM node:24-slim
+FROM node:26-slim
 ENV NODE_ENV=production
 WORKDIR /app/server
 COPY server/package*.json ./
