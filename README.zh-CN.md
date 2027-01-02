@@ -7,15 +7,18 @@
 <table>
 <tr>
 <td width="300" valign="middle">
-<a href="https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@ef0d77d7f9da/veritychain-tutorial-zh.mp4"><img src="docs/gambar/cuplikan-zh.webp" alt="教程视频预览，点击播放" width="290"></a>
+<a href="https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@c55701963d6f/docs/media/veritychain-product-walkthrough.mp4"><img src="docs/gambar/cuplikan-tur.webp" alt="产品导览预览，点击播放" width="290"></a>
 </td>
 <td valign="middle">
 
 机构颁发经过签名的数字凭证，持有者决定公开哪些内容，验证方无需账户即可立即得知凭证是否真实有效。
 
-**[在线体验](https://verity-chain.vercel.app)** · **[观看教程视频](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@ef0d77d7f9da/veritychain-tutorial-zh.mp4)**<br>
-从 GitHub 到完成全部测试。共 14 分钟，没有声音，所有说明都以文字显示在画面上。<br>
-同一视频: [Bahasa Indonesia](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@3f585f1d1a71/veritychain-tutorial-id.mp4) · [English](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@5137b0f22d8a/veritychain-tutorial-en.mp4)
+**[在线体验](https://verity-chain.vercel.app)** · **[观看产品导览](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@c55701963d6f/docs/media/veritychain-product-walkthrough.mp4)**<br>
+3 分 26 秒，没有声音，画面文字为印尼语。[MP4 文件](docs/media/veritychain-product-walkthrough.mp4) · [SRT 字幕](docs/media/veritychain-product-walkthrough.srt)
+
+[教程：在电脑上运行](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@ef0d77d7f9da/veritychain-tutorial-zh.mp4)<br>
+共 14 分钟，从 GitHub 到完成全部测试。使用旧版界面录制，步骤相同。<br>
+其他语言: [Bahasa Indonesia](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@3f585f1d1a71/veritychain-tutorial-id.mp4) · [English](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@5137b0f22d8a/veritychain-tutorial-en.mp4)
 
 [在电脑上运行](#在电脑上运行) · [工作原理](#工作原理) · [安全](#安全与隐私) · [文档](#文档)
 
@@ -36,7 +39,7 @@
 
 所有图片都来自实际运行的应用，使用示例数据。
 
-提供**标准**和**像素**两种风格，均有浅色和深色主题。语言根据所在地区自动选择：印尼显示印尼语，中国显示中文，其他地区显示英语。两者都可以用按钮切换。
+提供**标准**和**像素**两种风格，均有浅色和深色主题。界面完整支持**印尼语、英语和简体中文**。初始语言先看所在地区，再看浏览器语言。切换语言即时生效，无需重新加载页面。
 
 ## 功能
 
@@ -70,6 +73,7 @@
 | 带 Merkle 证明的公开日志（RFC 6962）和审计记录 | 已完成并测试 |
 | 将 Merkle 根记录到区块链 | 实验性，仅在本地 Hardhat 测试 |
 | 学历证书和成绩单模板 | 尚未制作 |
+| 上传证书或成绩单文件 | 不提供。原因见 [ADR-020](docs/architecture/ADR-020-EDUCATIONAL-DOCUMENT-UPLOADS.md)（印尼语） |
 
 ## 工作原理
 
@@ -150,7 +154,7 @@ npm --prefix web run build
 | 后端 | `npm --prefix server test` | 59 / 59 |
 | 智能合约 | `npm --prefix contracts test` | 15 / 15 |
 | 本地 Hardhat 上的服务器与合约 | `npm --prefix server run test:chain` | 12 / 12 |
-| 浏览器完整流程，三种语言 | `npm --prefix e2e test` | 38 / 38 |
+| 浏览器完整流程，三种语言 | `npm --prefix e2e test` | 48 / 48 |
 
 CI 还会在 PostgreSQL 18 上运行后端测试，并检查备份恢复、Docker、Slither、npm 漏洞和密钥泄露。详情和尚未测试的内容见[测试结果](docs/testing/TEST_RESULTS.md)（印尼语）。
 
@@ -177,7 +181,7 @@ CI 还会在 PostgreSQL 18 上运行后端测试，并检查备份恢复、Docke
 
 ## 文档
 
-- **设计:** [后端](docs/BACKEND.md) · [区块链](docs/BLOCKCHAIN.md) · [需求对照](docs/PRD_TRACEABILITY.md)
+- **设计:** [后端](docs/BACKEND.md) · [文件上传决策](docs/architecture/ADR-020-EDUCATIONAL-DOCUMENT-UPLOADS.md) · [区块链](docs/BLOCKCHAIN.md) · [需求对照](docs/PRD_TRACEABILITY.md)
 - **安全:** [内部审计](docs/security/SECURITY_AUDIT.md) · [问题清单](docs/security/ISSUE_REGISTER.md) · [依赖](docs/security/DEPENDENCY_AUDIT.md)
 - **部署:** [指南](docs/deployment/DEPLOYMENT_GUIDE.md) · [变量](docs/deployment/ENVIRONMENT_VARIABLES.md) · [备份](docs/deployment/BACKUP_AND_RECOVERY.md)
 - **测试:** [结果](docs/testing/TEST_RESULTS.md) · [策略](docs/testing/TEST_STRATEGY.md) · [中文教程报告](docs/tutorial/TEST_REPORT.zh-CN.md)

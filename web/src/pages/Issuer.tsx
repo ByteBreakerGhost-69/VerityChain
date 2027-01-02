@@ -6,7 +6,7 @@ import { ORG_STATE, STATUS, date, dateTime, statusOf, type Credential, type Stat
 import { Badge, Button, Dialog, Empty, Field, LinkButton, Page, Select, StatusIcon } from '../ui'
 import { Count } from '../motion'
 import { Icon } from '../pixel/icons'
-import { actor, LOCALE, t, tn } from '../i18n'
+import { actor, lang, locale, t, tn, src } from '../i18n'
 
 const ALL: (Status | 'all')[] = ['all', 'active', 'suspended', 'revoked', 'expired']
 const PER = 8
@@ -26,10 +26,10 @@ export default function Issuer() {
   const pages = Math.max(1, Math.ceil(rows.length / PER)), p = Math.min(pg, pages - 1)
   return (
     <Page title={t('Ringkasan')} lead={t('Semua kredensial yang diterbitkan {0}.', space!.name)} art={{ hue: 'coral', pose: 'idle' }} action={staff && state === 'terverifikasi' ? <LinkButton to="/terbitkan" kind="primary" icon="stamp">{t('Terbitkan kredensial')}</LinkButton> : null}>
-      {state !== 'terverifikasi' && <p className={`notice ${state === 'ditinjau' ? 'st-suspended' : 'st-revoked'}`}><b>{ORG_STATE[state]}.</b>{state === 'ditinjau' ? t('Kamu sudah bisa menyusun templat. Penerbitan terbuka setelah organisasi disetujui, dan hasilnya dikirim lewat surel.') : t('Organisasi ini tidak bisa menerbitkan. Hubungi pengelola platform untuk keterangan.')}</p>}
+      {state !== 'terverifikasi' && <p className={`notice ${state === 'ditinjau' ? 'st-suspended' : 'st-revoked'}`}><b>{ORG_STATE()[state]}.</b>{state === 'ditinjau' ? t('Kamu sudah bisa menyusun templat. Penerbitan terbuka setelah organisasi disetujui, dan hasilnya dikirim lewat surel.') : t('Organisasi ini tidak bisa menerbitkan. Hubungi pengelola platform untuk keterangan.')}</p>}
       <div className="cabinet" role="group" aria-label={t('Saring menurut status')}>
         {ALL.map((s) => <button key={s} className={'drawer' + (s === 'all' ? '' : ' st-' + s)} aria-pressed={tab === s} onClick={() => { setTab(s); setPg(0) }}>
-          <b><Count n={count(s)} /></b><span>{s !== 'all' && <Icon n={StatusIcon[s]} s={18} />}{s === 'all' ? t('Semua') : STATUS[s]}</span></button>)}
+          <b><Count n={count(s)} /></b><span>{s !== 'all' && <Icon n={StatusIcon[s]} s={18} />}{s === 'all' ? t('Semua') : STATUS()[s]}</span></button>)}
       </div>
       <section className="panel">
         <div className="filters"><div className="grow"><Field label={t('Cari')} placeholder={t('Nama, jenis, atau kode')} value={q} onChange={(e) => { setQ(e.target.value); setPg(0) }} /></div>
@@ -55,7 +55,7 @@ export function StatusDialog({ act, onClose, onDone }: { act: { c: Credential; s
   const close = () => { setReason(''); setErr(''); onClose() }
   return (
     <Dialog open={!!act} onClose={close} title={act?.s === 'revoked' ? t('Cabut kredensial') : act?.s === 'suspended' ? t('Tangguhkan kredensial') : t('Aktifkan kredensial')}>
-      {act && <form onSubmit={async (e) => { e.preventDefault(); if (reason.trim().length < 5) return setErr(t('Tulis alasan minimal 5 huruf.')); setBusy(true); try { await onDone(reason.trim()); setReason(''); setErr('') } catch (x) { setErr(message(x)) } finally { setBusy(false) } }}>
+      {act && <form onSubmit={async (e) => { e.preventDefault(); if (reason.trim().length < 5) return setErr(src('Tulis alasan minimal 5 huruf.')); setBusy(true); try { await onDone(reason.trim()); setReason(''); setErr('') } catch (x) { setErr(message(x)) } finally { setBusy(false) } }}>
         <p>{tn('{0} milik {1}, {2}.', act.c.title, act.c.subject, <code>{act.c.id}</code>)}</p>
         <p>{act.s === 'revoked' ? t('Pencabutan tidak bisa dibatalkan. Pemeriksa akan langsung melihat status dicabut.') : act.s === 'suspended' ? t('Pemeriksa akan melihat status ditangguhkan sampai kamu mengaktifkannya lagi.') : t('Pemeriksa akan melihat kredensial ini aktif kembali.')}</p>
         <Field label={t('Alasan')} hint={t('Tercatat di riwayat. Jangan tulis data pribadi.')} value={reason} error={err} onChange={(e) => { setReason(e.target.value); setErr('') }} />
@@ -71,8 +71,8 @@ function Chart({ creds }: { creds: Credential[] }) {
   const data = useMemo(() => Array.from({ length: +n }, (_, i) => {
     const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - (+n - 1 - i))
     const v = creds.filter((c) => { const x = new Date(c.issuedAt); return x.getMonth() === d.getMonth() && x.getFullYear() === d.getFullYear() }).length
-    return { m: d.toLocaleDateString(LOCALE, { month: 'short' }), full: d.toLocaleDateString(LOCALE, { month: 'long', year: 'numeric' }), v }
-  }), [creds, n])
+    return { m: d.toLocaleDateString(locale(), { month: 'short' }), full: d.toLocaleDateString(locale(), { month: 'long', year: 'numeric' }), v }
+  }), [creds, n, lang])
   const max = Math.max(4, ...data.map((d) => d.v)), top = data.reduce((a, d, i) => (d.v > data[a].v ? i : a), 0)
   return (
     <section className="panel"><div className="panel-head"><h2>{t('Terbit per bulan')}</h2><Select hideLabel label={t('Rentang')} value={n} onChange={setN} options={[['6', t('{0} bulan', 6)], ['12', t('{0} bulan', 12)]]} /></div>

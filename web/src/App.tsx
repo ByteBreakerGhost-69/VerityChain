@@ -2,7 +2,6 @@ import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, 
 import { Link, go, scrollTarget, useRoute } from './router'
 import { Bursts, Guard, useThumb, useTilt } from './motion'
 import { useStore } from './store'
-import { usePrefs } from './prefs'
 import { ROLE, type OrgRole, type Role } from './data'
 import { Icon, type IconName } from './pixel/icons'
 import { Ghost, type Pose } from './pixel/ghost'
@@ -10,7 +9,8 @@ import { Dissolve } from './pixel/art'
 import { Button, ConfirmPassword, Dialog, Empty, Select, Toasts } from './ui'
 import { Landing } from './pages/Landing'
 import { AcceptInvite, ConfirmEmail, NewOrg, ResetPassword, SignIn } from './pages/SignIn'
-import { LANGS, lang, setLang, t, type Lang } from './i18n'
+import { Brand, LangMenu, LookMenu, SiteLayout, isPublic } from './site'
+import { live, t, ts } from './i18n'
 /** Muat halaman sesuai kebutuhan; jaringan ponsel yang putus sesaat dicoba sekali lagi. */
 const loaders = {
   Issuer: () => import('./pages/Issuer'), Issue: () => import('./pages/Issue'), Templates: () => import('./pages/Templates'), Wallet: () => import('./pages/Wallet'),
@@ -28,7 +28,7 @@ function preload() {
 }
 
 type Nav = { to: string; label: string; icon: IconName; roles: Role[] | null; org?: OrgRole[]; tip: string; pose: Pose }
-const NAV: Nav[] = [
+const NAV = live((): Nav[] => [
   { to: '/penerbit', label: t('Ringkasan'), icon: 'building', roles: ['penerbit'], pose: 'idle', tip: t('Pilih salah satu kotak status untuk menyaring daftar di bawahnya.') },
   { to: '/terbitkan', label: t('Terbitkan'), icon: 'stamp', roles: ['penerbit'], org: ['admin', 'petugas'], pose: 'write', tip: t('Draf bertahan selama tab ini terbuka, lalu hilang demi privasi penerimanya.') },
   { to: '/templat', label: t('Templat'), icon: 'template', roles: ['penerbit'], pose: 'point', tip: t('Tandai klaim sensitif supaya pemegang menyembunyikannya sejak awal.') },
@@ -37,22 +37,7 @@ const NAV: Nav[] = [
   { to: '/audit', label: t('Jejak audit'), icon: 'scroll', roles: ['penerbit', 'pengelola'], pose: 'idle', tip: t('Catatan ini hanya bisa dibaca. Isi klaim tidak pernah masuk ke sini.') },
   { to: '/organisasi', label: t('Organisasi'), icon: 'tools', roles: ['penerbit'], org: ['admin'], pose: 'idle', tip: t('Beri setiap orang peran sekecil mungkin yang cukup untuk tugasnya.') },
   { to: '/admin', label: t('Pengelolaan'), icon: 'tools', roles: ['pengelola'], pose: 'calm', tip: t('Kamu hanya melihat data pendukung, bukan isi kredensial pengguna.') },
-]
-
-export const Brand = () => <Link to="/" className="brand" aria-label={t('VerityChain, beranda')}><img src="favicon.svg" alt="" width="32" height="32" /><span>VerityChain</span></Link>
-
-export function PrefButtons() {
-  const { style, setStyle, theme, setTheme, motion, setMotion } = usePrefs()
-  const seg = useThumb<HTMLDivElement>()
-  return (
-    <div className="prefs">
-      <div className="seg" ref={seg} role="group" aria-label={t('Gaya tampilan')}>{(['biasa', 'pixel'] as const).map((s) => <button key={s} aria-pressed={style === s} onClick={() => setStyle(s)}>{s === 'biasa' ? t('Biasa') : t('Pixel')}</button>)}</div>
-      <label className="iconbtn lang" title={t('Bahasa')}><span aria-hidden>{LANGS.find(([l]) => l === lang)![1]}</span><select aria-label={t('Bahasa')} value={lang} onChange={(e) => setLang(e.target.value as Lang)}>{LANGS.map(([l, , n]) => <option key={l} value={l} lang={l}>{n}</option>)}</select></label>
-      <button className="iconbtn opt" aria-pressed={motion === 'penuh'} onClick={() => setMotion(motion === 'penuh' ? 'kurang' : 'penuh')} title={motion === 'penuh' ? t('Kurangi gerak') : t('Nyalakan gerak')} aria-label={t('Animasi')}><Icon n={motion === 'penuh' ? 'pause' : 'play'} s={18} /></button>
-      <button className="iconbtn tema" onClick={() => setTheme(theme === 'terang' ? 'gelap' : 'terang')} aria-label={theme === 'terang' ? t('Ganti ke tema gelap') : t('Ganti ke tema terang')}><Icon n={theme === 'terang' ? 'moon' : 'sun'} s={18} /></button>
-    </div>
-  )
-}
+])
 
 export function App() {
   const { path, query } = useRoute()
@@ -69,6 +54,8 @@ export function App() {
     }, 30)
     return () => clearTimeout(id)
   }, [path])
+  // Judul tab mengikuti judul halamannya, dalam bahasa yang sedang dipakai
+  useEffect(() => { const id = setTimeout(() => { const h = path === '/' ? '' : document.querySelector('h1 .sr, h1')?.textContent?.trim().replace(/\.$/, ''); document.title = h ? `${h} | VerityChain` : 'VerityChain' }, 60); return () => clearTimeout(id) })
   let body: ReactNode
   if (path === '/') body = <Landing />
   else if (path === '/masuk') body = <SignIn />
@@ -77,16 +64,16 @@ export function App() {
   else if (path === '/undangan') body = <AcceptInvite />
   else if (path === '/organisasi-baru') body = <NewOrg />
   else {
-    const cred = path.match(/^\/kredensial\/([\w-]+)$/)
+    const cred = path.match(/^\/kredensial\/([\w-]+)$/), Frame = isPublic(path) ? SiteLayout : Shell
     body = (
-      <Shell path={path}>
-        <Guard key={path + space?.key} fallback={(retry) => <Empty pose="calm" title={t('Halaman gagal dimuat')} body={t('Koneksimu mungkin terputus. Datamu aman, coba muat lagi.')} action={<><Button kind="primary" onClick={retry}>{t('Coba lagi')}</Button><Button onClick={() => location.reload()}>{t('Muat ulang situs')}</Button></>} />}>
+      <Frame path={path}>
+        <Guard key={isPublic(path) ? path : path + space?.key} fallback={(retry) => <Empty pose="calm" title={t('Halaman gagal dimuat')} body={t('Koneksimu mungkin terputus. Datamu aman, coba muat lagi.')} action={<><Button kind="primary" onClick={retry}>{t('Coba lagi')}</Button><Button onClick={() => location.reload()}>{t('Muat ulang situs')}</Button></>} />}>
         <Suspense fallback={<div className="skeleton" role="status"><span className="sr">{t('Memuat halaman')}</span><i /><i /><i /></div>}>
           {path === '/penerbit' ? <Issuer /> : path === '/terbitkan' ? <Issue /> : path === '/templat' ? <Templates /> : path === '/dompet' ? <Wallet />
             : cred ? <Detail id={cred[1]} /> : path === '/verifikasi' ? <Verify initial={query.get('kode') ?? ''} /> : path === '/audit' ? <AuditLog /> : path === '/admin' ? <Admin /> : path === '/organisasi' ? <Org /> : path === '/akun' ? <Account /> : path === '/jawab' ? <Jawab key={query.get('kode')} initial={query.get('kode') ?? ''} /> : path === '/kontak' ? <Kontak /> : path === '/dukung' ? <Dukung />
             : <Empty title={t('Halaman ini tidak ada')} body={t('Alamatnya mungkin salah ketik atau sudah dipindahkan.')} action={<Button kind="primary" onClick={() => go('/')}>{t('Ke beranda')}</Button>} />}
         </Suspense></Guard>
-      </Shell>
+      </Frame>
     )
   }
   return <><a className="skip" href="#isi" onClick={(e) => { e.preventDefault(); document.getElementById('isi')?.focus() }}>{t('Lewati ke isi')}</a>{body}<Dissolve k={path} /><Bursts /><ConfirmPassword /><Toasts /></>
@@ -98,10 +85,10 @@ function Shell({ path, children }: { path: string; children: ReactNode }) {
   const [cmd, setCmd] = useState(false)
   const [tip, setTip] = useState(true)
   const navRef = useThumb<HTMLElement>(), barRef = useThumb<HTMLElement>()
-  const items = NAV.filter((n) => (!n.roles || (role && n.roles.includes(role))) && (!n.org || (!!orgRole && n.org.includes(orgRole))))
+  const items = NAV().filter((n) => (!n.roles || (role && n.roles.includes(role))) && (!n.org || (!!orgRole && n.org.includes(orgRole))))
   const isCred = path.startsWith('/kredensial')
-  const at = NAV.find((n) => n.to === path) ?? (isCred ? NAV.find((n) => n.to === (role === 'penerbit' ? '/penerbit' : '/dompet')) : undefined)
-  const isPublic = ['/verifikasi', '/kontak', '/dukung'].includes(path), guest = me === null && !isPublic
+  const at = NAV().find((n) => n.to === path) ?? (isCred ? NAV().find((n) => n.to === (role === 'penerbit' ? '/penerbit' : '/dompet')) : undefined)
+  const guest = me === null
   const denied = isCred ? role === 'pengelola' : path !== '/akun' && !!at && !items.includes(at)
   // Kerangka hanya saat memuat pertama kali; penyegaran tidak mengganggu halaman
   const first = loading && !db.credentials.length && !db.templates.length && !db.audit.length && !db.issuers.length
@@ -117,7 +104,7 @@ function Shell({ path, children }: { path: string; children: ReactNode }) {
         <button className="iconbtn burger" aria-label={t('Menu')} aria-expanded={menu} onClick={() => setMenu(!menu)}><Icon n={menu ? 'x' : 'menu'} s={18} /></button>
         <Brand />
         <button className="cmdbtn" onClick={() => setCmd(true)}><Icon n="search" s={16} /><span>{t('Cari halaman atau kode')}</span><kbd>Ctrl K</kbd></button>
-        <PrefButtons />
+        <div className="sitetools"><LangMenu /><LookMenu /></div>
       </header>
       <aside className={'side' + (menu ? ' open' : '')}>
         <div className="who">
@@ -129,12 +116,12 @@ function Shell({ path, children }: { path: string; children: ReactNode }) {
       </aside>
       {menu && <div className="scrim" onClick={() => setMenu(false)} />}
       <main id="isi" tabIndex={-1}>
-        {offline && !isPublic ? <Empty pose="sleep" title={t('Server tidak bisa dihubungi')} body={t('Periksa koneksimu. Data kredensialmu aman di server.')} action={<Button kind="primary" onClick={() => void reloadMe()}>{t('Coba lagi')}</Button>} />
-          : me === undefined && !isPublic ? <div className="skeleton" role="status"><span className="sr">{t('Memuat')}</span><i /><i /><i /></div>
+        {offline ? <Empty pose="sleep" title={t('Server tidak bisa dihubungi')} body={t('Periksa koneksimu. Data kredensialmu aman di server.')} action={<Button kind="primary" onClick={() => void reloadMe()}>{t('Coba lagi')}</Button>} />
+          : me === undefined ? <div className="skeleton" role="status"><span className="sr">{t('Memuat')}</span><i /><i /><i /></div>
           : guest ? <Empty pose="wave" title={t('Masuk untuk melanjutkan')} body={t('Halaman ini hanya untuk pemilik akun.')} action={<Button kind="primary" onClick={() => go('/masuk?lanjut=' + encodeURIComponent(location.hash.slice(1)))}>{t('Masuk')}</Button>} />
-          : denied ? <Empty pose="calm" title={t('Ruang ini tidak punya halaman itu')} body={t('Pindah ruang lewat menu, atau minta admin organisasi mengubah peranmu.')} action={<Button kind="primary" onClick={() => go(ROLE[role!].home)}>{t('Ke halaman utama')}</Button>} />
-          : isPublic || path === '/akun' || path === '/jawab' ? children
-          : loadError ? <Empty pose="calm" title={t('Data belum bisa dimuat')} body={loadError} action={<Button kind="primary" onClick={() => void refresh()}>{t('Coba lagi')}</Button>} />
+          : denied ? <Empty pose="calm" title={t('Ruang ini tidak punya halaman itu')} body={t('Pindah ruang lewat menu, atau minta admin organisasi mengubah peranmu.')} action={<Button kind="primary" onClick={() => go(ROLE()[role!].home)}>{t('Ke halaman utama')}</Button>} />
+          : path === '/akun' || path === '/jawab' ? children
+          : loadError ? <Empty pose="calm" title={t('Data belum bisa dimuat')} body={ts(loadError)} action={<Button kind="primary" onClick={() => void refresh()}>{t('Coba lagi')}</Button>} />
           : first ? <div className="skeleton" role="status"><span className="sr">{t('Memuat')}</span><i /><i /><i /></div> : children}
       </main>
       {items.length > 1 && <nav className="tabbar" aria-label={t('Navigasi cepat')} ref={barRef}>{items.map((n) => <Link key={n.to} to={n.to} aria-current={at === n ? 'page' : undefined}><Icon n={n.icon} s={24} /><span>{n.label}</span></Link>)}</nav>}

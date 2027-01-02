@@ -6,7 +6,7 @@ import { STATUS, date, type Credential, type Status } from './data'
 import { api, message } from './api'
 import { useStore } from './store'
 import { Link } from './router'
-import { t } from './i18n'
+import { t, ts } from './i18n'
 
 type Kind = 'primary' | 'plain' | 'danger' | 'ghost'
 type BP = ButtonHTMLAttributes<HTMLButtonElement> & { kind?: Kind; icon?: IconName; busy?: boolean }
@@ -21,7 +21,7 @@ export const LinkButton = ({ to, kind = 'plain', icon, children }: { to: string;
 
 const ST: Record<Status, IconName> = { active: 'check', suspended: 'pauseRound', revoked: 'ban', expired: 'clock' }
 export const StatusIcon = ST
-export const Badge = ({ s }: { s: Status }) => <span className={`badge st-${s}`}><Icon n={ST[s]} s={12} />{STATUS[s]}</span>
+export const Badge = ({ s }: { s: Status }) => <span className={`badge st-${s}`}><Icon n={ST[s]} s={12} />{STATUS()[s]}</span>
 
 export function Field({ label, hint, error, ...p }: { label: string; hint?: string; error?: string } & InputHTMLAttributes<HTMLInputElement>) {
   const id = useId()
@@ -29,7 +29,7 @@ export function Field({ label, hint, error, ...p }: { label: string; hint?: stri
     <div className={'field' + (error ? ' has-error' : '')}>
       <label htmlFor={id}>{label}</label>
       <input id={id} aria-invalid={!!error} aria-describedby={error || hint ? id + 'h' : undefined} {...p} />
-      {error ? <p id={id + 'h'} className="err"><Icon n="x" s={12} />{error}</p> : hint && <p id={id + 'h'} className="hint">{hint}</p>}
+      {error ? <p id={id + 'h'} className="err"><Icon n="x" s={12} />{ts(error)}</p> : hint && <p id={id + 'h'} className="hint">{hint}</p>}
     </div>
   )
 }
@@ -68,7 +68,7 @@ export function Dialog({ open, onClose, title, children, wide }: { open: boolean
 
 export function Toasts() {
   const { toasts } = useStore()
-  return <div className="toasts" role="status" aria-live="polite">{toasts.map((t) => <div key={t.id} className={'toast' + (t.bad ? ' bad' : '')}><Icon n={t.bad ? 'x' : 'check'} s={18} />{t.text}</div>)}</div>
+  return <div className="toasts" role="status" aria-live="polite">{toasts.map((t) => <div key={t.id} className={'toast' + (t.bad ? ' bad' : '')}><Icon n={t.bad ? 'x' : 'check'} s={18} />{ts(t.text)}</div>)}</div>
 }
 
 /** `art` mengubah kepala halaman menjadi spanduk warna dengan ghost. */

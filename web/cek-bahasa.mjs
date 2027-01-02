@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs'; import path from 'node:path
 const SRC = path.join(import.meta.dirname, 'src'), SERVER = path.join(import.meta.dirname, '../server/src'), baca = (d) => readdirSync(d, { recursive: true }).filter((f) => /\.tsx?$/.test(f) && !/bahasa/.test(f)).map((f) => [f, readFileSync(path.join(d, f), 'utf8')])
 const kamus = Object.fromEntries(await Promise.all(['en', 'zh'].map(async (l) => [l, (await import('./src/bahasa/' + l + '.ts')).default])))
 const kunci = new Map(), S = /(?:'((?:[^'\\]|\\.)*)')/.source, buka = (s) => s.replace(/\\(.)/g, '$1')
-for (const [f, s] of baca(SRC)) for (const m of s.matchAll(new RegExp('\\btn?\\(' + S, 'g'))) kunci.set(buka(m[1]), 'web/' + f)
+for (const [f, s] of baca(SRC)) for (const m of s.matchAll(new RegExp('\\b(?:tn?|src)\\(' + S, 'g'))) kunci.set(buka(m[1]), 'web/' + f)
 for (const [f, s] of baca(SERVER)) { if (/cli|main|config|chain/.test(f)) continue; for (const m of s.matchAll(new RegExp("(?:new Fail\\(\\d+, '\\w+', |action: (?:\\w+(?: === '\\w+')? \\? )?|message: |min\\(\\d+, |max\\(\\d+, |z\\.email\\()" + S, 'g'))) kunci.set(buka(m[1]), 'server/' + f) }
 for (const a of ['Lamaran kerja', 'Pendaftaran studi', 'Akses lokasi kerja']) kunci.set(a, 'web/pages/Detail.tsx')
 let salah = 0; const isian = (s) => (s.match(/\{\d\}/g) ?? []).sort().join()

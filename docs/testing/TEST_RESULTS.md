@@ -1,6 +1,6 @@
 # Hasil uji
 
-2 Januari 2027, branch `launch/public-beta`.
+2 Januari 2027, branch `feat/veritychain-experience-redesign`. Baris backend, kontrak, dan database berasal dari branch `launch/public-beta`; kode servernya tidak berubah sejak itu.
 
 | Kelompok | Lolos | Gagal | Dilewati | Di mana |
 |---|---:|---:|---:|---|
@@ -11,12 +11,12 @@
 | Smart contract | 15 | 0 | 0 | lokal dan CI |
 | Penjaga jaringan utama | 1 | 0 | 0 | lokal dan CI |
 | Server dengan Hardhat lokal | 12 | 0 | 0 | lokal dan CI |
-| Seluruh alur lewat browser | 38 | 0 | 0 | Edge di Windows, Chromium di CI |
+| Seluruh alur lewat browser | 48 | 0 | 0 | Edge di Windows, Chromium di CI |
 | Docker Compose mode produksi | lolos | | | CI saja |
 | Slither | lolos, 3 pemeriksa dikecualikan | | | lokal dan CI |
 | Kerentanan npm | 0 di empat folder | | | lokal dan CI |
 | Rahasia di riwayat Git | tidak ditemukan | | | CI |
-| Terjemahan | 718 kalimat lengkap dalam tiga bahasa | | | saat build |
+| Terjemahan | 807 kalimat lengkap dalam tiga bahasa | | | saat build |
 
 [Semua run CI](https://github.com/ByteBreakerGhost-69/VerityChain/actions/workflows/ci.yml)
 
@@ -37,6 +37,10 @@ Uji PostgreSQL adalah bagian dari uji backend yang sama, dijalankan di database 
 | Uji backend gagal di satu dari dua run CI | lognya tidak bisa dibaca tanpa masuk. Dugaan: dua uji baru yang menuntut selisih waktu sangat sempit, dan keduanya sudah diperkuat | dugaan, belum dipastikan |
 | Situs publik bisa menampilkan versi lama setelah pembaruan | tanggal berkas di image selalu sama, jadi CDN menjawab 304 | cacat aplikasi, ditemukan di situs publik |
 | Satu server berhenti saat pertama menyala | beberapa server membuat tabel migrasi bersamaan. Kode lama gagal 3 dari 24 kali, kode baru 0 dari 24 | cacat aplikasi, ditemukan di situs publik |
+| Membuka menu bahasa dengan papan ketik memulai dari bahasa pertama, bukan yang sedang dipakai | pencarian elemen mengikuti urutan halaman | cacat aplikasi, ketahuan sebelum digabung |
+| Panduan hijau "Bukti cocok dan masih berlaku" bisa dikira hasil pemeriksaan | tampil di dekat hasil tanpa keterangan | cacat rancangan, ketahuan sebelum digabung |
+| Label mozaik dan sidik untuk pembaca layar selalu berbahasa Indonesia | ditulis langsung di kode | cacat lama |
+| Bilah atas melebar di 390 piksel ke bawah | tombol Masuk tidak muat | cacat aplikasi, ketahuan sebelum digabung |
 
 ## Belum diuji
 

@@ -1,5 +1,23 @@
 # Bab video
 
+## Tur produk, Bahasa Indonesia
+
+[Video](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@c55701963d6f/docs/media/veritychain-product-walkthrough.mp4), 03:26
+
+```
+00:00 Pembuka
+00:22 Beranda dan navigasi
+00:59 Ganti bahasa
+01:17 Memeriksa kredensial
+01:53 Penerbit menerbitkan
+02:18 Dompet pemegang
+02:36 Kontak dan dukungan
+02:52 Keamanan
+03:12 Penutup
+```
+
+Bab di bawah ini untuk tutorial menjalankan project.
+
 Chapters · 章节
 
 Tiap daftar bisa langsung ditempel ke deskripsi YouTube.

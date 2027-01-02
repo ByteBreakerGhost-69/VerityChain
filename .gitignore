@@ -11,3 +11,10 @@ e2e/hasil/
 *.key
 *.dump
 *.dump.enc
+
+# Hasil sampingan perekaman video
+docs/media/sumber-tur/info.json
+docs/media/sumber-tur/mentah.mjpg
+docs/media/sumber-tur/*.mp4
+docs/media/sumber-tur/*.png
+docs/media/sumber-tur/*.woff2

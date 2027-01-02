@@ -6,7 +6,7 @@ import { Icon } from '../pixel/icons'
 import { go } from '../router'
 import { useStore } from '../store'
 import { Button, Certificate, Empty, Field, Page, Select, Switch } from '../ui'
-import { t } from '../i18n'
+import { t, ts } from '../i18n'
 
 /** Pemegang menjawab permintaan pemeriksa dengan tanda tangan dari perangkat ini. */
 export default function Jawab({ initial }: { initial: string }) {
@@ -37,7 +37,7 @@ export default function Jawab({ initial }: { initial: string }) {
             <Select label={t('Kredensial')} value={c.id} onChange={setId} options={list!.map((x) => [x.id, `${x.title}, ${x.issuer}`])} />
             <fieldset><legend>{t('Klaim yang dibuka')}</legend><ul className="toggles">{c.claims.map((k) => <li key={k.key}><Switch label={t('Buka {0}', k.label)} on={keys.includes(k.key)} onChange={(v) => setKeys(v ? [...keys, k.key] : keys.filter((x) => x !== k.key))}><span>{k.label}{k.sensitive && <small>{t('Sensitif')}</small>}</span><em>{keys.includes(k.key) ? t('Terlihat') : t('Tertutup')}</em></Switch></li>)}</ul></fieldset>
             <p className="hint">{here === false ? t('Kredensial ini belum diikat ke perangkat ini. Kami akan mengikatnya dulu dan meminta kata sandimu. Ikatan di perangkat lain berhenti berlaku.') : t('Perangkat ini akan menandatangani jawaban khusus untuk permintaan ini.')}</p>
-            {err && <p className="errbox" role="alert"><Icon n="x" s={18} />{err}</p>}
+            {err && <p className="errbox" role="alert"><Icon n="x" s={18} />{ts(err)}</p>}
             <div className="actions end"><Button onClick={() => go('/dompet')}>{t('Batal')}</Button><Button type="submit" kind="primary" icon="lock" busy={busy || here === null}>{t('Tanda tangani dan jawab')}</Button></div></div>
             <div><p className="viewer"><Icon n="eye" s={24} />{t('Yang akan dilihat penerima')}</p><Certificate compact c={c} hidden={c.claims.map((k) => k.key).filter((k) => !keys.includes(k))} /></div></form>}</>}
     </Page>

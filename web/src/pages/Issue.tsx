@@ -7,11 +7,11 @@ import { Button, Certificate, CopyButton, Empty, Field, Page } from '../ui'
 import { burstFrom } from '../motion'
 import { Icon } from '../pixel/icons'
 import { Ghost } from '../pixel/ghost'
-import { t } from '../i18n'
+import { live, src, t, ts } from '../i18n'
 
 // sessionStorage, bukan localStorage: draf berisi data pribadi dan harus hilang saat tab ditutup
 const KEY = 'vc.draf'
-const STEPS = [t('Pilih templat'), t('Isi klaim'), t('Tinjau'), t('Tanda tangani')]
+const STEPS = live(() => [t('Pilih templat'), t('Isi klaim'), t('Tinjau'), t('Tanda tangani')])
 type Draft = { org: string; tid: string; email: string; values: Record<string, string>; step: number; key: string }
 const fresh = (org: string): Draft => ({ org, tid: '', email: '', values: {}, step: 0, key: newKey() })
 
@@ -33,8 +33,8 @@ export default function Issue() {
   const show = (e: Record<string, string>) => { setErrs(e); setTimeout(() => document.querySelector<HTMLInputElement>('[aria-invalid=true]')?.focus()) }
   const validate = () => {
     const e: Record<string, string> = {}
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email.trim())) e.email = t('Tulis alamat surel penerima yang benar.')
-    for (const f of tpl!.fields) if (f.required && !(d.values[f.key] ?? '').trim()) e[f.key] = t('{0} wajib diisi.', f.label)
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email.trim())) e.email = src('Tulis alamat surel penerima yang benar.')
+    for (const f of tpl!.fields) if (f.required && !(d.values[f.key] ?? '').trim()) e[f.key] = `${f.label} wajib diisi.`
     if (Object.keys(e).length) show(e); else setErrs({})
     return !Object.keys(e).length
   }
@@ -63,7 +63,7 @@ export default function Issue() {
 
   return (
     <Page title={t('Terbitkan kredensial')} lead={t('Isi, tinjau, lalu tanda tangani. Kamu masih bisa mengubah apa pun sebelum menandatangani.')}>
-      <ol className="steps">{STEPS.map((s, i) => <li key={s} aria-current={step === i ? 'step' : undefined} className={i < step ? 'past' : ''}><span>{i < step ? <Icon n="check" s={12} /> : i + 1}</span>{s}</li>)}</ol>
+      <ol className="steps">{STEPS().map((s, i) => <li key={s} aria-current={step === i ? 'step' : undefined} className={i < step ? 'past' : ''}><span>{i < step ? <Icon n="check" s={12} /> : i + 1}</span>{s}</li>)}</ol>
       <div className="split-app">
         <section className="panel" key={step}>
           {step === 0 && <><h2>{t('Pilih templat')}</h2><div className="choices">{db.templates.map((x) => <button key={x.id} aria-pressed={d.tid === x.id} onClick={() => set({ tid: x.id })}><Icon n="template" s={24} /><span><strong>{x.name}</strong>{x.note}<small>{t('{0} klaim, {1}', x.fields.length, x.months ? t('berlaku {0} bulan', x.months) : 'tanpa batas waktu')}</small></span></button>)}</div>
@@ -77,7 +77,7 @@ export default function Issue() {
             <ul className="facts"><li><Icon n="share" s={18} />{t('Dikirim ke {0}.', d.email.trim())}</li><li><Icon n="lock" s={18} />{t('Isi klaim disimpan terenkripsi.')}</li><li><Icon n="chain" s={18} />{t('Hanya sidik digital yang dicatat di log terbuka.')}</li><li><Icon n="scroll" s={18} />{t('Penerbitan tercatat di jejak audit atas namamu.')}</li></ul>
             <div className="actions end"><Button onClick={() => set({ step: 1 })}>{t('Ubah isian')}</Button><Button kind="primary" icon="stamp" onClick={() => { if (!validate()) return set({ step: 1 }); void send() }}>{t('Tanda tangani dan kirim')}</Button></div></>}
           {step === 3 && tpl && <><h2>{fail ? t('Belum terkirim') : t('Sedang menandatangani')}</h2>
-            {fail ? <><p role="alert">{fail}</p><p>{t('Mencoba lagi aman: kredensial yang sama tidak akan terbit dua kali.')}</p><div className="actions end"><Button onClick={() => { setFail(''); set({ step: 2 }) }}>{t('Kembali ke tinjauan')}</Button><Button kind="primary" onClick={() => void send()}>{t('Coba lagi')}</Button></div></> : <div className="checking"><div className="scan" aria-hidden><i /><i /><i /><i /><b /></div><p role="status">{t('Menandatangani, mengenkripsi, dan mengirim ke penerima.')}</p></div>}</>}
+            {fail ? <><p role="alert">{ts(fail)}</p><p>{t('Mencoba lagi aman: kredensial yang sama tidak akan terbit dua kali.')}</p><div className="actions end"><Button onClick={() => { setFail(''); set({ step: 2 }) }}>{t('Kembali ke tinjauan')}</Button><Button kind="primary" onClick={() => void send()}>{t('Coba lagi')}</Button></div></> : <div className="checking"><div className="scan" aria-hidden><i /><i /><i /><i /><b /></div><p role="status">{t('Menandatangani, mengenkripsi, dan mengirim ke penerima.')}</p></div>}</>}
         </section>
         <div className="preview">{preview ? <Certificate c={preview} tilt sealing={busy} stamped={false} /> : <div className="cert-empty"><Ghost pose="write" scale={4} /><p>{t('Pratinjau muncul di sini setelah kamu memilih templat.')}</p></div>}</div>
       </div>

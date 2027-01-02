@@ -7,15 +7,18 @@
 <table>
 <tr>
 <td width="300" valign="middle">
-<a href="https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@5137b0f22d8a/veritychain-tutorial-en.mp4"><img src="docs/gambar/cuplikan-en.webp" alt="Tutorial video preview. Click to play" width="290"></a>
+<a href="https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@c55701963d6f/docs/media/veritychain-product-walkthrough.mp4"><img src="docs/gambar/cuplikan-tur.webp" alt="Product tour preview. Click to play" width="290"></a>
 </td>
 <td valign="middle">
 
 Organizations issue signed digital credentials. Owners choose which parts to show. Verifiers see right away whether a credential is genuine and still valid, with no account needed.
 
-**[Open Public Beta](https://verity-chain.vercel.app)** · **[Watch the tutorial](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@5137b0f22d8a/veritychain-tutorial-en.mp4)**<br>
-From GitHub to finished tests. 15 minutes, no audio: every explanation is written on screen.<br>
-Same video: [Bahasa Indonesia](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@3f585f1d1a71/veritychain-tutorial-id.mp4) · [简体中文](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@ef0d77d7f9da/veritychain-tutorial-zh.mp4)
+**[Open Public Beta](https://verity-chain.vercel.app)** · **[Watch the product tour](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@c55701963d6f/docs/media/veritychain-product-walkthrough.mp4)**<br>
+3 minutes 26 seconds, no audio. On-screen text is in Indonesian. [MP4 file](docs/media/veritychain-product-walkthrough.mp4) · [SRT subtitles](docs/media/veritychain-product-walkthrough.srt)
+
+[Tutorial: run it on your computer](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@5137b0f22d8a/veritychain-tutorial-en.mp4)<br>
+15 minutes, from GitHub to finished tests. Recorded with the previous design; the steps are the same.<br>
+In other languages: [Bahasa Indonesia](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@3f585f1d1a71/veritychain-tutorial-id.mp4) · [简体中文](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@ef0d77d7f9da/veritychain-tutorial-zh.mp4)
 
 [Run it locally](#run-it-on-your-computer) · [How it works](#how-it-works) · [Security](#security-and-privacy) · [Documentation](#documentation)
 
@@ -36,7 +39,7 @@ Same video: [Bahasa Indonesia](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/V
 
 Every image comes from the running app, with sample data.
 
-There are two styles, **Smooth** and **Pixel**, each in light and dark. The language follows your location: Indonesian in Indonesia, Chinese in China, and English elsewhere. You can switch both with a button.
+There are two styles, **Smooth** and **Pixel**, each in light and dark. The interface is complete in **Indonesian, English, and Simplified Chinese**. It starts with your location, then your browser language. Switching happens in place, without reloading the page.
 
 ## Features
 
@@ -70,6 +73,7 @@ There are two styles, **Smooth** and **Pixel**, each in light and dark. The lang
 | Open log with Merkle proofs (RFC 6962) and an audit trail | Built and tested |
 | Recording Merkle roots on a blockchain | Experimental, tested on local Hardhat only |
 | Diploma and transcript templates | Not built yet |
+| Uploading diploma or transcript files | Not available. See [ADR-020](docs/architecture/ADR-020-EDUCATIONAL-DOCUMENT-UPLOADS.md) for the reasons (Indonesian) |
 
 ## How it works
 
@@ -150,7 +154,7 @@ npm --prefix web run build
 | Backend | `npm --prefix server test` | 59 of 59 |
 | Smart contract | `npm --prefix contracts test` | 15 of 15 |
 | Server and contract on local Hardhat | `npm --prefix server run test:chain` | 12 of 12 |
-| Full flow in a browser, three languages | `npm --prefix e2e test` | 38 of 38 |
+| Full flow in a browser, three languages | `npm --prefix e2e test` | 48 of 48 |
 
 CI also runs the backend on PostgreSQL 18, backup recovery, Docker, Slither, npm vulnerability checks, and a secret scan. Details and what hasn't been tested are in the [test results](docs/testing/TEST_RESULTS.md) (Indonesian).
 
@@ -177,7 +181,7 @@ See the [internal review](docs/security/SECURITY_AUDIT.md), [threat model](docs/
 
 ## Documentation
 
-- **Design:** [Backend](docs/BACKEND.md) · [Blockchain](docs/BLOCKCHAIN.md) · [PRD coverage](docs/PRD_TRACEABILITY.md)
+- **Design:** [Backend](docs/BACKEND.md) · [Document upload decision](docs/architecture/ADR-020-EDUCATIONAL-DOCUMENT-UPLOADS.md) · [Blockchain](docs/BLOCKCHAIN.md) · [PRD coverage](docs/PRD_TRACEABILITY.md)
 - **Security:** [Internal audit](docs/security/SECURITY_AUDIT.md) · [Findings](docs/security/ISSUE_REGISTER.md) · [Dependencies](docs/security/DEPENDENCY_AUDIT.md)
 - **Deployment:** [Guide](docs/deployment/DEPLOYMENT_GUIDE.md) · [Variables](docs/deployment/ENVIRONMENT_VARIABLES.md) · [Backups](docs/deployment/BACKUP_AND_RECOVERY.md)
 - **Testing:** [Results](docs/testing/TEST_RESULTS.md) · [Strategy](docs/testing/TEST_STRATEGY.md) · [Tutorial report in English](docs/tutorial/TEST_REPORT.en.md)
