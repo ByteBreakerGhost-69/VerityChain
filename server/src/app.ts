@@ -57,7 +57,8 @@ export function createApp(db: Db, settle?: (limit: number) => Promise<void>) {
   app.all('/api/*', () => { throw new Fail(404, 'tidak_ada', 'Alamat API tidak ditemukan.') })
   if (existsSync(DIST)) {
     const root = path.relative(process.cwd(), DIST) || '.'
-    app.use('/*', serveStatic({ root, onFound: (p, c) => { c.header('cache-control', p.includes('assets') ? 'public, max-age=31536000, s-maxage=31536000, immutable' : 'no-cache') } }))
+    // Tanggal berkas di dalam image selalu sama, jadi CDN akan menjawab "belum berubah" walau versinya sudah baru
+    app.use('/*', async (c, next) => { await next(); c.res.headers.delete('last-modified') }, serveStatic({ root, onFound: (p, c) => { c.header('cache-control', p.includes('assets') ? 'public, max-age=31536000, s-maxage=31536000, immutable' : 'no-cache') } }))
   }
   app.notFound((c) => c.json({ error: { code: 'tidak_ada', message: 'Halaman tidak ditemukan.' }, id: c.get('rid') }, 404))
   app.onError((err, c) => {

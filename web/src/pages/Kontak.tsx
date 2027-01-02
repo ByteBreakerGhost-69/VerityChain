@@ -17,7 +17,7 @@ export default function Kontak() {
   return (
     <Page title={t('Kontak')} lead={t('Pilih cara yang paling nyaman buatmu.')} art={{ hue: 'violet', pose: 'wave' }}>
       {site === null ? <div className="skeleton" role="status"><span className="sr">{t('Memuat')}</span><i /><i /></div> : site === false ? <Empty pose="calm" title={t('Kontak belum bisa dimuat')} body={t('Periksa koneksimu, lalu coba lagi.')} action={<Button kind="primary" onClick={retry}>{t('Coba lagi')}</Button>} />
-        : <section className="panel"><ul className="issuers contacts">{site.contact.map((c) => { const [name, about, icon] = INFO[c.kind], url = safe(c.url); return (
+        : <section className="panel"><ul className="issuers contacts">{site.contact.map((c) => { const [name, info, icon] = INFO[c.kind], url = safe(c.url), about = c.kind === 'wechat' && !c.qr ? t('Buka WeChat, pilih Tambah Kontak, lalu cari ID ini.') : info; return (
           <li key={c.kind}><span className="node"><Icon n={icon} s={22} /></span><div><strong>{name}</strong><span>{about}</span><small>{c.value}</small></div>
             <div className="actions">{url ? <a className="btn btn-plain" href={url} {...(url.startsWith('https') && { target: '_blank', rel: 'noreferrer noopener' })} aria-label={t('Buka {0}', name)}>{t('Buka')}</a> : !c.qr ? <CopyButton text={c.value} label={t('Salin ID')} /> : <Button onClick={() => setWx(c)} aria-label={t('Lihat {0}', name)}>{t('Lihat')}</Button>}</div></li>) })}</ul>
           {site.contact.length < 2 && <p className="hint">{t('Kanal lain belum dibuka. Hanya yang tercantum di halaman ini yang resmi.')}</p>}</section>}
