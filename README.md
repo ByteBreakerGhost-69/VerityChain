@@ -7,15 +7,18 @@
 <table>
 <tr>
 <td width="300" valign="middle">
-<a href="https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@3f585f1d1a71/veritychain-tutorial-id.mp4"><img src="docs/gambar/cuplikan.webp" alt="Cuplikan video tutorial. Klik untuk memutar" width="290"></a>
+<a href="https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@708d610fa7ce/veritychain-product-walkthrough.mp4"><img src="docs/gambar/cuplikan-tur.webp" alt="Cuplikan tur produk. Klik untuk memutar" width="290"></a>
 </td>
 <td valign="middle">
 
 Lembaga menerbitkan kredensial digital yang ditandatangani. Pemiliknya memilih bagian mana yang diperlihatkan. Pemeriksa langsung tahu apakah kredensial itu asli dan masih berlaku, tanpa perlu akun.
 
-**[Coba VerityChain](https://verity-chain.vercel.app)** · **[Tonton video tutorial](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@3f585f1d1a71/veritychain-tutorial-id.mp4)**<br>
-Dari GitHub sampai semua pengujian selesai. 15 menit, tanpa audio: semua penjelasan tertulis di layar.<br>
-Video yang sama: [English](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@5137b0f22d8a/veritychain-tutorial-en.mp4) · [简体中文](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@ef0d77d7f9da/veritychain-tutorial-zh.mp4)
+**[Coba VerityChain](https://verity-chain.vercel.app)** · **[Tonton tur produk](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@708d610fa7ce/veritychain-product-walkthrough.mp4)**<br>
+3 menit 26 detik, tanpa audio. Penjelasannya tertulis di layar.
+
+[Tutorial menjalankan di laptop](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@3f585f1d1a71/veritychain-tutorial-id.mp4)<br>
+15 menit, dari GitHub sampai semua uji selesai. Direkam dengan tampilan lama, langkahnya masih sama.<br>
+Dalam bahasa lain: [English](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@5137b0f22d8a/veritychain-tutorial-en.mp4) · [简体中文](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@ef0d77d7f9da/veritychain-tutorial-zh.mp4)
 
 [Jalankan di laptop](#jalankan-di-laptop) · [Cara kerja](#cara-kerja) · [Keamanan](#keamanan-dan-privasi) · [Dokumentasi](#dokumentasi)
 
@@ -33,14 +36,14 @@ Video yang sama: [English](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/Verit
 </tr>
 <tr>
 <td align="center" valign="bottom"><a href="docs/gambar/ringkasan.png"><img src="docs/gambar/ringkasan.png" width="240" alt="Ringkasan penerbit"></a><br><sub>Ringkasan penerbit</sub></td>
-<td align="center" valign="bottom"><a href="docs/gambar/bukti-langsung.png"><img src="docs/gambar/bukti-langsung.png" width="240" alt="Bukti langsung"></a><br><sub>Bukti langsung</sub></td>
-<td align="center" valign="bottom"><a href="docs/gambar/hp.png"><img src="docs/gambar/hp.png" width="212" alt="Dompet di HP"></a><br><sub>Dompet di HP</sub></td>
+<td align="center" valign="bottom"><a href="docs/gambar/kontak.png"><img src="docs/gambar/kontak.png" width="240" alt="Kontak"></a><br><sub>Kontak</sub></td>
+<td align="center" valign="bottom"><a href="docs/gambar/hp.png"><img src="docs/gambar/hp.png" width="212" alt="Di HP"></a><br><sub>Di HP</sub></td>
 </tr>
 </table>
 
 Semua gambar diambil dari aplikasi yang berjalan, dengan data contoh.
 
-Ada dua gaya, **Biasa** dan **Pixel**, dengan tema terang dan gelap. Bahasanya mengikuti lokasi: Indonesia, Mandarin di Tiongkok, dan Inggris di tempat lain. Keduanya bisa diganti lewat tombol.
+Ada dua gaya, **Biasa** dan **Pixel**, dengan tema terang dan gelap. Tampilannya lengkap dalam **Bahasa Indonesia, Inggris, dan Mandarin**. Bahasa awalnya mengikuti lokasi, lalu bahasa peramban. Menggantinya langsung di tempat, tanpa memuat ulang halaman.
 
 ## Fitur
 
@@ -74,6 +77,7 @@ Ada dua gaya, **Biasa** dan **Pixel**, dengan tema terang dan gelap. Bahasanya m
 | Log terbuka dengan bukti Merkle (RFC 6962) dan jejak audit | Jadi dan teruji |
 | Pencatatan Merkle root ke blockchain | Eksperimental, hanya teruji di Hardhat lokal |
 | Templat ijazah dan transkrip nilai | Belum dibuat |
+| Unggah berkas ijazah atau transkrip | Tidak ada. Alasannya ada di [ADR-020](docs/architecture/ADR-020-EDUCATIONAL-DOCUMENT-UPLOADS.md) |
 
 ## Cara kerja
 
@@ -154,7 +158,7 @@ npm --prefix web run build
 | Backend | `npm --prefix server test` | 59 dari 59 |
 | Smart contract | `npm --prefix contracts test` | 15 dari 15 |
 | Server dan kontrak di Hardhat lokal | `npm --prefix server run test:chain` | 12 dari 12 |
-| Seluruh alur lewat browser, tiga bahasa | `npm --prefix e2e test` | 38 dari 38 |
+| Seluruh alur lewat browser, tiga bahasa | `npm --prefix e2e test` | 48 dari 48 |
 
 CI juga menjalankan backend di PostgreSQL 18, pemulihan cadangan, Docker, Slither, kerentanan npm, dan pencarian rahasia. Rincian dan yang belum diuji ada di [hasil uji](docs/testing/TEST_RESULTS.md).
 
@@ -181,7 +185,7 @@ Lihat [pemeriksaan internal](docs/security/SECURITY_AUDIT.md), [model ancaman](d
 
 ## Dokumentasi
 
-- **Rancangan:** [Backend](docs/BACKEND.md) · [Blockchain](docs/BLOCKCHAIN.md) · [Kesesuaian dengan PRD](docs/PRD_TRACEABILITY.md)
+- **Rancangan:** [Backend](docs/BACKEND.md) · [Keputusan soal unggah ijazah](docs/architecture/ADR-020-EDUCATIONAL-DOCUMENT-UPLOADS.md) · [Blockchain](docs/BLOCKCHAIN.md) · [Kesesuaian dengan PRD](docs/PRD_TRACEABILITY.md)
 - **Keamanan:** [Audit internal](docs/security/SECURITY_AUDIT.md) · [Daftar temuan](docs/security/ISSUE_REGISTER.md) · [Dependency](docs/security/DEPENDENCY_AUDIT.md)
 - **Pemasangan:** [Panduan](docs/deployment/DEPLOYMENT_GUIDE.md) · [Variabel](docs/deployment/ENVIRONMENT_VARIABLES.md) · [Cadangan](docs/deployment/BACKUP_AND_RECOVERY.md)
 - **Pengujian:** [Hasil uji](docs/testing/TEST_RESULTS.md) · [Strategi](docs/testing/TEST_STRATEGY.md) · [Laporan tutorial](docs/tutorial/TEST_REPORT.md)

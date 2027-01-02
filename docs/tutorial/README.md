@@ -1,5 +1,9 @@
 # Tutorial VerityChain
 
+**Baru ingin kenal produknya?** [Tonton tur produk, 3:26](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@708d610fa7ce/veritychain-product-walkthrough.mp4), lalu baca [catatan produksinya](../media/video-production-notes.md).
+
+Halaman ini untuk kamu yang ingin menjalankan project-nya sendiri.
+
 Dari repository GitHub, menjalankan project di Ubuntu WSL, memakai aplikasinya, sampai semua pengujian selesai. Ada tiga video dengan isi yang sama.
 
 | Bahasa | Video | Teks |
@@ -23,7 +27,9 @@ Berkas lain: [bab video](VIDEO_CHAPTERS.md), [daftar adegan dan langkah](VIDEO_S
 
 ## Setelah video direkam
 
-Videonya merekam versi 2 Januari 2027 pagi. Sejak itu jumlah ujinya bertambah (55 backend, 15 kontrak, 38 browser), dan `npm ci` di `contracts` tidak lagi melaporkan kerentanan. Urutan langkah dan perintahnya tetap sama.
+Tampilannya sudah berubah: bilah atas, menu bahasa, dan halaman publik dirancang ulang. Menu **Biasa** dan **Pixel** sekarang ada di tombol Tampilan.
+
+Videonya merekam versi 2 Januari 2027 pagi. Sejak itu jumlah ujinya bertambah (59 backend, 15 kontrak, 48 browser), dan `npm ci` di `contracts` tidak lagi melaporkan kerentanan. Urutan langkah dan perintahnya tetap sama.
 
 ## Mengikuti sendiri
 

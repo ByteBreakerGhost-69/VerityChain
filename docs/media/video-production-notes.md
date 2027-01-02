@@ -1,11 +1,11 @@
 # Catatan produksi: tur produk VerityChain
 
-[Video](@URL@) · [Naskah](video-script-id.md) · [Teks SRT](veritychain-product-walkthrough.srt) · [Gambar sampul](veritychain-product-walkthrough-thumbnail.png)
+[Video](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@708d610fa7ce/veritychain-product-walkthrough.mp4) · [Naskah](video-script-id.md) · [Teks SRT](veritychain-product-walkthrough.srt) · [Gambar sampul](veritychain-product-walkthrough-thumbnail.png)
 
 | | |
 |---|---|
-| Lama | @LAMA@ |
-| Gambar | 1920 × 1080, 30 gambar per detik, H.264, @MB@ MB |
+| Lama | 3 menit 26 detik |
+| Gambar | 1920 × 1080, 30 gambar per detik, H.264, 14 MB |
 | Bahasa | Indonesia, teks di layar |
 | Audio | Tidak ada, sesuai pilihan pemilik project. Tidak ada musik berhak cipta |
 | Direkam | 2 Januari 2027, dari branch `feat/veritychain-experience-redesign` |
