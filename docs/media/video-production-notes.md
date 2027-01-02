@@ -38,3 +38,5 @@ Semua orang, lembaga, dan kredensial adalah contoh, dibuat di database sementara
 [Berkas MP4](veritychain-product-walkthrough.mp4) ada di folder ini, bersama teks dan sampulnya. Salinan yang sama persis juga ada di branch `video-tur` (commit `708d610fa7ce`), yang riwayatnya sengaja terpisah dari `main`. Skrip perekamnya ada di [sumber-tur](sumber-tur/).
 
 Tautan putarnya lewat jsDelivr, menunjuk ke berkas yang sama di commit `c557019`. Halaman berkas di GitHub tidak memutar video sebesar ini dan hanya menawarkan unduhan.
+
+Setelah direkam, tampilan Beranda, hasil pemeriksaan, dompet, dan ruang penerbit diperbarui lagi. Alur dan langkahnya sama.
