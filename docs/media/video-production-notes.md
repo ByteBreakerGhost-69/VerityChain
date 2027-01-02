@@ -1,6 +1,6 @@
 # Catatan produksi: tur produk VerityChain
 
-[Video](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@708d610fa7ce/veritychain-product-walkthrough.mp4) · [Naskah](video-script-id.md) · [Teks SRT](veritychain-product-walkthrough.srt) · [Gambar sampul](veritychain-product-walkthrough-thumbnail.png)
+[Video](veritychain-product-walkthrough.mp4) · [Naskah](video-script-id.md) · [Teks SRT](veritychain-product-walkthrough.srt) · [Gambar sampul](veritychain-product-walkthrough-thumbnail.png)
 
 | | |
 |---|---|
@@ -35,4 +35,4 @@ Semua orang, lembaga, dan kredensial adalah contoh, dibuat di database sementara
 | Huruf teks | Segoe UI, bawaan Windows |
 | Musik dan suara | tidak ada |
 
-Berkas MP4 disimpan di branch `video-tur`, mengikuti kebiasaan repository ini supaya clone tetap ringan. Skrip perekamnya ada di [sumber-tur](sumber-tur/).
+Berkas MP4 ada di folder ini, bersama teks dan sampulnya. Salinan yang sama persis juga ada di branch `video-tur` (commit `708d610fa7ce`), yang riwayatnya sengaja terpisah dari `main`. Skrip perekamnya ada di [sumber-tur](sumber-tur/).

@@ -7,13 +7,13 @@
 <table>
 <tr>
 <td width="300" valign="middle">
-<a href="https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@708d610fa7ce/veritychain-product-walkthrough.mp4"><img src="docs/gambar/cuplikan-tur.webp" alt="Cuplikan tur produk. Klik untuk memutar" width="290"></a>
+<a href="docs/media/veritychain-product-walkthrough.mp4"><img src="docs/gambar/cuplikan-tur.webp" alt="Cuplikan tur produk. Klik untuk memutar" width="290"></a>
 </td>
 <td valign="middle">
 
 Lembaga menerbitkan kredensial digital yang ditandatangani. Pemiliknya memilih bagian mana yang diperlihatkan. Pemeriksa langsung tahu apakah kredensial itu asli dan masih berlaku, tanpa perlu akun.
 
-**[Coba VerityChain](https://verity-chain.vercel.app)** · **[Tonton tur produk](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@708d610fa7ce/veritychain-product-walkthrough.mp4)**<br>
+**[Coba VerityChain](https://verity-chain.vercel.app)** · **[Tonton tur produk](docs/media/veritychain-product-walkthrough.mp4)**<br>
 3 menit 26 detik, tanpa audio. Penjelasannya tertulis di layar.
 
 [Tutorial menjalankan di laptop](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@3f585f1d1a71/veritychain-tutorial-id.mp4)<br>

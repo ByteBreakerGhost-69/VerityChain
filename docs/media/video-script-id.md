@@ -1,6 +1,6 @@
 # Naskah: VerityChain, tur produk lengkap
 
-[Putar videonya](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@708d610fa7ce/veritychain-product-walkthrough.mp4). Semua teks di bawah tampil di layar. Videonya tanpa audio.
+[Putar videonya](veritychain-product-walkthrough.mp4). Semua teks di bawah tampil di layar. Videonya tanpa audio.
 
 ## 00:00 Pembuka
 

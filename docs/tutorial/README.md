@@ -1,6 +1,6 @@
 # Tutorial VerityChain
 
-**Baru ingin kenal produknya?** [Tonton tur produk, 3:26](https://cdn.jsdelivr.net/gh/ByteBreakerGhost-69/VerityChain@708d610fa7ce/veritychain-product-walkthrough.mp4), lalu baca [catatan produksinya](../media/video-production-notes.md).
+**Baru ingin kenal produknya?** [Tonton tur produk, 3:26](../media/veritychain-product-walkthrough.mp4), lalu baca [catatan produksinya](../media/video-production-notes.md).
 
 Halaman ini untuk kamu yang ingin menjalankan project-nya sendiri.
 
