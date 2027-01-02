@@ -3,13 +3,16 @@ export type Status = 'active' | 'suspended' | 'revoked' | 'expired'
 export type Result = 'valid' | 'revoked' | 'expired' | 'suspended' | 'tampered' | 'unknown' | 'malformed' | 'unavailable'
 export type Role = 'penerbit' | 'pemegang' | 'pengelola'
 
-export type Field = { key: string; label: string; required: boolean; sensitive: boolean; sample: string }
-export type Template = { id: string; version: number; name: string; note: string; fields: Field[]; months: number | null }
+export type Course = { code?: string; name: string; credits: number; grade: string; point: number }
+export type Subject = { name: string; score: number }
+export type Value = string | (Course | Subject)[]
+export type Field = { key: string; label: string; required: boolean; sensitive: boolean; sample: string; type?: 'text' | 'date' | 'courses' | 'subjects' }
+export type Template = { id: string; version: number; name: string; note: string; fields: Field[]; months: number | null; kind: '' | 'ijazah' | 'transkrip' }
 export type Ev = { at: string; kind: 'issued' | 'logged' | 'anchored' | 'suspended' | 'revoked' | 'reactivated' | 'bound'; reason: string; ref: string | null }
-export type Claim = { key: string; label: string; value: string | null; sensitive: boolean }
+export type Claim = { key: string; label: string; value: Value | null; type?: Field['type']; sensitive: boolean }
 export type Credential = {
   id: string; title: string; issuer: string; subject: string; email?: string; templateId: string; claims: Claim[]
-  issuedAt: string; expiresAt: string | null; status: Status; anchored: boolean; bound?: boolean; events: Ev[]
+  issuedAt: string; expiresAt: string | null; status: Status; anchored: boolean; bound?: boolean; kind?: string; events: Ev[]
 }
 export type Presentation = { id: string; code: string; credentialId: string; audience: string; purpose: string; keys: string[]; createdAt: string; expiresAt: string; withdrawn: boolean; checks: number }
 export type Audit = { id: string; at: string; actor: string; action: string; target: string; ok: boolean }
@@ -23,7 +26,7 @@ export type Check = { key: 'signature' | 'content' | 'log' | 'chain' | 'status' 
 export type Verdict = {
   result: Result; checkedAt: string; code?: string; issuer?: string; title?: string; issuedAt?: string; expiresAt?: string | null
   chain?: { network: string; at: string; url: string | null; proof?: Record<string, unknown> }
-  audience?: string; purpose?: string; checks?: Check[]; claims?: { key: string; label: string; value: string | null }[]
+  audience?: string; purpose?: string; checks?: Check[]; kind?: string; claims?: { key: string; label: string; type?: Field['type']; value: Value | null }[]
 }
 
 const fmt = live(() => new Intl.DateTimeFormat(locale(), { day: 'numeric', month: 'short', year: 'numeric' }))

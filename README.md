@@ -163,7 +163,7 @@ Semua cuplikan diambil dari aplikasi yang berjalan menggunakan data contoh. Anta
 | Pengiriman ke dompet lain melalui OpenID4VCI | 🧪 Diuji dengan pustaka pihak ketiga; nonaktif secara bawaan |
 | Log transparansi dengan bukti Merkle (RFC 6962) dan jejak audit | ✅ Dibuat dan diuji |
 | Pencatatan Merkle root ke blockchain | 🧪 Eksperimental; baru diuji pada Hardhat lokal |
-| Templat ijazah dan transkrip nilai | ⏳ Belum dibuat |
+| Salinan digital ijazah dan transkrip | ✅ Tersedia; [mendampingi](docs/features/IJAZAH_DAN_TRANSKRIP.md) dokumen resmi, bukan menggantikannya |
 | Unggah berkas ijazah atau transkrip | Tidak tersedia; lihat [ADR-020](docs/architecture/ADR-020-EDUCATIONAL-DOCUMENT-UPLOADS.md) |
 
 ## Cara kerja

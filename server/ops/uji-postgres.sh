@@ -24,8 +24,11 @@ UJI_PG=1 node ops/isi-contoh.ts
 node ops/cadangan.ts buat "$tmp/a.vcb"
 if node ops/cadangan.ts buat "$tmp/a.vcb" 2>/dev/null; then echo "GAGAL: cadangan lama tertimpa"; exit 1; fi
 if grep -aq "nara@cadangan.id" "$tmp/a.vcb"; then echo "GAGAL: cadangan tidak terenkripsi"; exit 1; fi
+node ops/cadangan.ts periksa "$tmp/a.vcb"
+[ -z "$(ls "$tmp" | grep terbuka || true)" ] || { echo "GAGAL: salinan terbuka tertinggal"; exit 1; }
 if PULIH_URL=$DATABASE_URL node ops/cadangan.ts pulihkan "$tmp/a.vcb" 2>/dev/null; then echo "GAGAL: menimpa database berisi"; exit 1; fi
 cp "$tmp/a.vcb" "$tmp/b.vcb"; printf 'X' | dd of="$tmp/b.vcb" bs=1 seek=900 conv=notrunc 2>/dev/null
+if node ops/cadangan.ts periksa "$tmp/b.vcb" 2>/dev/null; then echo "GAGAL: cadangan rusak dianggap utuh"; exit 1; fi
 if PULIH_URL=$(url vc_uji_isi) node ops/cadangan.ts pulihkan "$tmp/b.vcb" 2>/dev/null; then echo "GAGAL: cadangan rusak diterima"; exit 1; fi
 PULIH_URL=$(url vc_uji_pulih) node ops/cadangan.ts pulihkan "$tmp/a.vcb"
 hitung() { psql -qAt -d "$1" -c "select (select count(*) from credentials), (select count(*) from audit), (select count(*) from log_nodes), (select md5(string_agg(payload_enc::text, '' order by id)) from credentials)"; }

@@ -7,7 +7,33 @@
 
 **Tanpa `MASTER_KEYS`, cadangan database tidak bisa dibaca siapa pun, termasuk kamu.** Jangan menyimpannya bersama berkas cadangan.
 
-Belum ada jadwal otomatis. Vercel tidak punya penyimpanan tetap, dan berkas cadangan sebaiknya tidak ditaruh di repository publik walau terenkripsi. Jadwalkan dari komputermu sendiri.
+Vercel tidak punya penyimpanan tetap, dan berkas cadangan sebaiknya tidak ditaruh di repository publik walau terenkripsi. Jadi jadwalnya berjalan di komputermu sendiri.
+
+## Otomatis tiap hari, di Windows
+
+`server/ops/cadangan-harian.ps1`. Sekali saja:
+
+1. Di Neon, buka project, tekan **Connect**, pilih database `veritychain`, tekan **Show password**, lalu salin connection string-nya.
+2. Jalankan:
+
+   ```powershell
+   pwsh -File server\ops\cadangan-harian.ps1 -Pasang
+   ```
+
+Alamat itu dibaca dari papan klip tanpa pernah ditampilkan, disimpan terenkripsi untuk akun Windows itu saja, lalu papan klipnya dikosongkan. Cadangan pertama dibuat saat itu juga, dan berikutnya tiap pukul 20.00. Kalau laptop sedang mati, dijalankan begitu menyala lagi.
+
+| Yang dijaga | Caranya |
+|---|---|
+| Berkas rusak atau kosong | dibuka dan dihitung tabelnya setiap kali. Yang gagal diberi nama `.rusak` |
+| Jaringan belum siap | dicoba tiga kali |
+| Gagal tanpa ketahuan | muncul peringatan di layar, dan tercatat di `catatan.txt` |
+| Penyimpanan penuh | semua dari 14 hari terakhir, lalu satu per minggu sampai 90 hari. Yang lama baru dihapus setelah yang baru terbukti utuh |
+
+```powershell
+pwsh -File server\ops\cadangan-harian.ps1 -Keadaan
+```
+
+**Batasnya:** laptop dan cadangannya bisa hilang bersamaan. Salin berkas `.vcb` ke tempat kedua sesekali; isinya terenkripsi. Ikutkan `BACKUP_KEY` di pengelola kata sandi, **bukan** di tempat yang sama. Butuh WSL dengan alat PostgreSQL 18.
 
 ## Membuat
 
@@ -21,6 +47,12 @@ Dengan `BACKUP_KEY` dan `DATABASE_URL` terisi:
 
 ```powershell
 node server/ops/cadangan.ts buat cadangan-2027-01-02.vcb
+```
+
+Memeriksa berkas tanpa database:
+
+```powershell
+node server/ops/cadangan.ts periksa cadangan-2027-01-02.vcb
 ```
 
 ## Memulihkan

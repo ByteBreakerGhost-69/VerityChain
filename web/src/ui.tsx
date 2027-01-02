@@ -2,7 +2,8 @@ import { useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type Inp
 import { Icon, type IconName } from './pixel/icons'
 import { Ghost, type Pose } from './pixel/ghost'
 import { Mosaic, Seal, hueOf } from './pixel/art'
-import { STATUS, date, type Credential, type Status } from './data'
+import { STATUS, date, type Credential, type Field as FieldType, type Status, type Value } from './data'
+import { claimText, GradeTable } from './nilai'
 import { api, message } from './api'
 import { useStore } from './store'
 import { Link } from './router'
@@ -84,12 +85,13 @@ export const Empty = ({ pose = 'search', title, body, action }: { pose?: Pose; t
 )
 
 /** Kredensial dalam bentuk piagam pixel. `hidden` berisi kunci klaim yang disensor. */
-export function Certificate({ c, hidden = [], stamped = true, compact, tilt, morph, sealing }: { c: Pick<Credential, 'title' | 'issuer' | 'issuedAt' | 'expiresAt' | 'id'> & { status?: Status; claims: { key: string; label: string; value: string | null }[] }; hidden?: string[]; stamped?: boolean; compact?: boolean; tilt?: boolean; morph?: boolean; sealing?: boolean }) {
+export function Certificate({ c, hidden = [], stamped = true, compact, tilt, morph, sealing }: { c: Pick<Credential, 'title' | 'issuer' | 'issuedAt' | 'expiresAt' | 'id'> & { status?: Status; claims: { key: string; label: string; type?: FieldType['type']; value: Value | null }[] }; hidden?: string[]; stamped?: boolean; compact?: boolean; tilt?: boolean; morph?: boolean; sealing?: boolean }) {
   return (
     <article className={`cert hue-${hueOf(c.issuer)}` + (compact ? ' compact' : '') + (c.status && c.status !== 'active' ? ' dim' : '') + (sealing ? ' sealing' : '')} data-tilt={tilt || undefined} style={morph ? { viewTransitionName: 'c-' + c.id } : undefined}>
       <div className="cert-in">
         <header><div><p className="cert-issuer">{c.issuer}</p><h3>{c.title}</h3></div><div className={'cert-seal' + (stamped ? ' on' : '')}>{stamped ? <Seal key="s" seed={c.issuer} size={compact ? 42 : 56} broken={c.status === 'revoked'} /> : <span>{t('Draf')}</span>}</div></header>
-        <dl>{c.claims.map((k) => <div key={k.key}><dt>{k.label}</dt><dd>{hidden.includes(k.key) || k.value === null ? <Mosaic seed={k.key + k.label} w={Math.min(46, 22 + k.label.length)} /> : <span className="reveal">{k.value || <i className="blank">{t('belum diisi')}</i>}</span>}</dd></div>)}</dl>
+        <dl>{c.claims.map((k) => <div key={k.key}><dt>{k.label}</dt><dd>{hidden.includes(k.key) || k.value === null ? <Mosaic seed={k.key + k.label} w={Math.min(46, 22 + k.label.length)} /> : <span className="reveal">{k.value.length ? claimText(k.value, k.type) : <i className="blank">{t('belum diisi')}</i>}</span>}</dd></div>)}</dl>
+        {!compact && c.claims.map((k) => Array.isArray(k.value) && k.value.length > 0 && !hidden.includes(k.key) && <GradeTable key={k.key} label={k.label} rows={k.value} />)}
         <footer><div><span>{t('Terbit {0}', date(c.issuedAt))}</span><span>{c.expiresAt ? t('Berlaku sampai {0}', date(c.expiresAt)) : t('Tanpa batas waktu')}</span></div><code>{c.id}</code></footer>
       </div>
     </article>

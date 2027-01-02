@@ -1,12 +1,13 @@
 import { randomBytes } from 'node:crypto'
 import { calculateJwkThumbprint, compactVerify, decodeProtectedHeader, importJWK, SignJWT, type JWK, type JWTPayload } from 'jose'
 import { sha256 } from './crypto.ts'
+import { isValue, type Value } from './klaim.ts'
 
 /** SD-JWT (RFC 9901): JWT bertanda tangan hanya memuat hash tiap klaim; nilainya ada di disclosure terpisah. */
-export type Disclosure = { key: string; value: string; raw: string }
+export type Disclosure = { key: string; value: Value; raw: string }
 const digest = (raw: string) => sha256(raw).toString('base64url')
 
-export async function signSdJwt(claims: [string, string][], head: JWTPayload, key: { kid: string; jwk: JWK }) {
+export async function signSdJwt(claims: [string, Value][], head: JWTPayload, key: { kid: string; jwk: JWK }) {
   const disclosures = claims.map(([key, value]) => ({ key, value, raw: Buffer.from(JSON.stringify([randomBytes(16).toString('base64url'), key, value])).toString('base64url') }))
   // Hash diurutkan supaya urutannya tidak membocorkan klaim mana yang mana
   const jwt = await new SignJWT({ ...head, _sd_alg: 'sha-256', _sd: disclosures.map((d) => digest(d.raw)).sort() })
@@ -24,11 +25,11 @@ export async function verifySdJwt(text: string, publicJwk: JWK, kid?: string) {
   if (kid !== undefined && protectedHeader.kid !== kid) throw new Error('pengenal kunci tidak cocok')
   const body = JSON.parse(new TextDecoder().decode(payload)) as JWTPayload & { _sd: string[]; _sd_alg: string }
   if (body._sd_alg !== 'sha-256' || !Array.isArray(body._sd) || new Set(body._sd).size !== body._sd.length) throw new Error('algoritma hash tidak didukung')
-  const known = new Set(body._sd), claims: Record<string, string> = {}
+  const known = new Set(body._sd), claims: Record<string, Value> = {}
   for (const raw of parts.slice(1, -1)) {
     if (!known.delete(digest(raw))) throw new Error('disclosure tidak cocok')
-    const d = JSON.parse(Buffer.from(raw, 'base64url').toString()) as [string, string, string]
-    if (!Array.isArray(d) || d.length !== 3 || d.some((x) => typeof x !== 'string')) throw new Error('bentuk disclosure salah')
+    const d = JSON.parse(Buffer.from(raw, 'base64url').toString()) as [string, string, Value]
+    if (!Array.isArray(d) || d.length !== 3 || typeof d[0] !== 'string' || typeof d[1] !== 'string' || !isValue(d[2])) throw new Error('bentuk disclosure salah')
     const [, key, value] = d
     if (key in claims || key in body || key === '_sd' || key === '...') throw new Error('klaim ganda')
     claims[key] = value

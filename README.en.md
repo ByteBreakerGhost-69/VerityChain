@@ -153,7 +153,7 @@ All screenshots come from the running application and use sample data. The inter
 | Sending credentials to other wallets through OpenID4VCI | 🧪 Tested with a third-party library; disabled by default |
 | Transparency log with Merkle proofs (RFC 6962) and audit trail | ✅ Built and tested |
 | Recording Merkle roots on a blockchain | 🧪 Experimental; tested on local Hardhat only |
-| Diploma and transcript templates | ⏳ Not built yet |
+| Digital copies of diplomas and transcripts | ✅ Available; they [accompany](docs/features/IJAZAH_DAN_TRANSKRIP.md) the official document and do not replace it (Indonesian) |
 | Diploma or transcript file uploads | Not available; see [ADR-020](docs/architecture/ADR-020-EDUCATIONAL-DOCUMENT-UPLOADS.md) (Indonesian) |
 
 ## How it works

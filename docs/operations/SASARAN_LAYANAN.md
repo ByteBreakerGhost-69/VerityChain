@@ -10,7 +10,7 @@ Sasaran untuk masa beta di hosting gratis, **bukan janji kepada pengguna**. Peng
 | Surel keluar | 95% dalam 1 menit | Pengelolaan, **Keadaan server** |
 | Log ditandatangani | 99% dalam 10 menit | sama |
 | Hasil pemeriksaan salah | nol | `audit:verify` tiap minggu |
-| Data yang boleh hilang (RPO) | 24 jam | **belum terpenuhi** sampai cadangan harian dijadwalkan |
+| Data yang boleh hilang (RPO) | 24 jam | **belum terpenuhi** sampai pemilik memasang [jadwal hariannya](../deployment/BACKUP_AND_RECOVERY.md) |
 | Waktu pulih (RTO) | 4 jam | pernah dicoba sekali di komputer lokal |
 
 **Batas yang perlu diperhatikan:** Brevo gratis 300 surel per hari, Neon dan Vercel paket gratis, dan log Vercel hanya 1 jam. Kalau salah satunya sering tersentuh, hosting gratis sudah tidak cukup.

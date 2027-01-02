@@ -153,7 +153,7 @@ VerityChain 是一个数字凭证平台，帮助机构颁发经过数字签名�
 | 通过 OpenID4VCI 向其他钱包发送凭证 | 🧪 已使用第三方库测试；默认关闭 |
 | 带 Merkle 证明（RFC 6962）的透明日志和审计记录 | ✅ 已实现并测试 |
 | 将 Merkle 根记录到区块链 | 🧪 实验性功能；目前仅在本地 Hardhat 环境测试 |
-| 学历证书和成绩单模板 | ⏳ 尚未实现 |
+| 学历证书和成绩单的数字副本 | ✅ 已提供；仅作为官方文件的[补充](docs/features/IJAZAH_DAN_TRANSKRIP.md)，不能替代原件（印尼语） |
 | 上传学历证书或成绩单文件 | 不提供；原因请参阅 [ADR-020](docs/architecture/ADR-020-EDUCATIONAL-DOCUMENT-UPLOADS.md)（印尼语） |
 
 ## 工作原理

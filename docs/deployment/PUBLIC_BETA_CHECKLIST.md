@@ -27,7 +27,7 @@ Situs dan pendaftaran sudah terbuka. Alur terbit sampai cabut sudah diperiksa di
 - [x] Lupa kata sandi dan undangan anggota
 - [ ] Pengelola dan admin penerbit mengaktifkan verifikasi dua langkah
 - [ ] Bukti langsung dijawab dari HP sungguhan, termasuk iPhone
-- [x] Cadangan pertama dibuat dan dicoba dipulihkan. Jadwal rutinnya belum ada
+- [x] Cadangan pertama dibuat dan dicoba dipulihkan. Skrip jadwal hariannya sudah ada, tinggal dipasang pemilik
 - [x] Jejak audit diperiksa dengan `audit:verify`
 
 ## Sebelum menerbitkan ijazah sungguhan

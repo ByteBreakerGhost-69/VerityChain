@@ -9,6 +9,7 @@ import { burstFrom } from '../motion'
 import { Icon } from '../pixel/icons'
 import { QR } from '../qr'
 import { useSite } from '../situs'
+import { Pendamping } from '../nilai'
 import { bindHere, boundHere } from '../perangkat'
 import { t, ts, src } from '../i18n'
 
@@ -26,6 +27,7 @@ export default function Detail({ id }: { id: string }) {
   return (
     <Page title={c.title} lead={t('Diterbitkan {0} pada {1}.', c.issuer, date(c.issuedAt))} action={role === 'pemegang' ? <><a className="btn btn-plain" href={`/api/wallet/credentials/${c.id}/export`} download><Icon n="download" s={18} />{t('Ekspor')}</a><Button kind="primary" icon="share" disabled={!can} onClick={() => setShare(true)}>{t('Bagikan bukti')}</Button></> : staff && (s === 'active' || s === 'suspended') ? <><Button onClick={() => setAct({ c, s: s === 'active' ? 'suspended' : 'active' })}>{s === 'active' ? t('Tangguhkan') : t('Aktifkan')}</Button><Button kind="danger" onClick={() => setAct({ c, s: 'revoked' })}>{t('Cabut')}</Button></> : null}>
       {!can && <p className={`notice st-${s}`}><Badge s={s} />{s === 'expired' ? t('Masa berlakunya sudah lewat. Minta penerbit memperbaruinya sebelum dibagikan.') : s === 'suspended' ? t('Penerbit sedang meninjau. Kamu bisa membagikannya lagi setelah aktif.') : t('Penerbit sudah mencabutnya. Kredensial ini tidak bisa dibagikan.')}</p>}
+      <Pendamping kind={c.kind} />
       <div className="split-app">
         <Certificate tilt morph c={{ ...c, status: s }} />
         <div>
