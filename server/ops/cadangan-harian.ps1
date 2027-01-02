@@ -61,6 +61,8 @@ if ($Pasang) {
   $null = New-Item -ItemType Directory -Force $Simpan
   $ke = { param($v) [pscredential]::new('x', (ConvertTo-SecureString $v -AsPlainText -Force)) }
   # Sertifikat server diperiksa penuh: tanpa itu, orang di jaringan yang sama bisa menyamar sebagai database
+  # Neon sering menawarkan database bawaan yang kosong; lebih baik ketahuan di sini daripada cadangannya hampa
+  if ($alamat -notmatch '^postgres(ql)?://[^/]+/(veritychain|vc_uji_\w+)(\?|$)') { throw 'Database yang tersalin bukan veritychain. Di Neon, pilih database veritychain dulu, lalu salin lagi.' }
   if ($alamat -notmatch '@(127\.0\.0\.1|localhost)[:/]') { $alamat = if ($alamat -match 'sslmode=') { $alamat -replace 'sslmode=[\w-]+', 'sslmode=verify-full' } else { $alamat + $(if ($alamat.Contains('?')) { '&' } else { '?' }) + 'sslmode=verify-full' } }
   # pg_dump butuh sambungan langsung, bukan yang lewat pooler
   @{ Alamat = (& $ke ($alamat -replace '-pooler\.', '.')); Kunci = (& $ke $kunci) } | Export-Clixml -LiteralPath $Rahasia
