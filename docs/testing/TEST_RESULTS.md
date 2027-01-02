@@ -1,17 +1,17 @@
 # Hasil uji
 
-2 Januari 2027, branch `feat/audit-menyeluruh`. Ringkasan dan tindak lanjutnya ada di [laporan audit](../audit/LAPORAN_AUDIT.md).
+2 Januari 2027, branch `feat/cadangan-dan-ijazah`. Ringkasan audit dan tindak lanjutnya ada di [laporan audit](../audit/LAPORAN_AUDIT.md).
 
 | Kelompok | Lolos | Gagal | Dilewati | Di mana |
 |---|---:|---:|---:|---|
-| Backend, database tertanam | 74 | 0 | 0 | lokal dan CI |
+| Backend, database tertanam | 82 | 0 | 0 | lokal dan CI |
 | Backend, PostgreSQL 18 di CI | lolos | 0 | 0 | CI |
 | Backend, PostgreSQL 18 di Neon Singapore | 50 | 0 | 0 | dari laptop, sebelum mode `INLINE_JOBS` ditambahkan |
 | Cadangan dan pemulihan | lolos | | | lokal dan CI |
 | Smart contract | 16 | 0 | 0 | lokal dan CI |
 | Penjaga jaringan utama | 1 | 0 | 0 | lokal dan CI |
 | Server dengan Hardhat lokal | 12 | 0 | 0 | lokal dan CI |
-| Seluruh alur lewat browser | 56 | 0 | 0 | Edge di Windows, Chromium di CI |
+| Seluruh alur lewat browser | 61 | 0 | 0 | Edge di Windows, Chromium di CI |
 | Docker Compose mode produksi | lolos | | | CI saja |
 | Slither | lolos, 3 pemeriksa dikecualikan | | | lokal dan CI |
 | Kerentanan npm | 0 di empat folder | | | lokal dan CI |
@@ -19,7 +19,7 @@
 | Lint (oxlint) | bersih | | | lokal dan CI |
 | Kerentanan di image Docker | 0 tinggi atau kritis yang sudah ada perbaikannya | | | CI |
 | PRD dan OpenAPI cocok dengan kode | lolos | | | lokal dan CI |
-| Terjemahan | 923 kalimat lengkap dalam tiga bahasa | | | saat build |
+| Terjemahan | 962 kalimat lengkap dalam tiga bahasa | | | saat build |
 
 [Semua run CI](https://github.com/ByteBreakerGhost-69/VerityChain/actions/workflows/ci.yml)
 
