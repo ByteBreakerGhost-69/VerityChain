@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
-import { api, message } from '../api'
+import { api, ApiError, message } from '../api'
 import { dateTime } from '../data'
 import { go } from '../router'
 import { useStore } from '../store'
-import { Button, Page } from '../ui'
+import { forget } from '../perangkat'
+import { Button, Dialog, Field, Page } from '../ui'
 import { t } from '../i18n'
 
 type S = { id: string; agent: string; lastSeenAt: string; current: boolean }
@@ -15,7 +16,22 @@ export default function Account() {
   return (
     <Page title={t('Akun')} lead={`${me!.name}, ${me!.email}`} action={<Button icon="exit" onClick={() => void logout().then(() => go('/'))}>{t('Keluar')}</Button>}>
       <section className="panel"><h2>{t('Perangkat yang masuk')}</h2><ul className="shares">{list?.map((s) => <li key={s.id}><div><strong>{device(s.agent)}{s.current && t(' (perangkat ini)')}</strong><small>{t('Terakhir aktif {0}', dateTime(s.lastSeenAt))}</small></div>{!s.current && <Button onClick={async () => { try { await api('DELETE', '/auth/sessions/' + s.id); toast(t('Perangkat dikeluarkan')) } catch (e) { toast(message(e), true) } void load() }}>{t('Keluarkan')}</Button>}</li>)}</ul><p className="hint">{t('Kalau ada yang tidak kamu kenal, keluarkan lalu ganti kata sandimu.')}</p></section>
+      <Sandi onDone={load} />
       <section className="panel"><h2>{t('Menerbitkan kredensial?')}</h2><p>{t('Ajukan organisasimu. Setelah ditinjau, kamu bisa membuat templat dan menerbitkan.')}</p><div className="actions"><Button kind="primary" onClick={() => go('/organisasi-baru')}>{t('Ajukan organisasi')}</Button></div></section>
+      <Hapus />
     </Page>
   )
+}
+
+function Sandi({ onDone }: { onDone: () => void }) {
+  const { toast } = useStore(), [a, setA] = useState(''), [b, setB] = useState(''), [err, setErr] = useState<Record<string, string>>({}), [busy, setBusy] = useState(false)
+  return <section className="panel"><h2>{t('Ganti kata sandi')}</h2><form onSubmit={async (e) => { e.preventDefault(); setBusy(true); setErr({}); try { await api('POST', '/auth/password', { current: a, password: b }); setA(''); setB(''); toast(t('Kata sandi diganti. Perangkat lain sudah dikeluarkan.')); onDone() } catch (x) { setErr(x instanceof ApiError && x.fields.password ? x.fields : { current: message(x) }) } finally { setBusy(false) } }}>
+    <div className="grid2"><Field label={t('Kata sandi sekarang')} type="password" autoComplete="current-password" required value={a} error={err.current} onChange={(e) => setA(e.target.value)} /><Field label={t('Kata sandi baru')} type="password" autoComplete="new-password" required hint={t('Minimal 10 karakter.')} value={b} error={err.password} onChange={(e) => setB(e.target.value)} /></div>
+    <div className="actions end"><Button type="submit" busy={busy}>{t('Ganti kata sandi')}</Button></div></form></section>
+}
+function Hapus() {
+  const { me, act, toast, reloadMe } = useStore(), [open, setOpen] = useState(false), [busy, setBusy] = useState(false), [err, setErr] = useState('')
+  return <section className="panel"><h2>{t('Hapus akun')}</h2><p>{t('Akun, sesi, dan semua kode yang sedang kamu bagikan dihapus. Kredensial tetap tercatat di penerbitnya.')}</p><div className="actions"><Button kind="danger" onClick={() => setOpen(true)}>{t('Hapus akun')}</Button></div>
+    <Dialog open={open} onClose={() => setOpen(false)} title={t('Hapus akun ini?')}><p>{t('Tindakan ini tidak bisa dibatalkan. Kalau nanti kamu mendaftar lagi dengan surel yang sama, kredensialmu muncul kembali.')}</p>{err && <p className="errbox" role="alert">{err}</p>}
+      <div className="actions end"><Button onClick={() => setOpen(false)}>{t('Batal')}</Button><Button kind="danger" busy={busy} onClick={async () => { setBusy(true); setErr(''); try { await act(() => api('POST', '/auth/delete')); await forget(me!.id); setOpen(false); go('/'); await reloadMe(); toast(t('Akunmu sudah dihapus')) } catch (e) { setErr(message(e)) } finally { setBusy(false) } }}>{t('Ya, hapus akun')}</Button></div></Dialog></section>
 }

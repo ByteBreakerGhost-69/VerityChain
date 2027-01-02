@@ -1,0 +1,110 @@
+name: CI
+on:
+  push: { branches: [main, "hardening/**"] }
+  pull_request:
+  schedule: [{ cron: "17 2 * * 1" }]
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: { group: "ci-${{ github.ref }}", cancel-in-progress: true }
+
+# Tidak ada rahasia yang dipakai di sini. Semua kunci dibuat baru untuk tiap uji dan hanya hidup selama pengujian.
+jobs:
+  server:
+    name: Backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - &checkout { uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1, with: { persist-credentials: false } } # v7.0.1
+      - &node { uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce, with: { node-version: 24, cache: npm, cache-dependency-path: "*/package-lock.json" } } # v7.2.0
+      - run: npm --prefix server ci
+      - run: npm --prefix server run check
+      - run: npm --prefix server test
+
+  postgres:
+    name: PostgreSQL asli, cadangan, dan pemulihan
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      db:
+        image: postgres:18
+        env: { POSTGRES_PASSWORD: uji }
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 12
+    steps:
+      - *checkout
+      - *node
+      - run: npm --prefix server ci
+      - name: Alat PostgreSQL 18
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSo /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          . /etc/os-release; echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $VERSION_CODENAME-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update -q && sudo apt-get install -yq postgresql-client-18
+          echo /usr/lib/postgresql/18/bin >> "$GITHUB_PATH"
+      - run: bash ops/uji-postgres.sh
+        working-directory: server
+        env: { PGHOST: localhost, PGUSER: postgres, PGPASSWORD: uji }
+
+  contracts:
+    name: Smart contract dan blockchain lokal
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - *checkout
+      - *node
+      - run: npm --prefix contracts ci
+      - run: npm --prefix contracts run build
+      - run: npm --prefix contracts test
+      - run: npm --prefix server ci
+      - run: npm --prefix server run test:chain
+      - name: Analisis statis Slither
+        run: |
+          python3 -m venv /tmp/sl && export PATH="/tmp/sl/bin:$PATH"
+          pip install -q slither-analyzer==0.11.6 solc-select
+          solc-select install 0.8.28 && solc-select use 0.8.28
+          slither contracts/src/VerityAnchor.sol --exclude-informational --exclude-optimization --fail-low --exclude timestamp,incorrect-equality,missing-zero-check
+
+  browser:
+    name: Antarmuka dan browser
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - *checkout
+      - *node
+      - run: for d in web server contracts e2e; do npm --prefix $d ci; done
+      - run: npm --prefix web run build
+      - run: npm --prefix contracts run build
+      - run: npx playwright install --with-deps chromium
+        working-directory: e2e
+      - run: npm --prefix e2e test
+      - name: Simpan gambar jika gagal
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: gambar-uji, path: e2e/hasil, retention-days: 7 }
+
+  docker:
+    name: Docker Compose
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - *checkout
+      - name: Bangun dan jalankan seperti produksi
+        run: bash server/ops/uji-docker.sh
+
+  security:
+    name: Dependency dan rahasia
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false, fetch-depth: 0 }
+      - *node
+      - name: Kerentanan yang diketahui
+        run: |
+          gagal=0
+          for d in server web contracts e2e; do echo "== $d"; npm --prefix $d audit --audit-level=high || gagal=1; done
+          exit $gagal
+      - name: Tanda tangan paket
+        run: npm --prefix server ci --ignore-scripts && npm --prefix server audit signatures
+      - name: Rahasia di seluruh riwayat Git
+        run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo --redact --no-banner

@@ -15,7 +15,9 @@ const Env = z.object({
   INDEX_KEY: z.string().default(''),
   SMTP_URL: z.string().default(''),
   MAIL_FROM: z.string().default('VerityChain <noreply@localhost>'),
-  TRUST_PROXY: z.string().default(''),
+  BREVO_API_KEY: z.string().default(''),
+  DB_POOL_MAX: z.coerce.number().int().min(1).max(100).default(12),
+  TRUST_PROXY: z.coerce.number().int().min(0).max(5).default(0),
   CHAIN_RPC_URL: z.string().default(''),
   CHAIN_ID: z.coerce.number().int().positive().optional().or(z.literal('').transform(() => undefined)),
   CHAIN_CONTRACT: z.string().regex(/^(0x[0-9a-fA-F]{40})?$/).default(''),
@@ -34,7 +36,7 @@ export const DATA = path.resolve(process.env.DATA_DIR || path.join(root, 'data')
 
 let { MASTER_KEYS, INDEX_KEY } = env
 if (PROD) {
-  const missing = (['DATABASE_URL', 'MASTER_KEYS', 'INDEX_KEY', 'SMTP_URL'] as const).filter((k) => !env[k])
+  const missing = [...(['DATABASE_URL', 'MASTER_KEYS', 'INDEX_KEY'] as const).filter((k) => !env[k]), ...(env.SMTP_URL || env.BREVO_API_KEY ? [] : ['SMTP_URL atau BREVO_API_KEY'])]
   if (missing.length) throw new Error(`Variabel wajib di produksi belum diisi: ${missing.join(', ')}`)
   if (!env.APP_ORIGIN.startsWith('https://')) throw new Error('APP_ORIGIN harus https di produksi')
 } else if (!MASTER_KEYS || !INDEX_KEY) {
@@ -68,8 +70,11 @@ export const config = {
   databaseUrl: env.DATABASE_URL,
   masterKeys: new Map(MASTER_KEYS.split(',').map((p) => { const i = p.indexOf(':'); if (i < 1) throw new Error('MASTER_KEYS harus berformat id:base64'); return [p.slice(0, i), key32(p.slice(i + 1), 'MASTER_KEYS')] as const })),
   indexKey: key32(INDEX_KEY, 'INDEX_KEY'),
+  poolMax: env.DB_POOL_MAX,
   smtp: env.SMTP_URL,
+  brevo: env.BREVO_API_KEY,
   mailFrom: env.MAIL_FROM,
-  trustProxy: env.TRUST_PROXY === '1',
+  /** Jumlah proxy tepercaya di depan server. 0 berarti header X-Forwarded-For diabaikan. */
+  trustProxy: env.TRUST_PROXY,
   chain: chain(),
 }

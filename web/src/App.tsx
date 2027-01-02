@@ -15,10 +15,12 @@ import { LANGS, lang, setLang, t, type Lang } from './i18n'
 const loaders = {
   Issuer: () => import('./pages/Issuer'), Issue: () => import('./pages/Issue'), Templates: () => import('./pages/Templates'), Wallet: () => import('./pages/Wallet'),
   Detail: () => import('./pages/Detail'), Verify: () => import('./pages/Verify'), Audit: () => import('./pages/Audit'), Admin: () => import('./pages/Admin'), Org: () => import('./pages/Org'), Account: () => import('./pages/Account'),
+  Jawab: () => import('./pages/Jawab'), Kontak: () => import('./pages/Kontak'), Dukung: () => import('./pages/Dukung'),
 }
 const again = <T,>(f: () => Promise<T>) => f().catch(() => new Promise<T>((ok, no) => setTimeout(() => f().then(ok, no), 900)))
 const Issuer = lazy(() => again(loaders.Issuer)), Issue = lazy(() => again(loaders.Issue)), Templates = lazy(() => again(loaders.Templates)), Wallet = lazy(() => again(loaders.Wallet))
 const Detail = lazy(() => again(loaders.Detail)), Verify = lazy(() => again(loaders.Verify)), AuditLog = lazy(() => again(loaders.Audit)), Admin = lazy(() => again(loaders.Admin)), Org = lazy(() => again(loaders.Org)), Account = lazy(() => again(loaders.Account))
+const Jawab = lazy(() => again(loaders.Jawab)), Kontak = lazy(() => again(loaders.Kontak)), Dukung = lazy(() => again(loaders.Dukung))
 /** Siapkan halaman lain saat peramban senggang supaya perpindahan terasa seketika. */
 function preload() {
   if ((navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return
@@ -81,7 +83,7 @@ export function App() {
         <Guard key={path + space?.key} fallback={(retry) => <Empty pose="calm" title={t('Halaman gagal dimuat')} body={t('Koneksimu mungkin terputus. Datamu aman, coba muat lagi.')} action={<><Button kind="primary" onClick={retry}>{t('Coba lagi')}</Button><Button onClick={() => location.reload()}>{t('Muat ulang situs')}</Button></>} />}>
         <Suspense fallback={<div className="skeleton" role="status"><span className="sr">{t('Memuat halaman')}</span><i /><i /><i /></div>}>
           {path === '/penerbit' ? <Issuer /> : path === '/terbitkan' ? <Issue /> : path === '/templat' ? <Templates /> : path === '/dompet' ? <Wallet />
-            : cred ? <Detail id={cred[1]} /> : path === '/verifikasi' ? <Verify initial={query.get('kode') ?? ''} /> : path === '/audit' ? <AuditLog /> : path === '/admin' ? <Admin /> : path === '/organisasi' ? <Org /> : path === '/akun' ? <Account />
+            : cred ? <Detail id={cred[1]} /> : path === '/verifikasi' ? <Verify initial={query.get('kode') ?? ''} /> : path === '/audit' ? <AuditLog /> : path === '/admin' ? <Admin /> : path === '/organisasi' ? <Org /> : path === '/akun' ? <Account /> : path === '/jawab' ? <Jawab key={query.get('kode')} initial={query.get('kode') ?? ''} /> : path === '/kontak' ? <Kontak /> : path === '/dukung' ? <Dukung />
             : <Empty title={t('Halaman ini tidak ada')} body={t('Alamatnya mungkin salah ketik atau sudah dipindahkan.')} action={<Button kind="primary" onClick={() => go('/')}>{t('Ke beranda')}</Button>} />}
         </Suspense></Guard>
       </Shell>
@@ -99,7 +101,7 @@ function Shell({ path, children }: { path: string; children: ReactNode }) {
   const items = NAV.filter((n) => (!n.roles || (role && n.roles.includes(role))) && (!n.org || (!!orgRole && n.org.includes(orgRole))))
   const isCred = path.startsWith('/kredensial')
   const at = NAV.find((n) => n.to === path) ?? (isCred ? NAV.find((n) => n.to === (role === 'penerbit' ? '/penerbit' : '/dompet')) : undefined)
-  const isPublic = path === '/verifikasi', guest = me === null && !isPublic
+  const isPublic = ['/verifikasi', '/kontak', '/dukung'].includes(path), guest = me === null && !isPublic
   const denied = isCred ? role === 'pengelola' : path !== '/akun' && !!at && !items.includes(at)
   // Kerangka hanya saat memuat pertama kali; penyegaran tidak mengganggu halaman
   const first = loading && !db.credentials.length && !db.templates.length && !db.audit.length && !db.issuers.length
@@ -122,15 +124,16 @@ function Shell({ path, children }: { path: string; children: ReactNode }) {
           {me ? <><Select label={t('Ruang')} value={space!.key} onChange={(v) => go(setSpace(v))} options={spaces.map((x) => [x.key, x.name])} /><Link to="/akun" className="textlink">{me.name}</Link></> : me === null && <><p>{t('Kamu melihat sebagai tamu.')}</p><Link to="/masuk" className="btn btn-primary">{t('Masuk')}</Link></>}
         </div>
         <nav aria-label={t('Utama')} ref={navRef}>{items.map((n) => <Link key={n.to} to={n.to} className="nav" aria-current={at === n ? 'page' : undefined}><Icon n={n.icon} s={24} />{n.label}</Link>)}</nav>
+        <p className="sidelinks"><Link to="/kontak" className="textlink">{t('Kontak')}</Link><Link to="/dukung" className="textlink">{t('Dukung')}</Link></p>
         {at && tip && !denied && <div className="tip"><button className="iconbtn sm" aria-label={t('Sembunyikan petunjuk')} onClick={() => setTip(false)}><Icon n="x" s={12} /></button><p>{isCred ? t('Catatan log hanya menyimpan sidik digital, bukan isinya.') : at.tip}</p><Ghost key={at.to} pose={at.pose} scale={2} /></div>}
       </aside>
       {menu && <div className="scrim" onClick={() => setMenu(false)} />}
       <main id="isi" tabIndex={-1}>
         {offline && !isPublic ? <Empty pose="sleep" title={t('Server tidak bisa dihubungi')} body={t('Periksa koneksimu. Data kredensialmu aman di server.')} action={<Button kind="primary" onClick={() => void reloadMe()}>{t('Coba lagi')}</Button>} />
           : me === undefined && !isPublic ? <div className="skeleton" role="status"><span className="sr">{t('Memuat')}</span><i /><i /><i /></div>
-          : guest ? <Empty pose="wave" title={t('Masuk untuk melanjutkan')} body={t('Halaman ini hanya untuk pemilik akun.')} action={<Button kind="primary" onClick={() => go('/masuk?lanjut=' + encodeURIComponent(path))}>{t('Masuk')}</Button>} />
+          : guest ? <Empty pose="wave" title={t('Masuk untuk melanjutkan')} body={t('Halaman ini hanya untuk pemilik akun.')} action={<Button kind="primary" onClick={() => go('/masuk?lanjut=' + encodeURIComponent(location.hash.slice(1)))}>{t('Masuk')}</Button>} />
           : denied ? <Empty pose="calm" title={t('Ruang ini tidak punya halaman itu')} body={t('Pindah ruang lewat menu, atau minta admin organisasi mengubah peranmu.')} action={<Button kind="primary" onClick={() => go(ROLE[role!].home)}>{t('Ke halaman utama')}</Button>} />
-          : isPublic || path === '/akun' ? children
+          : isPublic || path === '/akun' || path === '/jawab' ? children
           : loadError ? <Empty pose="calm" title={t('Data belum bisa dimuat')} body={loadError} action={<Button kind="primary" onClick={() => void refresh()}>{t('Coba lagi')}</Button>} />
           : first ? <div className="skeleton" role="status"><span className="sr">{t('Memuat')}</span><i /><i /><i /></div> : children}
       </main>

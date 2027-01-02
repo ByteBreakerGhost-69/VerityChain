@@ -1,11 +1,12 @@
+import { randomUUID } from 'node:crypto'
 import { deflateSync } from 'node:zlib'
 import { Hono } from 'hono'
 import { importJWK, type JWK, SignJWT } from 'jose'
 import { z } from 'zod'
 import { chainInfo, logId } from '../chain.ts'
 import { config } from '../config.ts'
-import { blind, unseal } from '../crypto.ts'
-import { type CredentialRow, SELECT, verifyRow } from '../credentials.ts'
+import { blind, newToken, requestCode, sha256, unseal } from '../crypto.ts'
+import { type CredentialRow, type Field, SELECT, vctUrl, verdict, verifyRow } from '../credentials.ts'
 import type { Db } from '../db.ts'
 import { body, type Env, Fail, ip, limit, notFound, uuid } from '../http.ts'
 import { inclusion, latest, logJwks } from '../log.ts'
@@ -24,35 +25,58 @@ export const verifyRoute = (db: Db) => new Hono<Env>().post('/', async (c) => {
   const [r] = await db.q<CredentialRow>(`${SELECT} where c.id = $1`, [proof?.credential_id ?? code])
   if (!r) return c.json({ result: 'unknown', checkedAt })
   const v = await verifyRow(db.q, r, proof?.claim_keys ?? [])
-  return c.json({
-    result: v.result, checks: v.checks, checkedAt, code, issuer: r.issuer, title: r.title, issuedAt: r.issued_at, expiresAt: r.expires_at,
-    ...(proof && { audience: proof.audience, purpose: proof.purpose }),
-    // Bukti lengkap memuat sidik yang sama di setiap pemeriksaan, jadi untuk kode bukti hanya tautan transaksinya yang diberikan
-    ...(v.chain && { chain: { network: v.chain.network, at: v.chain.at, url: v.chain.url, ...(!proof && { proof: v.chain.proof }) } }),
-    claims: v.result === 'tampered' ? [] : r.fields.map((f) => ({ key: f.key, label: f.label, value: v.claims[f.key] ?? null })),
-  })
+  return c.json(verdict(r, v, code, proof && { audience: proof.audience, purpose: proof.purpose }))
 })
+  /** Pemeriksa meminta bukti langsung. `secret` hanya untuk pemeriksa; `code` untuk pemegang. */
+  .post('/requests', async (c) => {
+    const b = await body(c, z.object({ audience: z.string().trim().min(2, 'Tulis namamu atau nama lembagamu.').max(160, 'Terlalu panjang.'), purpose: z.string().trim().min(2).max(160) }))
+    await limit(db, 'minta-bukti', ip(c), 20, 600)
+    const id = randomUUID(), code = requestCode(), secret = newToken(), until = new Date(Date.now() + 10 * 60_000)
+    await db.q('insert into verify_requests (id, code_idx, secret_hash, nonce, audience, purpose, expires_at) values ($1, $2, $3, $4, $5, $6, $7)', [id, blind('request', code), sha256(secret), newToken(), b.audience, b.purpose, until])
+    return c.json({ code, secret, expiresAt: until }, 201)
+  })
+  .post('/requests/result', async (c) => {
+    const b = await body(c, z.object({ code: z.string().max(20), secret: z.string().max(100) }))
+    await limit(db, 'hasil-bukti', ip(c), 120, 60)
+    const [r] = await db.q<{ id: string; result_enc: Uint8Array | null; over: boolean }>('select id, result_enc, expires_at < now() as over from verify_requests where code_idx = $1 and secret_hash = $2', [blind('request', b.code), sha256(b.secret)])
+    if (!r) throw notFound('Permintaan')
+    return c.json(r.result_enc ? { state: 'answered', verdict: JSON.parse(unseal(r.result_enc, 'request:' + r.id)) } : { state: r.over ? 'expired' : 'waiting' })
+  })
 
 /** Titik akhir standar: dapat diperiksa pihak ketiga tanpa memakai API kami. */
 export const publicRoutes = (db: Db) => new Hono<Env>()
   .use(async (c, next) => { await next(); c.header('access-control-allow-origin', '*') })
   .get('/.well-known/jwt-vc-issuer/issuers/:slug', async (c) => {
-    const [o] = await db.q<{ slug: string }>("select slug from orgs where slug = $1 and state <> 'ditinjau' and state <> 'ditolak'", [c.req.param('slug')])
+    const [o] = await db.q<{ slug: string }>("select slug from orgs where slug = $1 and state = 'terverifikasi'", [c.req.param('slug')])
     if (!o) throw notFound('Penerbit')
     return c.json({ issuer: `${config.origin}/issuers/${o.slug}`, jwks_uri: `${config.origin}/issuers/${o.slug}/jwks.json` })
   })
   .get('/issuers/:slug/jwks.json', async (c) => {
-    const keys = await db.q<{ public_jwk: JWK }>("select k.public_jwk from issuer_keys k join orgs o on o.id = k.org_id where o.slug = $1 and k.state <> 'bocor'", [c.req.param('slug')])
+    const keys = await db.q<{ public_jwk: JWK }>("select k.public_jwk from issuer_keys k join orgs o on o.id = k.org_id where o.slug = $1 and o.state = 'terverifikasi' and k.state <> 'bocor'", [c.req.param('slug')])
     if (!keys.length) throw notFound('Penerbit')
     return c.json({ keys: keys.map((k) => k.public_jwk) }, 200, { 'cache-control': 'public, max-age=300' })
   })
+  /** SD-JWT VC Type Metadata (draft-ietf-oauth-sd-jwt-vc-28, bagian 5). Contoh isian dan catatan internal templat tidak ikut. */
+  .get('/vct/:id/:version', async (c) => {
+    const version = Number(c.req.param('version'))
+    if (!/^[1-9]\d{0,8}$/.test(c.req.param('version'))) throw notFound('Jenis kredensial')
+    const [t] = await db.q<{ id: string; name: string; fields: Field[]; issuer: string }>("select t.id, t.name, t.fields, o.name as issuer from templates t join orgs o on o.id = t.org_id where t.id = $1 and t.version = $2 and o.state = 'terverifikasi'", [uuid(c.req.param('id')), version])
+    if (!t) throw notFound('Jenis kredensial')
+    // Penerbit menulis nama dan label dalam bahasanya sendiri, yang tidak kami ketahui: 'und' (RFC 5646)
+    return c.json({
+      vct: vctUrl(t.id, version), name: t.name, description: `${t.name}, ${t.issuer}`, display: [{ locale: 'und', name: t.name }],
+      claims: t.fields.map((f) => ({ path: [f.key], display: [{ locale: 'und', label: f.label }], mandatory: f.required, sd: 'always' })),
+    }, 200, { 'cache-control': 'public, max-age=3600' })
+  })
   .get('/status/:id', async (c) => {
+    await limit(db, 'daftar-status', ip(c), 120, 60)
     const id = uuid(c.req.param('id'))
     const [l] = await db.q<{ size: number; kid: string; private_enc: Uint8Array; slug: string }>("select l.size, k.kid, k.private_enc, o.slug from status_lists l join orgs o on o.id = l.org_id join issuer_keys k on k.org_id = o.id and k.state = 'aktif' where l.id = $1", [id])
     if (!l) throw notFound('Daftar status')
     // 2 bit per kredensial: 0 berlaku, 1 dicabut, 2 ditangguhkan
     const bits = Buffer.alloc(Math.ceil(l.size / 4))
     for (const r of await db.q<{ status_index: number; status: string }>("select status_index, status from credentials where status_list_id = $1 and status <> 'active'", [id])) bits[r.status_index >> 2] |= (r.status === 'revoked' ? 1 : 2) << ((r.status_index & 3) * 2)
+    for (const r of await db.q<{ status_index: number }>('select status_index from retired_slots where status_list_id = $1', [id])) bits[r.status_index >> 2] |= 1 << ((r.status_index & 3) * 2)
     const now = Math.floor(Date.now() / 1000)
     const jwt = await new SignJWT({ iss: `${config.origin}/issuers/${l.slug}`, sub: `${config.origin}/status/${id}`, iat: now, exp: now + 86400, ttl: 300, status_list: { bits: 2, lst: deflateSync(bits).toString('base64url') } })
       .setProtectedHeader({ alg: 'ES256', typ: 'statuslist+jwt', kid: l.kid }).sign(await importJWK(JSON.parse(unseal(l.private_enc, 'issuer-key:' + l.kid)), 'ES256'))

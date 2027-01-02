@@ -9,7 +9,7 @@ import { inclusion, latest } from './log.ts'
 export const ABI = parseAbi([
   'function anchor(uint64 size, bytes32 root)', 'function anchors(uint64 size) view returns (bytes32 root, uint64 time)', 'function latestSize() view returns (uint64)',
   'function logId() view returns (bytes32)', 'function writer() view returns (address)', 'function paused() view returns (bool)', 'function verify(bytes32 entry, uint64 index, uint64 size, bytes32[] proof) view returns (bool)',
-  'error NotOwner()', 'error NotWriter()', 'error NotCandidate()', 'error Paused()', 'error ZeroValue()', 'error SizeNotIncreasing(uint64 latest, uint64 given)',
+  'error NotOwner()', 'error NotWriter()', 'error NotCandidate()', 'error Paused()', 'error ZeroValue()', 'error SizeNotIncreasing(uint64 latest, uint64 given)', 'error GrowthTooLarge(uint64 latest, uint64 given)', 'error RolesMustDiffer()',
 ])
 export const logId = () => sha256(config.origin + '/log')
 const hex = (b: Uint8Array): Hex => `0x${Buffer.from(b).toString('hex')}`
@@ -26,6 +26,8 @@ type Anchor = { id: string; size: number; nonce: number; raw: Hex; hashes: Hex[]
 const SELECT = 'select a.*, c.root from chain_anchors a join log_checkpoints c on c.size = a.size where a.chain_id = $1 and a.contract = $2'
 const mine = () => [cfg!.id, cfg!.contract]
 const onChain = async (size: number) => (await pub!.readContract({ address: cfg!.contract, abi: ABI, functionName: 'anchors', args: [BigInt(size)] }))[0]
+/** Sama dengan MAX_GROWTH di VerityAnchor.sol */
+export const MAX_GROWTH = 1_000_000
 const EMPTY = `0x${'0'.repeat(64)}`
 
 /** Pastikan kita terhubung ke jaringan, kontrak, dan log yang benar sebelum menulis apa pun. */
@@ -108,7 +110,8 @@ async function step(db: Db) {
     await db.q("update chain_anchors set state = 'terkirim', sent_at = now() where id = $1", [last.id])
     throw new Error(`Catatan ukuran ${last.size} hilang dari rantai dan sedang dikirim ulang`)
   }
-  const cp = await latest(db.q)
+  // Kontrak membatasi lonjakan ukuran, jadi log yang sangat panjang dicatat bertahap
+  const [cp] = await db.q<{ size: number; root: Uint8Array }>('select size, root from log_checkpoints where size <= $1 order by size desc limit 1', [Math.min(2 ** 31 - 1, size + MAX_GROWTH)])
   if (size > (last?.size ?? 0)) {
     // Kontrak lebih maju dari catatan kita, misalnya setelah database dipulihkan dari cadangan
     const [known] = await db.q<{ root: Uint8Array }>('select root from log_checkpoints where size = $1', [size])

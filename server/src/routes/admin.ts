@@ -4,7 +4,7 @@ import { audit } from '../audit.ts'
 import { chainInfo } from '../chain.ts'
 import { config } from '../config.ts'
 import type { Db } from '../db.ts'
-import { alias, body, confirmed, type Env, Fail, notFound, platform, uuid } from '../http.ts'
+import { alias, body, confirmed, type Env, Fail, ip, notFound, platform, uuid } from '../http.ts'
 import { queueMail } from '../mail.ts'
 import { type Lang, SURAT } from '../surat.ts'
 import { auditList, createKey } from './orgs.ts'
@@ -32,5 +32,7 @@ export const adminRoutes = (db: Db) => new Hono<Env>()
     })
     return c.json({ ok: true })
   })
+  /** Membantu mengisi TRUST_PROXY dengan benar setelah dipasang: `seen` harus alamat internetmu sendiri. */
+  .get('/network', (c) => { platform(c); return c.json({ seen: ip(c), hops: c.req.header('x-forwarded-for')?.split(',').length ?? 0, trusted: config.trustProxy }) })
   .get('/chain', async (c) => { platform(c); return c.json({ chain: await chainInfo(db.q) }) })
   .get('/audit', async (c) => { platform(c); return c.json({ audit: await auditList(db.q, '', []) }) })

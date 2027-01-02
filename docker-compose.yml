@@ -12,4 +12,7 @@ services:
     ports: ["127.0.0.1:8787:8787"]
     depends_on: { db: { condition: service_healthy } }
     restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
 volumes: { data: {} }

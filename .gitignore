@@ -5,3 +5,9 @@ dist/
 server/data/
 .env
 e2e/hasil/
+.env.*
+!.env.example
+*.pem
+*.key
+*.dump
+*.dump.enc

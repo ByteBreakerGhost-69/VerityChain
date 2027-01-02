@@ -47,7 +47,8 @@ const LABEL: Record<string, string> = { admin: 'Admin', petugas: 'Petugas', audi
 export const alias = (role: string, id: string) => `${LABEL[role] ?? role} ${sha256(id).toString('hex').slice(0, 6).toUpperCase()}`
 
 export function ip(c: Ctx) {
-  if (config.trustProxy) { const f = c.req.header('x-forwarded-for')?.split(',').at(-1)?.trim(); if (f) return f }
+  // Dihitung dari belakang: bagian depan bisa diisi sendiri oleh pengirim
+  if (config.trustProxy) { const f = c.req.header('x-forwarded-for')?.split(',').at(-config.trustProxy)?.trim(); if (f) return f }
   try { return getConnInfo(c).remote.address ?? 'lokal' } catch { return 'lokal' }
 }
 export async function limit(db: Db, name: string, who: string, max: number, secs: number) {

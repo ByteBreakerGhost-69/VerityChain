@@ -5,11 +5,11 @@ export type Role = 'penerbit' | 'pemegang' | 'pengelola'
 
 export type Field = { key: string; label: string; required: boolean; sensitive: boolean; sample: string }
 export type Template = { id: string; version: number; name: string; note: string; fields: Field[]; months: number | null }
-export type Ev = { at: string; kind: 'issued' | 'logged' | 'anchored' | 'suspended' | 'revoked' | 'reactivated'; reason: string; ref: string | null }
+export type Ev = { at: string; kind: 'issued' | 'logged' | 'anchored' | 'suspended' | 'revoked' | 'reactivated' | 'bound'; reason: string; ref: string | null }
 export type Claim = { key: string; label: string; value: string | null; sensitive: boolean }
 export type Credential = {
   id: string; title: string; issuer: string; subject: string; email?: string; templateId: string; claims: Claim[]
-  issuedAt: string; expiresAt: string | null; status: Status; anchored: boolean; events: Ev[]
+  issuedAt: string; expiresAt: string | null; status: Status; anchored: boolean; bound?: boolean; events: Ev[]
 }
 export type Presentation = { id: string; code: string; credentialId: string; audience: string; purpose: string; keys: string[]; createdAt: string; expiresAt: string; withdrawn: boolean; checks: number }
 export type Audit = { id: string; at: string; actor: string; action: string; target: string; ok: boolean }
@@ -19,7 +19,7 @@ export type ChainInfo = { network: string; chainId: number; contract: string; co
 export type OrgRole = 'admin' | 'petugas' | 'auditor'
 export type Me = { id: string; email: string; name: string; platformAdmin: boolean; orgs: { id: string; name: string; slug: string; state: OrgState; role: OrgRole }[] }
 export type DB = { credentials: Credential[]; templates: Template[]; presentations: Presentation[]; audit: Audit[]; issuers: Issuer[]; more: boolean }
-export type Check = { key: 'signature' | 'content' | 'log' | 'chain' | 'status'; ok: boolean | null }
+export type Check = { key: 'signature' | 'content' | 'log' | 'chain' | 'status' | 'holder'; ok: boolean | null }
 export type Verdict = {
   result: Result; checkedAt: string; code?: string; issuer?: string; title?: string; issuedAt?: string; expiresAt?: string | null
   chain?: { network: string; at: string; url: string | null; proof?: Record<string, unknown> }
@@ -42,6 +42,7 @@ export const EVENT: Record<Ev['kind'], [string, string]> = {
   logged: [t('Sidik dicatat di log terbuka'), t('Hanya sidik digital yang dicatat. Nama dan isi klaim tidak ikut.')],
   anchored: [t('Sidik tercatat di blockchain'), t('Akar log yang mencakup sidik ini ada di kontrak dan tidak bisa diubah siapa pun.')],
   suspended: [t('Ditangguhkan penerbit'), ''], revoked: [t('Dicabut penerbit'), ''], reactivated: [t('Diaktifkan kembali'), ''],
+  bound: [t('Diikat ke perangkat pemegang'), t('Penerbit menandatangani ulang isi yang sama bersama kunci perangkat ini. Salinan sebelumnya tidak berlaku lagi.')],
 }
 export const CHECKS: Record<Check['key'], [ok: string, bad: string, wait: string]> = {
   signature: [t('Tanda tangan penerbit sah'), t('Tanda tangan penerbit tidak sah'), ''],
@@ -49,6 +50,7 @@ export const CHECKS: Record<Check['key'], [ok: string, bad: string, wait: string
   log: [t('Sidiknya tercatat di log terbuka'), t('Sidiknya tidak cocok dengan log terbuka'), t('Sidiknya sedang menunggu dicatat di log')],
   chain: [t('Sidiknya tercatat di blockchain'), t('Sidiknya tidak cocok dengan blockchain'), t('Catatan blockchain masih menunggu atau belum bisa dibaca')],
   status: [t('Statusnya aktif saat diperiksa'), t('Statusnya tidak aktif'), t('Statusnya belum bisa dipastikan')],
+  holder: [t('Dijawab langsung dari perangkat pemegang'), t('Bukti dari pemegang tidak cocok'), ''],
 }
 export const RESULTS: Record<Result, { title: string; body: string; next: string }> = {
   valid: { title: t('Bukti cocok dan masih berlaku'), body: t('Tanda tangan penerbit cocok, isinya tidak berubah, dan statusnya aktif saat diperiksa.'), next: t('Cocokkan identitas orang di depanmu dengan cara lain. Hasil ini tidak memeriksa siapa yang membawanya.') },

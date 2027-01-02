@@ -124,10 +124,10 @@ npm --prefix web run build
 
 | 测试 | 命令 | 最近结果 |
 |---|---|---|
-| 后端 | `npm --prefix server test` | 30 / 30 |
-| 智能合约 | `npm --prefix contracts test` | 12 / 12 |
+| 后端 | `npm --prefix server test` | 55 / 55 |
+| 智能合约 | `npm --prefix contracts test` | 15 / 15 |
 | 本地 Hardhat 上的服务器与合约 | `npm --prefix server run test:chain` | 12 / 12 |
-| 浏览器完整流程，三种语言 | `npm --prefix e2e test` | 28 / 28 |
+| 浏览器完整流程，三种语言 | `npm --prefix e2e test` | 38 / 38 |
 
 详情、发现的错误以及尚未测试的内容见[测试报告](docs/tutorial/TEST_REPORT.zh-CN.md)。
 
@@ -137,7 +137,9 @@ npm --prefix web run build
 |---|---|
 | 界面和后端 | 已在本地电脑上运行并测试 |
 | 区块链 | 已在本地 Hardhat 测试。**尚未部署到公共网络** |
+| 公开测试版 | 免费部署文件已准备好，尚未部署。参见[指南](docs/deployment/DEPLOYMENT_GUIDE.md)（印尼语） |
 | 毕业证书和成绩单模板 | 尚未制作 |
 | 独立安全审计和法律审查 | 尚未进行，公开使用前必须完成 |
+| 许可证 | 尚未选择。可以阅读代码，但未授权重复使用或分发 |
 
-技术文档为印尼语：[后端](docs/BACKEND.md)、[区块链](docs/BLOCKCHAIN.md)。
+技术文档为印尼语：[安全审计](docs/security/SECURITY_AUDIT.md)、[后端](docs/BACKEND.md)、[区块链](docs/BLOCKCHAIN.md)。

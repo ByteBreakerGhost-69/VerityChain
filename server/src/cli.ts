@@ -17,6 +17,19 @@ try {
     })
     console.log(done ? 'Berhasil.' : 'Akun dengan surel terkonfirmasi itu tidak ditemukan.')
     if (!done) process.exitCode = 1
+  } else if (cmd === 'user:disable' || cmd === 'user:enable') {
+    const off = cmd === 'user:disable', mail = (arg ?? '').trim().toLowerCase()
+    const done = await db.tx(async (q) => {
+      const [u] = await q<{ id: string }>(`update users set disabled_at = ${off ? 'now()' : 'null'} where email = $1 returning id`, [mail])
+      if (u) { await q('delete from sessions where user_id = $1', [u.id]); await audit(q, { actorId: u.id, actor: 'Operator server', action: off ? 'Menonaktifkan akun' : 'Mengaktifkan akun', target: u.id, requestId: 'cli' }) }
+      return !!u
+    })
+    console.log(done ? 'Berhasil.' : 'Akun tidak ditemukan.')
+    if (!done) process.exitCode = 1
+  } else if (cmd === 'keys:rewrap') {
+    const { rewrapAll } = await import('./kunci.ts')
+    for (const [t, n] of Object.entries(await rewrapAll(db))) console.log(`${t}: ${n} disegel ulang`)
+    console.log('Selesai. Kunci induk lama boleh dihapus dari MASTER_KEYS setelah cadangan lama tidak diperlukan lagi.')
   } else if (cmd === 'audit:verify') {
     const a = await verifyAudit(db.q), l = await verifyLog(db.q)
     console.log(a.brokenAt ? `RUSAK: jejak audit tidak cocok mulai nomor ${a.brokenAt}` : `Jejak audit utuh: ${a.count} catatan`)
@@ -25,7 +38,7 @@ try {
     if (c) console.log(c.brokenAt ? `RUSAK: catatan blockchain tidak cocok pada ukuran ${c.brokenAt}` : `Catatan blockchain cocok: ${c.count} akar`)
     if (a.brokenAt || l.brokenAt || c?.brokenAt) process.exitCode = 2
   } else {
-    console.log('Perintah:\n  keys:generate               buat kunci induk baru\n  platform:grant <surel>      jadikan pengelola platform\n  platform:revoke <surel>     cabut akses pengelola\n  audit:verify                periksa keutuhan audit, log, dan catatan blockchain')
+    console.log('Perintah:\n  keys:generate               buat kunci induk baru\n  platform:grant <surel>      jadikan pengelola platform\n  platform:revoke <surel>     cabut akses pengelola\n  user:disable <surel>        nonaktifkan akun dan keluarkan semua perangkatnya\n  user:enable <surel>         aktifkan lagi akun\n  keys:rewrap                 segel ulang semua data dengan kunci induk pertama\n  audit:verify                periksa keutuhan audit, log, dan catatan blockchain')
     process.exitCode = 1
   }
 } finally { await db.close() }

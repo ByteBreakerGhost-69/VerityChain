@@ -1,1 +1,19 @@
-{"name":"veritychain-contracts","private":true,"version":"0.1.0","type":"module","scripts":{"build":"hardhat build","test":"hardhat test solidity","node":"hardhat node","pasang":"hardhat build && node scripts/pasang.ts"},"devDependencies":{"hardhat":"^3.25.0","viem":"^2.58.19"}}
+{
+  "name": "veritychain-contracts",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "build": "hardhat build",
+    "test": "hardhat test solidity && node --test scripts/jaringan.uji.ts",
+    "node": "hardhat node",
+    "pasang": "hardhat build && node scripts/pasang.ts"
+  },
+  "devDependencies": {
+    "hardhat": "^3.25.0",
+    "viem": "^2.58.19"
+  },
+  "overrides": {
+    "zod": "^4.6.7"
+  }
+}

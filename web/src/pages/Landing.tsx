@@ -50,7 +50,7 @@ export function Landing() {
         <section className="band"><h2>{t('Satu platform, tiga sudut pandang.')}</h2><p className="lead">{t('Setiap peran hanya melihat yang dibutuhkannya.')}</p><Roles onPick={(to) => go(to === '/verifikasi' ? to : me ? home : to)} /></section>
         <section className="closing"><h2>{t('Siap memulai?')}</h2><LinkButton to={me ? home : '/masuk?daftar=1'} kind="primary">{me ? t('Buka aplikasi') : t('Mulai sekarang')}</LinkButton><Ghost bare pose="wave" scale={11} /></section>
       </main>
-      <footer className="foot"><Brand /><p>{t('Nara dan Akademi Teluk Senja di halaman ini adalah ilustrasi.')}</p><Link to="/verifikasi" className="textlink">{t('Periksa kredensial')}</Link></footer>
+      <footer className="foot"><Brand /><p>{t('Nara dan Akademi Teluk Senja di halaman ini adalah ilustrasi.')}</p><Link to="/verifikasi" className="textlink">{t('Periksa kredensial')}</Link><Link to="/kontak" className="textlink">{t('Kontak')}</Link><Link to="/dukung" className="textlink">{t('Dukung')}</Link></footer>
     </div>
   )
 }

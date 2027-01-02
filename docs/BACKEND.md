@@ -50,6 +50,8 @@ Semua izin diperiksa di server pada tiap permintaan. Objek milik organisasi lain
 
 **Membagikan:** pemegang memilih klaim, penerima, keperluan, dan masa berlaku. Kode bukti `PR-XXXX-XXXX-XXXX` (sekitar 59 bit acak) disimpan sebagai hash.
 
+**Membuktikan langsung:** pemeriksa membuat permintaan `RQ-XXXX-XXXX` yang berlaku 10 menit. Pemegang menjawab dari perangkat yang menyimpan kuncinya (SD-JWT+KB). Kredensial yang belum diikat ditandatangani ulang bersama kunci perangkat itu. Rinciannya di [CRYPTOGRAPHY_REVIEW.md](security/CRYPTOGRAPHY_REVIEW.md).
+
 **Memeriksa:** kode dikirim lewat badan POST, tidak pernah lewat URL server. Server memeriksa ulang tanda tangan, disclosure, log, dan status setiap kali.
 
 ## 5. Data
@@ -73,24 +75,24 @@ Skema lengkap ada di `server/migrations/`.
 | Database bocor | klaim dan kunci terenkripsi, kunci induk tidak ada di database |
 | Isi database diubah | tanda tangan, disclosure, dan log tidak lagi cocok; hasilnya "Tanda tangan tidak cocok" |
 | Menebak kode | ruang kode besar, batas laju per alamat IP, jawaban seragam |
-| Menebak kata sandi | batas laju per akun dan per IP, waktu jawab sama untuk akun yang tidak ada |
+| Menebak kata sandi | batas laju per akun dan per IP, paling banyak dua hitungan scrypt bersamaan, waktu jawab sama untuk akun yang tidak ada |
 | CSRF dan XSS | cookie SameSite, pemeriksaan Origin, hanya JSON, CSP ketat |
 | Petugas nakal | audit berantai, konfirmasi ulang, pembekuan oleh platform |
 | Kunci penerbit bocor | putar kunci; kunci lama yang ditandai bocor membuat kredensialnya gagal diperiksa |
 | Menyangkal isi log | checkpoint bertanda tangan dan bukti inklusi yang bisa diunduh siapa pun |
 
-Batas yang diketahui: kunci penerbit masih berada di proses aplikasi, jadi server yang dikuasai penuh bisa menandatangani. Untuk skala nasional pindahkan ke HSM/KMS. Pemegang belum memiliki kunci sendiri, jadi kode bukti bekerja seperti tautan rahasia.
+Batas yang diketahui: kunci penerbit masih berada di proses aplikasi, jadi server yang dikuasai penuh bisa menandatangani. Untuk skala nasional pindahkan ke HSM/KMS. Kode `PR-` bekerja seperti tautan rahasia dan bisa diteruskan; untuk membuktikan pemegangnya, pakai bukti langsung.
 
 ## 7. API
 
 Semua di bawah `/api`. Galat selalu `{ "error": { "code", "message", "fields"? }, "id" }`, dengan `id` yang sama di log server.
 
-- Akun: `POST /auth/register|verify|login|logout|confirm|forgot|reset`, `GET /auth/me`, `GET|DELETE /auth/sessions`
+- Akun: `POST /auth/register|verify|login|logout|confirm|forgot|reset|password|delete`, `GET /auth/me`, `GET|DELETE /auth/sessions`
 - Organisasi: `POST /orgs`, `GET|POST /orgs/:org/templates`, `GET|POST /orgs/:org/credentials`, `POST /orgs/:org/credentials/:id/status`, `GET /orgs/:org/audit`, `GET|POST|DELETE /orgs/:org/members`, `POST /orgs/:org/keys/rotate`, `POST /invites/accept`
-- Dompet: `GET /wallet`, `POST /wallet/presentations`, `POST /wallet/presentations/:id/withdraw`, `GET /wallet/credentials/:id/export`
-- Publik: `POST /verify`
-- Platform: `GET /admin/orgs`, `POST /admin/orgs/:org/state`, `GET /admin/audit`
-- Standar: `/.well-known/jwt-vc-issuer/issuers/:slug`, `/issuers/:slug/jwks.json`, `/status/:id`, `/log/checkpoint`, `/log/proof/:credentialHash`, `/log/jwks.json`
+- Dompet: `GET /wallet`, `POST /wallet/presentations`, `POST /wallet/presentations/:id/withdraw`, `GET /wallet/credentials/:id/export`, `GET /wallet/holder-nonce`, `POST /wallet/credentials/:id/bind`, `POST /wallet/requests/open|answer`
+- Publik: `POST /verify`, `POST /verify/requests`, `POST /verify/requests/result`, `GET /site`
+- Platform: `GET /admin/orgs`, `POST /admin/orgs/:org/state`, `GET /admin/audit`, `GET /admin/chain`, `GET /admin/network`
+- Standar: `/.well-known/jwt-vc-issuer/issuers/:slug`, `/issuers/:slug/jwks.json`, `/vct/:id/:versi`, `/status/:id`, `/log/checkpoint`, `/log/proof/:credentialHash`, `/log/jwks.json`
 - Operasional: `/healthz`, `/readyz`
 
 ## 8. Operasional
@@ -99,11 +101,13 @@ Semua di bawah `/api`. Galat selalu `{ "error": { "code", "message", "fields"? }
 - Log server berformat JSON tanpa badan permintaan, kode, atau surel.
 - Cadangkan database dan kunci induk **di tempat terpisah**. Tanpa kunci induk, klaim tidak bisa dipulihkan.
 - `npm run admin -- audit:verify` memeriksa rantai audit dan akar log; jalankan terjadwal.
+- `keys:rewrap` menyegel ulang semua data setelah `MASTER_KEYS` diputar. `user:disable` menonaktifkan akun.
+- Cadangan terenkripsi dan pemulihan: [BACKUP_AND_RECOVERY.md](deployment/BACKUP_AND_RECOVERY.md).
 
 ## 9. Tahap berikutnya
 
 1. Isi ijazah dan transkrip nilai, disusun bersama.
 2. Memasang kontrak jangkar di jaringan publik. Kontrak dan penghubungnya sudah ada, lihat [BLOCKCHAIN.md](BLOCKCHAIN.md); tinggal memilih jaringan dan dompet.
-3. Passkey untuk login dan pengikatan kunci pemegang.
+3. Passkey untuk login.
 4. Persetujuan dua orang sebelum penerbitan, dan penerbitan massal.
 5. KMS/HSM, tinjauan keamanan independen, dan tinjauan hukum (UU PDP) sebelum dipakai umum.

@@ -1,0 +1,22 @@
+# Render Blueprint untuk beta publik. Semua memakai paket gratis; jangan naikkan `plan` tanpa persetujuan pemilik.
+# Panduan: docs/deployment/DEPLOYMENT_GUIDE.md
+services:
+  - type: web
+    name: veritychain
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    # Bukan /readyz: pemeriksaan ke database akan membuat Neon tidak pernah tidur dan menghabiskan jatah gratisnya
+    healthCheckPath: /healthz
+    autoDeployTrigger: checksPass
+    envVars:
+      - { key: NODE_ENV, value: production }
+      - { key: DB_POOL_MAX, value: "5" }
+      - { key: TRUST_PROXY, value: "1" }
+      - { key: APP_ORIGIN, sync: false }
+      - { key: DATABASE_URL, sync: false }
+      - { key: MASTER_KEYS, sync: false }
+      - { key: INDEX_KEY, sync: false }
+      - { key: BREVO_API_KEY, sync: false }
+      - { key: MAIL_FROM, sync: false }

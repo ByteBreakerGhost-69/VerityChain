@@ -21,6 +21,10 @@ Berkas lain: [bab video](VIDEO_CHAPTERS.md), [daftar adegan dan langkah](VIDEO_S
 - Token di surel konfirmasi ditutup. Halaman konfirmasinya dibuka dengan token asli, tetapi alamat lengkapnya tidak ditampilkan.
 - Nama perangkat diganti menjadi `laptop`. Semua akun di video adalah contoh.
 
+## Setelah video direkam
+
+Videonya merekam versi 2 Januari 2027 pagi. Sejak itu jumlah ujinya bertambah (55 backend, 15 kontrak, 38 browser), dan `npm ci` di `contracts` tidak lagi melaporkan kerentanan. Urutan langkah dan perintahnya tetap sama.
+
 ## Mengikuti sendiri
 
 Jangan perlihatkan isi `server/data/surel/`, `.env`, atau keluaran `npm run node` di `contracts/` saat berbagi layar: isinya token dan kunci.
