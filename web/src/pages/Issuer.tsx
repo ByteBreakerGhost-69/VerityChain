@@ -31,6 +31,7 @@ export default function Issuer() {
         {ALL.map((s) => <button key={s} className={'drawer' + (s === 'all' ? '' : ' st-' + s)} aria-pressed={tab === s} onClick={() => { setTab(s); setPg(0) }}>
           <b><Count n={count(s)} /></b><span>{s !== 'all' && <Icon n={StatusIcon[s]} s={18} />}{s === 'all' ? t('Semua') : STATUS()[s]}</span></button>)}
       </div>
+      {mine.length > 0 && <div className="ratio" aria-hidden>{ALL.slice(1).map((s) => { const n = count(s); return n ? <i key={s} className={'st-' + s} style={{ flexGrow: n }} /> : null })}</div>}
       <section className="panel">
         <div className="filters"><div className="grow"><Field label={t('Cari')} placeholder={t('Nama, jenis, atau kode')} value={q} onChange={(e) => { setQ(e.target.value); setPg(0) }} /></div>
           <Select label={t('Urutkan')} value={sort} onChange={setSort} options={[['baru', t('Terbaru')], ['lama', t('Terlama')], ['nama', t('Nama')]]} /></div>

@@ -8,6 +8,7 @@ import { Fingerprint } from '../pixel/art'
 import { Ghost, GhostHero, type Pose } from '../pixel/ghost'
 import { Icon, type IconName } from '../pixel/icons'
 import { Button, Certificate, Field, LinkButton, Switch } from '../ui'
+import { usePrefs } from '../prefs'
 import { usePauseOffscreen, useProgress, useThumb } from '../motion'
 import { lang, live, t } from '../i18n'
 
@@ -34,9 +35,9 @@ export function Landing() {
           <div className="hero-copy"><h1 tabIndex={-1} key={lang}><span className="sr">{t('Buktikan yang perlu saja.')}</span>{t('Buktikan|yang perlu|saja.').split('|').map((l, i) => <span key={l} className="line" aria-hidden>{[...l].map((c, k) => <i key={k} style={{ animationDelay: 120 + i * 130 + k * 32 + 'ms' }}>{c === ' ' ? '\u00a0' : c}</i>)}</span>)}</h1>
             <p>{t('Terbitkan, simpan, dan periksa kredensial digital tanpa membuka data pribadi yang tidak diminta.')}</p>
             <div className="actions">{me ? <LinkButton to={home} kind="primary">{t('Buka aplikasi')}</LinkButton> : <LinkButton to="/verifikasi" kind="primary">{t('Periksa kredensial')}</LinkButton>}<Button onClick={() => jump('perjalanan')}>{t('Lihat cara kerjanya')}</Button></div></div>
-          <div className="hero-ghost"><GhostHero /></div>
+          <div className="hero-ghost"><GhostHero /><HeroCard /></div>
         </section>
-        <Quick />
+        <div className="quick-wrap"><Quick /></div>
         <About />
         <Statement />
         <Journey />
@@ -50,6 +51,14 @@ export function Landing() {
       <SiteFooter />
     </div>
   )
+}
+
+/** Kredensial contoh yang membuka dan menyensor isinya sendiri, satu keperluan demi satu keperluan. */
+const ASKS = live((): [string, string[]][] => [[t('Untuk melamar kerja'), ['bidang']], [t('Untuk mendaftar studi'), ['nama', 'bidang', 'skor']], [t('Untuk masuk lokasi kerja'), ['nama', 'bidang']]])
+function HeroCard() {
+  const { reduced } = usePrefs(), [i, setI] = useState(0), c = { ...CONTOH(), claims: CONTOH().claims.filter((k) => ['nama', 'bidang', 'skor'].includes(k.key)) }, [why, open] = ASKS()[i]
+  useEffect(() => { if (reduced) return; const id = setInterval(() => { if (!document.hidden) setI((x) => (x + 1) % 3) }, 3400); return () => clearInterval(id) }, [reduced])
+  return <div className="hero-card" aria-hidden><p key={i}><Icon n="eye" s={18} />{why}</p><Certificate compact c={c} hidden={c.claims.map((k) => k.key).filter((k) => !open.includes(k))} /></div>
 }
 
 /** Jalan pintas untuk pengunjung yang sudah memegang kode. Pemeriksaannya sendiri terjadi di halaman verifikasi. */

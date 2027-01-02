@@ -78,10 +78,13 @@ export function SiteHeader() {
   useEffect(() => setMenu(false), [path])
   // Layar yang melebar (misalnya HP diputar) menampilkan tautannya langsung, jadi menunya tidak perlu lagi
   useEffect(() => { const m = matchMedia('(min-width: 961px)'), f = () => m.matches && setMenu(false); m.addEventListener('change', f); return () => m.removeEventListener('change', f) }, [])
+  // Di beranda bilahnya menyatu dengan latar hero sampai hero-nya lewat
+  const [over, setOver] = useState(path === '/')
+  useEffect(() => { if (path !== '/') { setOver(false); return } const f = () => setOver(scrollY < innerHeight * 0.72); f(); addEventListener('scroll', f, { passive: true }); return () => removeEventListener('scroll', f) }, [path])
   const links = (cls: string) => PUBLIC().map(([to, l]) => <Link key={to} to={to} className={cls} aria-current={path === to ? 'page' : undefined} onClick={() => setMenu(false)}>{l}</Link>)
   const enter = path !== '/masuk' && <LinkButton to={act.to} kind="primary">{act.label}</LinkButton>
   return (
-    <header className="sitebar"><div className="sitebar-in">
+    <header className={'sitebar' + (over ? ' over' : '')}><div className="sitebar-in">
       <Brand />
       <nav className="sitenav" aria-label={t('Utama')}>{links('navlink')}</nav>
       <div className="sitetools"><LangMenu /><LookMenu />{enter}<button type="button" className="popbtn burger" aria-label={t('Menu')} aria-expanded={menu} aria-haspopup="dialog" onClick={() => setMenu(true)}><Icon n="menu" s={20} /></button></div></div>
