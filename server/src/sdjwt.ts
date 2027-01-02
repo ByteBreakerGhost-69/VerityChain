@@ -54,6 +54,14 @@ export async function verifyPossession(text: string, aud: string, nonces: string
   if (protectedHeader.typ !== 'veritychain-holder+jwt' || p.aud !== aud || !p.nonce || !nonces.includes(p.nonce) || !fresh(p.iat, now)) throw new Error('bukti kepemilikan kunci tidak berlaku')
   return { jwk, jkt }
 }
+/** Bukti kunci dari dompet pihak lain (OpenID4VCI 1.0, lampiran F.1). Nonce-nya diperiksa pemanggil. */
+export async function verifyWalletProof(text: string, aud: string, now = Date.now() / 1000) {
+  const { jwk, jkt } = await holderJwk(decodeProtectedHeader(text).jwk)
+  const { payload, protectedHeader } = await compactVerify(text, await importJWK(jwk, 'ES256'), { algorithms: ['ES256'] })
+  const p = JSON.parse(new TextDecoder().decode(payload)) as JWTPayload & { nonce?: unknown }
+  if (protectedHeader.typ !== 'openid4vci-proof+jwt' || p.aud !== aud || !fresh(p.iat, now)) throw new Error('bukti kunci dompet tidak berlaku')
+  return { jwk, jkt, nonce: p.nonce }
+}
 /** Key Binding JWT (RFC 9901, 7.3): ditandatangani kunci di klaim cnf, untuk penerima, nonce, dan isi yang persis ini. */
 export async function verifyKeyBinding(sdJwt: string, kb: string, cnf: unknown, want: { aud: string; nonce: string }, now = Date.now() / 1000) {
   const { jwk } = await holderJwk((cnf as { jwk?: unknown } | undefined)?.jwk)

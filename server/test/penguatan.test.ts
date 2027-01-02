@@ -13,6 +13,7 @@ import { createApp } from '../src/app.ts'
 import { sendQueued, testInbox } from '../src/mail.ts'
 import { inlineJobs, stopWorkers, wake, worker } from '../src/pekerja.ts'
 import { parseQris, readSite } from '../src/situs.ts'
+import { TERMS } from '../src/ketentuan.ts'
 import { PW, world } from './bantu.ts'
 
 const w = await world(), A = await w.issuer('kuat'), nara = await w.signUp('nara@kuat.id', 'Nara Wibisana')
@@ -68,7 +69,7 @@ test('putar kunci induk: semua data disegel ulang dan tetap terbaca', async () =
 })
 test('masa simpan: yang kedaluwarsa dihapus, yang masih berlaku tetap', async () => {
   await reset(); const { data: c } = await A.give('nara@kuat.id'); for (let i = 0; i < 2; i++) await nara.post('/wallet/presentations', { credentialId: c.id, audience: 'Siapa', purpose: 'Apa saja', keys: [], days: 1 })
-  await q("update presentations set expires_at = now() - interval '91 days' where id = (select id from presentations order by created_at limit 1)"); await w.client().post('/auth/register', { email: 'hantu@kuat.id', name: 'Tak Jadi', password: PW }); await q("update users set created_at = now() - interval '31 days' where email in ('hantu@kuat.id', 'nara@kuat.id')")
+  await q("update presentations set expires_at = now() - interval '91 days' where id = (select id from presentations order by created_at limit 1)"); await w.client().post('/auth/register', { email: 'hantu@kuat.id', name: 'Tak Jadi', password: PW, terms: TERMS }); await q("update users set created_at = now() - interval '31 days' where email in ('hantu@kuat.id', 'nara@kuat.id')")
   const g = await clean(w.db); assert.equal(g.presentations, 1); assert.equal(g.users, 1); assert.ok((await nara.get('/auth/me')).data.user)
 })
 test('asal permintaan, jenis isi, ukuran, dan header keamanan', async () => {
@@ -118,7 +119,7 @@ test('tanpa penyedia surel: pendaftaran ditutup terus terang, masuk tetap bisa, 
   await reset(); await w.db.q('delete from mail_queue'); config.mailReady = false
   try {
     const c = w.client(); assert.equal((await c.get('/site')).data.signup, false)
-    for (const [p, b] of [['/auth/register', { email: 'baru@kuat.id', name: 'Orang Baru', password: PW }], ['/auth/forgot', { email: 'nara@kuat.id' }]] as const) { const r = await c.post(p, b); assert.equal(r.status, 503, p); assert.equal(r.data.error.code, 'surel_belum_siap') }
+    for (const [p, b] of [['/auth/register', { email: 'baru@kuat.id', name: 'Orang Baru', password: PW, terms: TERMS }], ['/auth/forgot', { email: 'nara@kuat.id' }]] as const) { const r = await c.post(p, b); assert.equal(r.status, 503, p); assert.equal(r.data.error.code, 'surel_belum_siap') }
     assert.equal((await q("select 1 from users where email = 'baru@kuat.id'")).length, 0); assert.equal((await c.post('/auth/login', { email: 'nara@kuat.id', password: PW })).status, 200)
     assert.equal((await A.give('nara@kuat.id')).status, 201); assert.equal(await sendQueued(w.db), false); assert.deepEqual((await q('select attempts from mail_queue')).map((x) => x.attempts), [0])
   } finally { config.mailReady = true }

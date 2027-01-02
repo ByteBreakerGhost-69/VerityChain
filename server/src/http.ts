@@ -26,9 +26,9 @@ export async function body<T extends z.ZodType>(c: Ctx, schema: T): Promise<z.ou
 }
 export const user = (c: Ctx): User => { const u = c.get('user'); if (!u) throw new Fail(401, 'perlu_masuk', 'Masuk dulu untuk melanjutkan.'); return u }
 /** Untuk tindakan berdampak besar: kata sandi harus baru dikonfirmasi. */
-export function confirmed(c: Ctx) {
+export function confirmed(c: Ctx, minutes = 10) {
   const u = user(c)
-  if (Date.now() - new Date(u.confirmedAt).getTime() > 10 * 60_000) throw new Fail(403, 'perlu_konfirmasi', 'Masukkan kata sandi lagi untuk melanjutkan.')
+  if (Date.now() - new Date(u.confirmedAt).getTime() > minutes * 60_000) throw new Fail(403, 'perlu_konfirmasi', 'Masukkan kata sandi lagi untuk melanjutkan.')
   return u
 }
 export const platform = (c: Ctx) => { const u = user(c); if (!u.platformAdmin) throw notFound('Halaman'); return u }

@@ -7,7 +7,10 @@ import { config, PROD } from '../config.ts'
 import { blind, checkPassword, hashPassword, newToken, sha256 } from '../crypto.ts'
 import type { Db, Q } from '../db.ts'
 import { alias, body, confirmed, type Ctx, type Env, Fail, ip, limit, notFound, user, type User, uuid } from '../http.ts'
-import { needMail, queueMail } from '../mail.ts'
+import { present, SELECT, type CredentialRow } from '../credentials.ts'
+import { TERMS } from '../ketentuan.ts'
+import { needMail, notify, queueMail } from '../mail.ts'
+import { checkCode, newRecovery, newSecret, base32, otpauth, sealSecret } from '../totp.ts'
 import { type Lang, langOf, SURAT } from '../surat.ts'
 
 const COOKIE = PROD ? '__Host-vc' : 'vc'
@@ -49,21 +52,24 @@ export const claimCredentials = (q: Q, userId: string, mail: string) => q('updat
 
 export async function profile(q: Q, u: User) {
   const orgs = await q('select o.id, o.name, o.slug, o.state, m.role from memberships m join orgs o on o.id = m.org_id where m.user_id = $1 order by o.name', [u.id])
-  return { id: u.id, email: u.email, name: u.name, platformAdmin: u.platformAdmin, orgs }
+  const [x] = await q<{ mfa: boolean; terms: string | null; left: number }>('select totp_at is not null as mfa, terms_version as terms, (select count(*)::int from recovery_codes where user_id = $1) as left from users where id = $1', [u.id])
+  return { id: u.id, email: u.email, name: u.name, platformAdmin: u.platformAdmin, orgs, mfa: x.mfa, recoveryLeft: x.left, terms: x.terms === TERMS }
 }
 
 export const authRoutes = (db: Db) => new Hono<Env>()
   .post('/register', async (c) => {
-    const b = await body(c, z.object({ email, name, password })); needMail()
+    const b = await body(c, z.object({ email, name, password, terms: z.literal(TERMS, 'Baca lalu setujui ketentuan dan kebijakan privasi dulu.') })); needMail()
     await limit(db, 'daftar', ip(c), 10, 3600)
+    // Berlaku sama untuk surel baru dan lama, jadi tidak membocorkan akun. Tanpa ini kotak masuk orang bisa dibanjiri dari banyak alamat
+    await limit(db, 'daftar-surel', b.email, 5, 3600)
     const hash = await hashPassword(b.password), lang = langOf(c)
     await db.tx(async (q) => {
       const [old] = await q<{ id: string; name: string; lang: Lang; email_verified_at: Date | null }>('select id, name, lang, email_verified_at from users where email = $1', [b.email])
       if (old?.email_verified_at) return queueMail(q, { to: b.email, lang: old.lang, ...SURAT[old.lang].exists(old.name, `${config.origin}/#/masuk`) })
       const id = old?.id ?? randomUUID()
       // Selama surel belum terbukti, pendaftaran terbaru yang berlaku
-      if (old) await q('update users set name = $2, password_hash = $3, lang = $4 where id = $1', [id, b.name, hash, lang])
-      else await q('insert into users (id, email, name, password_hash, lang) values ($1, $2, $3, $4, $5) on conflict (email) do nothing', [id, b.email, b.name, hash, lang])
+      if (old) await q('update users set name = $2, password_hash = $3, lang = $4, terms_version = $5, terms_at = now() where id = $1', [id, b.name, hash, lang, TERMS])
+      else await q('insert into users (id, email, name, password_hash, lang, terms_version, terms_at) values ($1, $2, $3, $4, $5, $6, now()) on conflict (email) do nothing', [id, b.email, b.name, hash, lang, TERMS])
       if (!old && !(await q('select 1 from users where id = $1', [id])).length) return
       await queueMail(q, { to: b.email, lang, ...SURAT[lang].confirm(await emailToken(q, id, 'verify', 24), b.name) })
     })
@@ -85,11 +91,11 @@ export const authRoutes = (db: Db) => new Hono<Env>()
     return c.json({ ok: true })
   })
   .post('/login', async (c) => {
-    const b = await body(c, z.object({ email, password: z.string().max(200) }))
+    const b = await body(c, z.object({ email, password: z.string().max(200), code: z.string().max(20).optional() }))
     await limit(db, 'masuk-ip', ip(c), 50, 900)
     // Ketat per alamat, longgar per akun: orang lain tidak bisa mengunci akunmu hanya dengan salah mengetik sandi berkali-kali
     await limit(db, 'masuk-akun', b.email + '\0' + ip(c), 10, 900); await limit(db, 'masuk-akun-semua', b.email, 100, 900)
-    const [u] = await db.q<{ id: string; password_hash: string; email_verified_at: Date | null; disabled_at: Date | null }>('select id, password_hash, email_verified_at, disabled_at from users where email = $1', [b.email])
+    const [u] = await db.q<{ id: string; password_hash: string; email_verified_at: Date | null; disabled_at: Date | null; totp_at: Date | null }>('select id, password_hash, email_verified_at, disabled_at, totp_at from users where email = $1', [b.email])
     if (!(await checkPassword(b.password, u?.password_hash)) || u.disabled_at) throw new Fail(401, 'salah_masuk', 'Surel atau kata sandi salah.')
     if (!u.email_verified_at) {
       needMail()
@@ -97,6 +103,8 @@ export const authRoutes = (db: Db) => new Hono<Env>()
       await db.tx(async (q) => queueMail(q, { to: b.email, lang: langOf(c), ...SURAT[langOf(c)].confirm(await emailToken(q, u.id, 'verify', 24)) }))
       throw new Fail(403, 'belum_konfirmasi', 'Surelmu belum dikonfirmasi. Kami sudah mengirim tautan baru.')
     }
+    // Baru disebut setelah kata sandinya benar, jadi orang lain tidak tahu akun mana yang memakainya
+    if (u.totp_at) { if (!b.code) throw new Fail(401, 'perlu_kode', 'Masukkan kode dari aplikasi autentikatormu.'); await checkCode(db, u.id, b.code) }
     await openSession(db.q, c, u.id)
     return c.json({ ok: true })
   })
@@ -131,6 +139,7 @@ export const authRoutes = (db: Db) => new Hono<Env>()
       const id = await useToken(q, b.token, 'reset')
       await q('update users set password_hash = $2 where id = $1', [id, hash])
       await q('delete from sessions where user_id = $1', [id])
+      await audit(q, { actorId: id, actor: alias('pemegang', id), action: 'Mengatur ulang kata sandi', target: id, requestId: c.get('rid') }); await notify(q, id, 'sandi')
     })
     return c.json({ ok: true })
   })
@@ -145,8 +154,65 @@ export const authRoutes = (db: Db) => new Hono<Env>()
       // Semua perangkat keluar, termasuk sesi ini; yang ini langsung mendapat token baru
       await q('delete from sessions where user_id = $1', [u.id]); await q("delete from email_tokens where user_id = $1 and kind = 'reset'", [u.id])
       await openSession(q, c, u.id)
+      await audit(q, { actorId: u.id, actor: alias('pemegang', u.id), action: 'Mengganti kata sandi', target: u.id, requestId: c.get('rid') }); await notify(q, u.id, 'sandi')
     })
     return c.json({ ok: true })
+  })
+  /* Verifikasi dua langkah: siapkan, lalu aktifkan dengan satu kode yang benar supaya orang tidak terkunci karena salah pindai. */
+  .post('/mfa/setup', async (c) => {
+    const u = confirmed(c), s = newSecret()
+    await limit(db, 'dua-langkah', u.id, 20, 3600)
+    if (!(await db.q('update users set totp_enc = $2, totp_step = 0 where id = $1 and totp_at is null returning 1 as x', [u.id, sealSecret(s, u.id)])).length) throw new Fail(409, 'sudah_aktif', 'Verifikasi dua langkah sudah aktif.')
+    return c.json({ secret: base32(s), uri: otpauth(s, u.email) })
+  })
+  .post('/mfa/enable', async (c) => {
+    const u = confirmed(c), b = await body(c, z.object({ code: z.string().max(20) }))
+    await checkCode(db, u.id, b.code, true)
+    const recovery = await db.tx(async (q) => {
+      if (!(await q('update users set totp_at = now() where id = $1 and totp_at is null and totp_enc is not null returning 1 as x', [u.id])).length) throw new Fail(409, 'sudah_aktif', 'Verifikasi dua langkah sudah aktif.')
+      // Sesi lain dibuka tanpa langkah kedua, jadi harus masuk ulang
+      await q('delete from sessions where user_id = $1 and id <> $2', [u.id, u.sessionId])
+      await audit(q, { actorId: u.id, actor: alias('pemegang', u.id), action: 'Mengaktifkan verifikasi dua langkah', target: u.id, requestId: c.get('rid') }); await notify(q, u.id, 'dua-langkah-aktif')
+      return newRecovery(q, u.id)
+    })
+    return c.json({ recovery })
+  })
+  .post('/mfa/disable', async (c) => {
+    const u = confirmed(c), b = await body(c, z.object({ code: z.string().max(20) }))
+    await checkCode(db, u.id, b.code)
+    await db.tx(async (q) => {
+      await q('update users set totp_enc = null, totp_at = null where id = $1', [u.id]); await q('delete from recovery_codes where user_id = $1', [u.id])
+      await audit(q, { actorId: u.id, actor: alias('pemegang', u.id), action: 'Mematikan verifikasi dua langkah', target: u.id, requestId: c.get('rid') }); await notify(q, u.id, 'dua-langkah-mati')
+    })
+    return c.json({ ok: true })
+  })
+  .post('/terms', async (c) => {
+    const u = user(c); await body(c, z.object({ version: z.literal(TERMS) }))
+    await db.q('update users set terms_version = $2, terms_at = now() where id = $1', [u.id, TERMS])
+    return c.json({ ok: true })
+  })
+  /** Hak memperbaiki data. Nama di kredensial tidak ikut berubah: itu pernyataan penerbitnya. */
+  .post('/profile', async (c) => {
+    const u = user(c), b = await body(c, z.object({ name }))
+    await limit(db, 'profil', u.id, 10, 3600)
+    await db.tx(async (q) => { await q('update users set name = $2 where id = $1', [u.id, b.name]); await audit(q, { actorId: u.id, actor: alias('pemegang', u.id), action: 'Mengubah nama akun', target: u.id, requestId: c.get('rid') }) })
+    return c.json({ ok: true })
+  })
+  /** Hak akses dan pemindahan data: semua yang kami simpan tentang pemilik akun, dalam bentuk yang bisa dibaca mesin. */
+  .post('/export', async (c) => {
+    const u = confirmed(c)
+    await limit(db, 'unduh-data', u.id, 5, 3600)
+    const [[account], sessions, organizations, invites, rows, shares, activity] = await Promise.all([
+      db.q('select id, email, name, lang, created_at, email_verified_at, terms_version, terms_at, totp_at as two_step_since from users where id = $1', [u.id]),
+      db.q('select agent, created_at, last_seen_at, expires_at from sessions where user_id = $1', [u.id]),
+      db.q('select o.name, m.role, m.created_at from memberships m join orgs o on o.id = m.org_id where m.user_id = $1', [u.id]),
+      db.q('select o.name, i.role, i.expires_at, i.used_at from invites i join orgs o on o.id = i.org_id where i.email = $1', [u.email]),
+      db.q<CredentialRow>(`${SELECT} where c.subject_user_id = $1 order by c.issued_at`, [u.id]),
+      db.q('select credential_id, audience, purpose, claim_keys, created_at, expires_at, withdrawn_at, checks from presentations where user_id = $1 order by created_at', [u.id]),
+      db.q('select at, action, target, ok from audit where actor_id = $1 order by seq', [u.id]),
+    ])
+    c.header('content-disposition', 'attachment; filename="veritychain-data.json"')
+    return c.json({ exportedAt: new Date(), account, sessions, organizations, invites, credentials: await present(db.q, rows, true), shares, activity })
   })
   /** Hapus akun pemegang. Kredensialnya tetap milik catatan penerbit, tetapi tidak lagi terhubung ke akun mana pun. */
   .post('/delete', async (c) => {

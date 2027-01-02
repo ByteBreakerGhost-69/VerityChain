@@ -34,5 +34,12 @@ export const adminRoutes = (db: Db) => new Hono<Env>()
   })
   /** Membantu mengisi TRUST_PROXY dengan benar setelah dipasang: `seen` harus alamat internetmu sendiri. */
   .get('/network', (c) => { platform(c); return c.json({ seen: ip(c), hops: c.req.header('x-forwarded-for')?.split(',').length ?? 0, trusted: config.trustProxy }) })
+  /** Keadaan pekerjaan latar, supaya surel yang macet atau log yang tertinggal terlihat tanpa membuka database. */
+  .get('/status', async (c) => {
+    platform(c)
+    const [m] = await db.q('select count(*) filter (where attempts < 12)::int as waiting, count(*) filter (where attempts >= 12)::int as failed, min(next_at) filter (where attempts < 12) as next from mail_queue')
+    const [l] = await db.q('select (select coalesce(max(idx) + 1, 0)::int from log_leaves) as leaves, (select coalesce(max(size), 0)::int from log_checkpoints) as signed, (select max(at) from log_checkpoints) as at')
+    return c.json({ mail: { ready: config.mailReady, ...m }, log: l })
+  })
   .get('/chain', async (c) => { platform(c); return c.json({ chain: await chainInfo(db.q) }) })
   .get('/audit', async (c) => { platform(c); return c.json({ audit: await auditList(db.q, '', []) }) })

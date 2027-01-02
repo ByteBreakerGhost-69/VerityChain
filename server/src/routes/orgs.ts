@@ -50,6 +50,7 @@ export const orgRoutes = (db: Db) => new Hono<Env>()
   })
   .post('/orgs/:org/templates', async (c) => {
     const o = await org(c, db.q, [...STAFF]), b = await body(c, TemplateBody), m = me(c, o)
+    await limit(db, 'templat', o.id, 120, 3600)
     const t = await db.tx(async (q) => {
       await q('select pg_advisory_xact_lock(7005, hashtext($1))', [o.id])
       const [old] = b.id ? await q<{ version: number }>('select max(version)::int as version from templates where id = $1 and org_id = $2 having count(*) > 0', [b.id, o.id]) : []
@@ -68,6 +69,8 @@ export const orgRoutes = (db: Db) => new Hono<Env>()
   })
   .post('/orgs/:org/credentials', async (c) => {
     const o = await org(c, db.q, [...STAFF]), idem = c.req.header('idempotency-key') ?? ''
+    // Kredensial palsu dari sesi yang dicuri tidak bisa ditarik dari ingatan orang, jadi kata sandinya diminta lagi tiap jam
+    confirmed(c, 60)
     if (!/^[\w-]{16,80}$/.test(idem)) throw new Fail(400, 'perlu_kunci', 'Header Idempotency-Key wajib diisi.')
     const b = await body(c, z.object({ templateId: z.uuid(), email, values: z.record(z.string().max(60), z.string().max(2000)) }))
     await limit(db, 'terbit', o.id, 600, 3600)
@@ -79,6 +82,7 @@ export const orgRoutes = (db: Db) => new Hono<Env>()
     const o = await org(c, db.q, [...STAFF])
     const b = await body(c, z.object({ status: z.enum(['active', 'suspended', 'revoked']), reason: z.string().trim().min(5, 'Tulis alasan minimal 5 huruf.').max(300, 'Terlalu panjang.') }))
     if (b.status === 'revoked') confirmed(c)
+    await limit(db, 'status', o.id, 600, 3600)
     await setStatus(db, o, me(c, o), c.req.param('id'), b.status, b.reason, c.get('rid'))
     const [row] = await db.q<CredentialRow>(`${SELECT} where c.id = $1 and c.org_id = $2`, [c.req.param('id'), o.id])
     return c.json((await present(db.q, [row], false))[0])
@@ -98,6 +102,8 @@ export const orgRoutes = (db: Db) => new Hono<Env>()
   .post('/orgs/:org/members', async (c) => {
     const o = await org(c, db.q, [...ADMIN]); confirmed(c)
     const b = await body(c, z.object({ email, role: z.enum(ANY) })), m = me(c, o), t = newToken(); needMail()
+    // Nama organisasi yang belum ditinjau tidak boleh muncul di surel resmi kami: bisa dipakai menipu orang
+    if (o.state !== 'terverifikasi') throw new Fail(403, 'belum_disetujui', 'Organisasi ini belum disetujui.')
     await limit(db, 'undang', o.id, 50, 86400)
     await db.tx(async (q) => {
       if ((await q('select 1 from memberships m join users u on u.id = m.user_id where m.org_id = $1 and u.email = $2', [o.id, b.email])).length) throw new Fail(409, 'sudah_anggota', 'Orang ini sudah menjadi anggota.')
@@ -134,6 +140,7 @@ export const orgRoutes = (db: Db) => new Hono<Env>()
   .post('/orgs/:org/keys/rotate', async (c) => {
     const o = await org(c, db.q, [...ADMIN]); confirmed(c)
     const b = await body(c, z.object({ compromised: z.boolean() })), m = me(c, o)
+    await limit(db, 'kunci', o.id, 10, 86400)
     if (o.state !== 'terverifikasi') throw new Fail(403, 'belum_disetujui', 'Organisasi ini belum disetujui.')
     const kid = await db.tx(async (q) => {
       await q('select 1 from orgs where id = $1 for update', [o.id])

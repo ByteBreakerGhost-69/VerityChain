@@ -7,6 +7,7 @@ import { blind, proofCode, seal, unseal } from '../crypto.ts'
 import { bind, type CredentialRow, present, SELECT, verdict, verifyRow } from '../credentials.ts'
 import type { Db } from '../db.ts'
 import { verifyKeyBinding, verifyPossession } from '../sdjwt.ts'
+import { makeOffer } from './oid4vci.ts'
 import { alias, body, confirmed, type Ctx, type Env, Fail, limit, notFound, user, uuid } from '../http.ts'
 
 /** Nonce terikat sesi dan berlaku paling lama 20 menit, tanpa perlu disimpan. */
@@ -70,6 +71,13 @@ export const walletRoutes = (db: Db) => new Hono<Env>()
     const key = await verifyPossession(b.proof, config.origin, [popNonce(c), popNonce(c, 1)]).catch(() => { throw new Fail(422, 'bukti_kunci_salah', 'Bukti dari perangkat ini tidak bisa diterima. Muat ulang halaman, lalu coba lagi.') })
     await bind(db, { id: u.id, alias: alias('pemegang', u.id) }, c.req.param('id'), key, c.get('rid'))
     return c.json({ ok: true })
+  })
+  /** Tawarkan kredensial ke dompet pihak lain. Setelah diterima, ikatannya berpindah ke dompet itu. */
+  .post('/credentials/:id/offer', async (c) => {
+    if (!config.oid4vci) throw notFound('Fitur')
+    const u = confirmed(c)
+    await limit(db, 'tawar', u.id, 20, 3600)
+    return c.json(await makeOffer(db, u.id, c.req.param('id')), 201)
   })
   .post('/requests/open', async (c) => {
     const u = user(c), b = await body(c, z.object({ code: RequestCode }))

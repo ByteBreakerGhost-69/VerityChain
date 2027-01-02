@@ -8,7 +8,7 @@ import { blind, credentialCode, same, seal, sha256, unseal } from './crypto.ts'
 import type { Db, Q } from './db.ts'
 import { Fail, type Org, notFound } from './http.ts'
 import { appendLeaf, inclusion, latest } from './log.ts'
-import { queueMail } from './mail.ts'
+import { notify, queueMail } from './mail.ts'
 import { type Lang, SURAT } from './surat.ts'
 import { holderJwk, serialize, signSdJwt, verifySdJwt } from './sdjwt.ts'
 
@@ -24,6 +24,13 @@ type Row = {
   status: 'active' | 'suspended' | 'revoked'; status_list_id: string; status_index: number; leaf_idx: number; holder_jkt: string | null; issued_at: Date; expires_at: Date | null; issuer: string; slug: string; org_state: string; fields: Field[]
 }
 export const SELECT = `select c.*, o.name as issuer, o.slug, o.state as org_state, t.fields from credentials c join orgs o on o.id = c.org_id join templates t on t.id = c.template_id and t.version = c.template_version`
+/** Tambah bulan tanpa melompat: 31 Januari + 1 bulan adalah 28 atau 29 Februari, bukan 3 Maret. */
+export function addMonths(at: Date, n: number) {
+  const d = new Date(at), day = d.getUTCDate()
+  d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() + n)
+  d.setUTCDate(Math.min(day, new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate()))
+  return d
+}
 const LIST_SIZE = 1 << 17
 const issUrl = (slug: string) => `${config.origin}/issuers/${slug}`
 const statusUrl = (id: string) => `${config.origin}/status/${id}`
@@ -63,8 +70,7 @@ export async function issue(db: Db, o: Org, actor: { id: string; alias: string }
 
     let id = credentialCode()
     while ((await q('select 1 from credentials where id = $1', [id])).length) id = credentialCode()
-    const at = new Date(Math.floor(Date.now() / 1000) * 1000), exp = t.months ? new Date(at) : null
-    if (exp) exp.setUTCMonth(exp.getUTCMonth() + t.months!)
+    const at = new Date(Math.floor(Date.now() / 1000) * 1000), exp = t.months ? addMonths(at, t.months) : null
     const slot = await statusSlot(q, o.id)
     const { jwt, disclosures } = await sign(values, { slug: o.slug, at, exp, templateId: input.templateId, version: t.version, id, title: t.name, slot }, key)
     const leaf = await appendLeaf(q, sha256(jwt)), idx = blind('email', input.email)
@@ -116,6 +122,7 @@ export async function bind(db: Db, holder: { id: string; alias: string }, id: st
     await q('update credentials set payload_enc = $2, kid = $3, status_list_id = $4, status_index = $5, leaf_idx = $6, holder_jkt = $7 where id = $1', [id, seal(serialize(jwt, disclosures), 'payload:' + id), k.kid, slot.id, slot.index, leaf, key.jkt])
     await q("insert into credential_events (id, credential_id, kind) values ($1, $2, 'bound')", [randomUUID(), id])
     await audit(q, { orgId: r.org_id, actorId: holder.id, actor: holder.alias, action: 'Mengikat kredensial', target: id, requestId })
+    await notify(q, holder.id, 'ikat', r.title)
   })
 }
 
