@@ -15,6 +15,7 @@ https://verity-chain.vercel.app, 2 Januari 2027, dengan Edge di Windows dan data
 | Batas laju tetap berlaku walau alamat internetnya dipalsukan: percobaan ke-11 dijawab 429 | lolos |
 | Kode yang tidak ada tidak disebut sah | lolos |
 | Header keamanan, API tanpa CORS, tanpa permintaan ke pihak lain, tanpa galat di konsol | lolos |
+| WebKit 27.2 ukuran iPhone dan laptop, serta Firefox 162: lima halaman, periksa kode, ganti bahasa, dan penyimpanan kunci perangkat | lolos |
 
 ## Alur akun dan kredensial
 
@@ -28,10 +29,10 @@ Dijalankan pemilik project pada 2 Januari 2027 dengan dua akun dan data uji, set
 | Buat templat dan terbitkan. Sidik masuk log dan checkpoint | lolos |
 | Bagikan bukti dan periksa kodenya | lolos |
 | Cabut, lalu periksa ulang: "Dicabut oleh penerbit" | lolos |
+| `audit:verify` terhadap database publik: jejak audit dan log transparansi utuh | lolos |
 
 ## Belum diperiksa di situs publik
 
 - Bukti langsung yang dijawab dari perangkat pemegang
 - Lupa sandi dan undangan anggota organisasi
-- Bukti Merkle dan `audit:verify` terhadap database publik
 - `/api/admin/network`, untuk mencocokkan `TRUST_PROXY`

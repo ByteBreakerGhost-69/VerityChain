@@ -44,7 +44,9 @@ node server/ops/cadangan.ts buat cadangan-2027-01-02.vcb
 
 `server/ops/uji-postgres.sh` berjalan di PostgreSQL 18, di komputer lokal dan di CI: mengisi, mencadangkan, memulihkan ke database baru, membandingkan isinya, lalu memeriksa audit dan log. Cadangan yang diubah satu byte ditolak. Cadangan lama dan database berisi tidak bisa tertimpa.
 
-Belum diuji: pemulihan di Neon dan data berukuran besar.
+Cadangan pertama database publik dibuat 2 Januari 2027 dari Neon, lalu dipulihkan ke PostgreSQL 18 lokal yang kosong. Ke-25 tabelnya sama persis, `audit:verify` lolos, dan salinan pemulihannya sudah dihapus.
+
+Belum diuji: pemulihan **ke** Neon dan data berukuran besar.
 
 ## Sasaran yang realistis
 

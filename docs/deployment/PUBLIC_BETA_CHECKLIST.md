@@ -23,8 +23,8 @@ Situs dan pendaftaran sudah terbuka. Alur terbit sampai cabut sudah diperiksa di
 - [x] Daftar akun, surelnya sampai, dan akun aktif
 - [x] Ajukan organisasi, setujui dengan akun lain, terbitkan, bagikan, periksa, cabut
 - [ ] Bukti langsung dijawab dari HP sungguhan, termasuk iPhone
-- [ ] Cadangan pertama dibuat dan dicoba dipulihkan
-- [ ] Jejak audit diperiksa dengan `audit:verify`
+- [x] Cadangan pertama dibuat dan dicoba dipulihkan. Jadwal rutinnya belum ada
+- [x] Jejak audit diperiksa dengan `audit:verify`
 
 ## Sebelum menerbitkan ijazah sungguhan
 

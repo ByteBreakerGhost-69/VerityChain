@@ -44,8 +44,8 @@ Uji PostgreSQL adalah bagian dari uji backend yang sama, dijalankan di database 
 
 ## Belum diuji
 
-- Safari, Firefox, dan HP sungguhan
-- Di situs publik: bukti langsung, lupa sandi, undangan, dan `audit:verify`. Yang sudah diperiksa di sana ada di [uji asap](SMOKE_TEST.md)
+- HP sungguhan dan aplikasi Safari asli. Mesin WebKit 27.2 (ukuran iPhone dan laptop) dan Firefox 162 sudah lolos untuk halaman publik di [uji asap](SMOKE_TEST.md), bukan untuk alur akun
+- Di situs publik: bukti langsung, lupa sandi, dan undangan. Yang sudah diperiksa di sana ada di [uji asap](SMOKE_TEST.md)
 - Base Sepolia dan MetaMask sungguhan. Pemasangan publik tetap **BLOCKED** karena ETH uji belum tersedia
 - Beban besar dan uji penetrasi dari luar
 - Terjemahan Inggris dan Mandarin oleh penutur asli
